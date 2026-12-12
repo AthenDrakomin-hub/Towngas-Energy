@@ -41,7 +41,7 @@ export async function GET(_req: Request, ctx: Ctx) {
       const [collectorStats] = await db
         .select({
           total: sql<number>`count(*)::int`,
-          success: sql<number>`count(*) filter (where status = 'success')::int`,
+          success: sql<number>`count(*) filter (where ${collectorRuns.ok})::int`,
           latest: sql<string>`max(${collectorRuns.startedAt})`,
         })
         .from(collectorRuns)

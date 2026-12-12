@@ -142,7 +142,6 @@ export async function POST(req: Request) {
     const isLargeAmount = amount >= RISK_RULES.largeWithdrawThreshold;
 
     // ===== 冻结余额（事务：扣余额 + 创建提现记录 + 流水，原子操作） =====
-    const newBalance = account.balance - amount;
 
     const [withdrawal] = await db.transaction(async (tx) => {
       // 锁定账户行，防止并发提现
@@ -155,6 +154,8 @@ export async function POST(req: Request) {
       if (!lockedAccount || lockedAccount.balance < amount) {
         throw new Error("余额不足");
       }
+
+      const newBalance = lockedAccount.balance - amount;
 
       await tx.update(accounts).set({ balance: newBalance }).where(eq(accounts.userId, user.id));
 

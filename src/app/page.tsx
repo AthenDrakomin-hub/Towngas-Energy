@@ -1,10 +1,5 @@
-import { Shell } from "@/components/Shell";
-import { HallClient } from "@/components/hall/HallClient";
+import { HomeSite } from "@/components/HomeSite";
 
 export default function Page() {
-  return (
-    <Shell>
-      <HallClient />
-    </Shell>
-  );
+  return <HomeSite />;
 }

@@ -3,7 +3,7 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { deposits } from "@/db/schema";
 import { errorResponse, ok, requireUser } from "@/lib/auth";
-import { OKPAY_CONFIG, generateSign } from "@/lib/okpay-config";
+import { OKPAY_CONFIG, generateSign, assertOkpayConfig } from "@/lib/okpay-config";
 
 export const dynamic = "force-dynamic";
 
@@ -13,6 +13,9 @@ export const dynamic = "force-dynamic";
  */
 export async function POST(req: Request) {
   try {
+    // 前置校验：Okpay 配置是否完整
+    assertOkpayConfig();
+
     const user = await requireUser();
     const body = (await req.json().catch(() => ({}))) as {
       amount?: number;
@@ -57,6 +60,16 @@ export async function POST(req: Request) {
       body: JSON.stringify({ ...params, sign }),
     });
 
+    // 处理非 JSON 响应（如 HTML 错误页）
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!contentType.includes("application/json")) {
+      const text = await response.text();
+      await db
+        .update(deposits)
+        .set({ status: "rejected", remark: `Okpay 响应非 JSON (HTTP ${response.status})` })
+        .where(eq(deposits.id, deposit.id));
+      return errorResponse(new Error(`支付通道响应异常 (HTTP ${response.status})，请稍后重试`));
+    }
     const result = await response.json();
 
     if (result.code !== 0 && result.code !== 200) {

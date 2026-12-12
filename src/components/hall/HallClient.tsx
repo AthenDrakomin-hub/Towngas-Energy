@@ -62,7 +62,12 @@ export function HallClient() {
     };
     on("round:current", (d) => setRound(d as Round));
     on("car:update", (d) => setCar(d as Car));
-    on("logs", (d) => setLogs((prev) => [...(d as LogRow[]).reverse(), ...prev].slice(0, 60)));
+    on("logs", (d) => setLogs((prev) => {
+      const fresh = (d as LogRow[]).reverse();
+      const seen = new Set(prev.map((p) => p.id));
+      const merged = [...fresh.filter((f) => !seen.has(f.id)), ...prev];
+      return merged.slice(0, 60);
+    }));
     on("round:settled", (d) => {
       const s = d as Settled;
       setSettled(s);

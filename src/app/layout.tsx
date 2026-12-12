@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   title: `${PLATFORM.fullName}`,
   description: `${PLATFORM.fullName} · 港华绿电 / 港华碳资产 / 港华数能 / 港华综能 四位一体 · 虚拟积分，仅供娱乐`,
   icons: {
-    icon: "/favicon.ico",
+    icon: [{ url: "/favicon.png", type: "image/png", sizes: "64x64" }, { url: "/favicon.ico", type: "image/x-icon", sizes: "32x32" }],
   },
 };
 
