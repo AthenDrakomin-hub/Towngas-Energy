@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="中央空调群控改造示意图">
+  <defs>
+    <linearGradient id="hvacBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1220"/>
+      <stop offset="1" stop-color="#0e1c2e"/>
+    </linearGradient>
+    <linearGradient id="hvacGlow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1890ff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#1890ff" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="hvacPipe" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1890ff" stop-opacity="0.25"/>
+      <stop offset="1" stop-color="#69c0ff" stop-opacity="0.85"/>
+    </linearGradient>
+    <pattern id="hvacGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#1890ff" stroke-opacity="0.10" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#hvacBg)"/>
+  <rect width="800" height="450" fill="url(#hvacGrid)"/>
+  <circle cx="640" cy="90" r="150" fill="url(#hvacGlow)" opacity="0.55"/>
+
+  <!-- 屋面冷却塔 -->
+  <g stroke="#69c0ff" stroke-opacity="0.75" fill="none" stroke-width="2">
+    <rect x="80" y="120" width="150" height="110" rx="6" fill="#0f1d2e"/>
+    <path d="M95 145h120M95 170h120M95 195h120"/>
+    <path d="M80 120l30-28h90l30 28"/>
+    <path d="M110 92v-22M140 92v-30M170 92v-18M200 92v-26"/>
+  </g>
+
+  <!-- 管路 -->
+  <path d="M230 175h90q14 0 14 14v60h150" fill="none" stroke="url(#hvacPipe)" stroke-width="6" stroke-linecap="round"/>
+  <path d="M320 250h-70q-14 0-14 14v54" fill="none" stroke="url(#hvacPipe)" stroke-width="4" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- 磁悬浮主机 -->
+  <g stroke="#69c0ff" stroke-opacity="0.8" fill="#0f1d2e" stroke-width="2">
+    <rect x="330" y="200" width="210" height="105" rx="10"/>
+    <rect x="352" y="222" width="70" height="60" rx="4" fill="#0b1626"/>
+    <circle cx="470" cy="252" r="28" fill="#0b1626"/>
+    <circle cx="470" cy="252" r="10" fill="none"/>
+    <path d="M470 224v-8M470 288v-8M442 252h-8M506 252h-8"/>
+  </g>
+
+  <!-- 末端风机盘管 -->
+  <g stroke="#69c0ff" stroke-opacity="0.6" fill="#0f1d2e" stroke-width="2">
+    <rect x="590" y="200" width="140" height="52" rx="6"/>
+    <path d="M610 226h100M660 200v52"/>
+    <path d="M600 268h120" stroke-dasharray="6 8" opacity="0.6"/>
+  </g>
+
+  <!-- 群控信号 -->
+  <g stroke="#36cfc9" stroke-opacity="0.85" fill="none" stroke-width="1.6" stroke-dasharray="4 6">
+    <path d="M155 230v50q0 12 12 12h150"/>
+    <path d="M435 200V150h140q12 0 12 12v38"/>
+  </g>
+  <g fill="#36cfc9" opacity="0.9">
+    <circle cx="155" cy="292" r="3"/>
+    <circle cx="587" cy="150" r="3"/>
+  </g>
+
+  <!-- 能效水印 -->
+  <g fill="none" stroke="#1890ff" stroke-opacity="0.18" stroke-width="1">
+    <path d="M60 380h120l18-26 22 48 20-34 16 12h120l20-22 18 36 22-28h244"/>
+  </g>
+  <text x="60" y="410" fill="#69c0ff" fill-opacity="0.55" font-family="ui-monospace, monospace" font-size="13">HVAC GROUP CONTROL · 目标节能 12%</text>
+</svg>

@@ -74,7 +74,7 @@ export default function AdminPoints() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-bold text-gray-800">积分控制台</h1>
         {msg && <Badge tone="warning">{msg}</Badge>}
-        <Badge tone="mute">虚拟积分 · 仅供娱乐</Badge>
+        <Badge tone="mute">平台内碳积分</Badge>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-6">

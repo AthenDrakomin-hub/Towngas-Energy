@@ -143,20 +143,51 @@ export function ok<T>(data: T, init?: ResponseInit) {
 
 // ==================== 登录限流 ====================
 
-const LOGIN_MAX_ATTEMPTS = 5; // 15分钟内最多失败5次
-const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15分钟窗口
+const LOGIN_MAX_ATTEMPTS = 5; // 同一账号 15 分钟内最多失败 5 次
+const LOGIN_WINDOW_MS = 15 * 60 * 1000; // 15 分钟窗口
+/**
+ * 同一 IP 的失败门槛要高得多：容器化部署时（docker userland-proxy）所有请求的源 IP
+ * 都会变成网桥网关（如 172.19.0.1），按 IP 计数等于「全员共享一个计数器」，
+ * 任何人试错 5 次就把全站登录锁死。所以 IP 维度只做宽松的暴力破解兜底，
+ * 精确锁定放在「IP + 账号」维度。
+ */
+const LOGIN_IP_MAX_ATTEMPTS = 20;
 
-/** 检查登录限流：返回是否被阻止及剩余尝试次数 */
-export async function checkLoginRateLimit(ip: string): Promise<{ blocked: boolean; remaining: number }> {
+/** 检查登录限流：按「账号」精确锁，按「IP」宽松兜底 */
+export async function checkLoginRateLimit(
+  ip: string,
+  username?: string,
+): Promise<{ blocked: boolean; remaining: number; scope: "account" | "ip" | null }> {
   const windowStart = new Date(Date.now() - LOGIN_WINDOW_MS);
-  const [result] = await db
+
+  const [byIp] = await db
     .select({ count: sql<number>`count(*)::int` })
     .from(loginAttempts)
     .where(and(eq(loginAttempts.ip, ip), eq(loginAttempts.success, false), gte(loginAttempts.createdAt, windowStart)));
 
-  const failedCount = result?.count ?? 0;
-  const remaining = Math.max(0, LOGIN_MAX_ATTEMPTS - failedCount);
-  return { blocked: failedCount >= LOGIN_MAX_ATTEMPTS, remaining };
+  let userFails = 0;
+  if (username) {
+    const [byUser] = await db
+      .select({ count: sql<number>`count(*)::int` })
+      .from(loginAttempts)
+      .where(
+        and(
+          eq(loginAttempts.username, username),
+          eq(loginAttempts.success, false),
+          gte(loginAttempts.createdAt, windowStart),
+        ),
+      );
+    userFails = byUser?.count ?? 0;
+  }
+
+  const ipFails = byIp?.count ?? 0;
+  const accountBlocked = userFails >= LOGIN_MAX_ATTEMPTS;
+  const ipBlocked = ipFails >= LOGIN_IP_MAX_ATTEMPTS;
+  return {
+    blocked: accountBlocked || ipBlocked,
+    remaining: Math.max(0, LOGIN_MAX_ATTEMPTS - userFails),
+    scope: accountBlocked ? "account" : ipBlocked ? "ip" : null,
+  };
 }
 
 /** 记录一次登录尝试 */

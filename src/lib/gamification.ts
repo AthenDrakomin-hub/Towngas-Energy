@@ -33,9 +33,9 @@ export async function listTasks(userId: number) {
   const key = dateKey(new Date());
   const rows = await db.select().from(userTasks).where(and(eq(userTasks.userId, userId), eq(userTasks.dateKey, key)));
   const catalog = [
-    { code: "daily_stake_3", name: "完成 3 笔投资份额", reward: 600, target: 3, description: "在任意演算周期内累计建立 3 笔投资份额" },
-    { code: "daily_rounds_5", name: "参与 5 个演算周期", reward: 900, target: 5, description: "单日内参与不少于 5 个独立演算周期" },
-    { code: "daily_signal_view", name: "查看 能源指数研判推理链路", reward: 200, target: 1, description: "进入 能源指数研判页并查看五因子分解" },
+    { code: "daily_stake_3", name: "完成 3 次指数研判", reward: 600, target: 3, description: "在任意演算周期内累计提交 3 次指数研判" },
+    { code: "daily_rounds_5", name: "参与 5 个研判周期", reward: 900, target: 5, description: "单日内参与不少于 5 个独立研判周期" },
+    { code: "daily_signal_view", name: "查看综合能源指数研判链路", reward: 200, target: 1, description: "进入 能源指数研判页并查看五因子分解" },
   ];
   return catalog.map((c) => {
     const row = rows.find((r) => r.taskCode === c.code);
@@ -59,14 +59,14 @@ export async function claimTask(userId: number, taskCode: string) {
   if (!row) throw new Error("任务不存在");
   if (row.claimedAt) throw new Error("任务奖励已领取");
   const catalog: Record<string, { reward: number; target: number; name: string }> = {
-    daily_stake_3: { reward: 600, target: 3, name: "完成 3 笔投资份额" },
-    daily_rounds_5: { reward: 900, target: 5, name: "参与 5 个演算周期" },
-    daily_signal_view: { reward: 200, target: 1, name: "查看 能源指数研判推理链路" },
+    daily_stake_3: { reward: 600, target: 3, name: "完成 3 次指数研判" },
+    daily_rounds_5: { reward: 900, target: 5, name: "参与 5 个研判周期" },
+    daily_signal_view: { reward: 200, target: 1, name: "查看综合能源指数研判链路" },
   };
   const meta = catalog[taskCode];
   if (!meta) throw new Error("任务不存在");
   if (row.progress < meta.target) throw new Error("任务尚未完成");
-  await applyLedger({ userId, amount: meta.reward, type: "task", refId: `task:${taskCode}`, remark: `生态任务奖励 · ${meta.name}` });
+  await applyLedger({ userId, amount: meta.reward, type: "task", refId: `task:${taskCode}`, remark: `运营任务激励 · ${meta.name}` });
   await db.update(userTasks).set({ claimedAt: new Date() }).where(eq(userTasks.id, row.id));
   return { reward: meta.reward };
 }

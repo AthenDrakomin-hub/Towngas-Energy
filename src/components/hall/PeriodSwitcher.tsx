@@ -2,9 +2,13 @@
 
 import clsx from "clsx";
 import { PERIODS, PERIOD_KEYS, type PeriodKey } from "@/lib/constants";
+import { COPY } from "@/lib/copy";
+import { fmtInt } from "@/lib/format";
 
 /**
- * PeriodSwitcher — 周期切换器（1m/5m/10m/15m/30m）
+ * PeriodSwitcher — 研判周期切换（1/5/10/15/30 分钟）
+ *
+ * 周期是采样窗口：窗口越短，指数快照越密，研判频次越高。
  */
 export function PeriodSwitcher({
   period,
@@ -16,6 +20,7 @@ export function PeriodSwitcher({
   const periodCfg = PERIODS[period];
   return (
     <div className="flex flex-wrap items-center gap-2">
+      <span className="label mr-1">{COPY.entity.period}</span>
       {PERIOD_KEYS.map((key) => {
         const p = PERIODS[key];
         const active = period === key;
@@ -24,7 +29,7 @@ export function PeriodSwitcher({
             key={key}
             onClick={() => onChange(key)}
             className={clsx(
-              "rounded-lg px-4 py-2 text-sm font-semibold transition-all",
+              "rounded-lg px-4 py-2 text-sm font-medium transition-all",
               active
                 ? "text-white shadow-md"
                 : "bg-white text-gray-600 hover:bg-gray-50 border border-gray-200",
@@ -35,8 +40,8 @@ export function PeriodSwitcher({
           </button>
         );
       })}
-      <div className="ml-auto text-xs text-gray-400">
-        最低投资 {periodCfg.minBet.toLocaleString()} 积分 | 单期上限 {periodCfg.maxBetPerRound.toLocaleString()} 积分
+      <div className="ml-auto text-[11px] text-gray-400">
+        单期研判份额 {fmtInt(periodCfg.minBet)} – {fmtInt(periodCfg.maxBetPerRound)} {COPY.entity.point}
       </div>
     </div>
   );

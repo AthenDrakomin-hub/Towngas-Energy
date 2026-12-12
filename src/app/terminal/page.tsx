@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import clsx from "clsx";
@@ -11,6 +11,9 @@ import { Button } from "@/components/ui/form/Button";
 type LogRow = { id: number; ts: string; level: string; module: string; message: string };
 const LEVELS = ["all", "info", "data", "debug", "warn", "error"] as const;
 
+/**
+ * 终端 — 平台运行日志（采集链路 / 指数校验 / 结算任务）
+ */
 export default function TerminalPage() {
   const [level, setLevel] = useState<(typeof LEVELS)[number]>("all");
   const [keyword, setKeyword] = useState("");
@@ -39,7 +42,8 @@ export default function TerminalPage() {
     <Shell>
       <div className="mx-auto max-w-6xl space-y-4">
         <div className="flex flex-wrap items-center gap-3">
-          <h1 className="text-xl font-bold text-gray-800">星云运行日志</h1>
+          <h1 className="text-xl font-bold text-gray-800">平台运行日志</h1>
+          <span className="text-[11px] text-gray-400">采集 · 指数校验 · 本期结算</span>
           <Tabs items={LEVELS.map((l) => ({ key: l, label: l.toUpperCase() }))} value={level} onChange={setLevel} />
           <div className="ml-auto flex items-center gap-2">
             <div className="w-48">
@@ -80,12 +84,12 @@ export default function TerminalPage() {
           </div>
         </Card>
 
-        <div className="flex items-center gap-3 text-xs text-gray-500">
+        <div className="flex flex-wrap items-center gap-3 text-xs text-gray-500">
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} className="accent-primary" />
             自动滚动到底部
           </label>
-          <span>· 日志包含真实采集事件与运行时模板流</span>
+          <span>· 日志来自真实采集事件、指数校验任务与本期结算流程</span>
         </div>
       </div>
     </Shell>

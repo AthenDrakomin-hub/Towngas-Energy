@@ -106,7 +106,7 @@ describe("decideResult — 结算结果决策", () => {
     });
     expect(result.result).toBe("draw");
     expect(result.source).toBe("collector_gap");
-    expect(result.note).toContain("原路退还");
+    expect(result.note).toContain("原路退回");
   });
 
   it("规则A 直接判定（非平局）→ source = rule_a", () => {

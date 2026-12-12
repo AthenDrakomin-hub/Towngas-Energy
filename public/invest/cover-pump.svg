@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="冷冻站水泵变频改造示意图">
+  <defs>
+    <linearGradient id="pumpBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#08131a"/>
+      <stop offset="1" stop-color="#0b1f26"/>
+    </linearGradient>
+    <linearGradient id="pumpGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#13c2c2" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#13c2c2" stop-opacity="0.03"/>
+    </linearGradient>
+    <linearGradient id="pumpBody" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0f2a30"/>
+      <stop offset="1" stop-color="#0c1d22"/>
+    </linearGradient>
+    <pattern id="pumpGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#13c2c2" stroke-opacity="0.10" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#pumpBg)"/>
+  <rect width="800" height="450" fill="url(#pumpGrid)"/>
+  <ellipse cx="400" cy="300" rx="330" ry="90" fill="url(#pumpGlow)" opacity="0.35"/>
+
+  <!-- 三台立式泵 -->
+  <g stroke="#5cdbd3" stroke-opacity="0.8" stroke-width="2" fill="url(#pumpBody)">
+    <g transform="translate(80,150)">
+      <rect x="0" y="60" width="120" height="34" rx="4" fill="#0b1c22"/>
+      <rect x="34" y="6" width="52" height="58" rx="4"/>
+      <ellipse cx="60" cy="6" rx="26" ry="8"/>
+      <ellipse cx="60" cy="94" rx="60" ry="0"/>
+      <circle cx="60" cy="36" r="12" fill="none"/>
+      <path d="M60 24v24M48 36h24"/>
+      <path d="M60 94v22" />
+    </g>
+    <g transform="translate(340,150)">
+      <rect x="0" y="60" width="120" height="34" rx="4" fill="#0b1c22"/>
+      <rect x="34" y="6" width="52" height="58" rx="4"/>
+      <ellipse cx="60" cy="6" rx="26" ry="8"/>
+      <circle cx="60" cy="36" r="12" fill="none"/>
+      <path d="M60 24v24M48 36h24"/>
+      <path d="M60 94v22"/>
+    </g>
+    <g transform="translate(600,150)">
+      <rect x="0" y="60" width="120" height="34" rx="4" fill="#0b1c22"/>
+      <rect x="34" y="6" width="52" height="58" rx="4"/>
+      <ellipse cx="60" cy="6" rx="26" ry="8"/>
+      <circle cx="60" cy="36" r="12" fill="none"/>
+      <path d="M60 24v24M48 36h24"/>
+      <path d="M60 94v22"/>
+    </g>
+  </g>
+
+  <!-- 集管 -->
+  <path d="M40 316h720" stroke="#13c2c2" stroke-opacity="0.55" stroke-width="8" stroke-linecap="round"/>
+  <path d="M40 330h720" stroke="#13c2c2" stroke-opacity="0.25" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- 变频控制柜 -->
+  <g stroke="#5cdbd3" stroke-opacity="0.85" stroke-width="2" fill="#0b1c22">
+    <rect x="250" y="70" width="300" height="60" rx="6"/>
+    <path d="M270 94h60M270 108h34M350 100h160" stroke-opacity="0.55"/>
+    <g fill="#5cdbd3" fill-opacity="0.85" stroke="none">
+      <circle cx="288" cy="86" r="3.5"/>
+      <circle cx="304" cy="86" r="3.5"/>
+      <circle cx="320" cy="86" r="3.5"/>
+    </g>
+  </g>
+
+  <!-- 信号线 -->
+  <g stroke="#36cfc9" stroke-opacity="0.75" stroke-dasharray="4 6" fill="none" stroke-width="1.5">
+    <path d="M400 130v20M140 130v20M660 130v20"/>
+    <path d="M400 130h-260M400 130h260"/>
+  </g>
+
+  <g fill="none" stroke="#13c2c2" stroke-opacity="0.16" stroke-width="1">
+    <path d="M40 386h720M40 396h720"/>
+  </g>
+  <text x="40" y="420" fill="#5cdbd3" fill-opacity="0.55" font-family="ui-monospace, monospace" font-size="13">PUMP VFD RETROFIT · 目标节能 9%</text>
+</svg>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="零碳园区节能改造示意图">
+  <defs>
+    <linearGradient id="genBg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0a1220"/>
+      <stop offset="1" stop-color="#0b1a1a"/>
+    </linearGradient>
+    <linearGradient id="genMint" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#00a650" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#1890ff" stop-opacity="0.06"/>
+    </linearGradient>
+    <pattern id="genGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#7ee787" stroke-opacity="0.09" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="800" height="450" fill="url(#genBg)"/>
+  <rect width="800" height="450" fill="url(#genGrid)"/>
+  <circle cx="200" cy="140" r="180" fill="url(#genMint)" opacity="0.5"/>
+
+  <!-- 园区楼群 -->
+  <g stroke="#7ee787" stroke-opacity="0.55" stroke-width="2" fill="#0d1b22">
+    <rect x="120" y="220" width="110" height="140"/>
+    <rect x="250" y="170" width="86" height="190"/>
+    <rect x="356" y="240" width="120" height="120"/>
+    <rect x="496" y="196" width="96" height="164"/>
+    <rect x="612" y="252" width="70" height="108"/>
+  </g>
+  <g stroke="#7ee787" stroke-opacity="0.28" stroke-width="1.4">
+    <path d="M140 250h70M140 276h70M140 302h70M140 328h70"/>
+    <path d="M268 200h50M268 226h50M268 252h50M268 278h50M268 304h50"/>
+    <path d="M376 266h80M376 292h80M376 318h80"/>
+    <path d="M514 222h60M514 248h60M514 274h60M514 300h60"/>
+  </g>
+
+  <!-- 数据与能量网络 -->
+  <g stroke="#36cfc9" stroke-opacity="0.6" stroke-width="1.5" stroke-dasharray="5 6" fill="none">
+    <path d="M175 220v-40h405v40"/>
+    <path d="M291 170v-52h300v52"/>
+    <path d="M416 240v-70"/>
+  </g>
+  <g fill="#36cfc9" fill-opacity="0.85">
+    <circle cx="175" cy="180" r="3"/>
+    <circle cx="580" cy="180" r="3"/>
+    <circle cx="591" cy="118" r="3"/>
+    <circle cx="416" cy="170" r="3"/>
+  </g>
+
+  <!-- 仪表盘 -->
+  <g transform="translate(560,300)" fill="none" stroke="#7ee787" stroke-opacity="0.7" stroke-width="2">
+    <circle r="42" stroke-opacity="0.25"/>
+    <path d="M-42 0a42 42 0 0 1 28-40" stroke="#36cfc9"/>
+    <path d="M0 0l20-22" stroke="#e6fffb"/>
+    <circle r="4" fill="#e6fffb" stroke="none"/>
+  </g>
+
+  <text x="60" y="412" fill="#7ee787" fill-opacity="0.55" font-family="ui-monospace, monospace" font-size="13">ZERO-CARBON PARK RETROFIT · 图例仅为示意</text>
+</svg>

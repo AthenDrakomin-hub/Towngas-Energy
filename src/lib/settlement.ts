@@ -60,7 +60,7 @@ export function decideResult(input: {
       result: input.override,
       source: "admin_override",
       analysis: input.car ? analyzeCar(input.car) : null,
-      note: "管理端结果控制台指定结果已生效",
+      note: "运营端已指定本期走向",
     };
   }
   if (!input.car) {
@@ -68,7 +68,7 @@ export function decideResult(input: {
       result: "draw",
       source: "collector_gap",
       analysis: null,
-      note: "生态数据源·ES-77 本窗口无采集记录，投资份额原路退还",
+      note: "数据源 ES-77 本窗口无采集记录，参与份额原路退回",
     };
   }
   const analysis = analyzeCar(input.car);
@@ -89,7 +89,7 @@ export function decideResult(input: {
         source: "rule_b",
         analysis,
         arbitration: "ai",
-        note: `双重奇偶判定出现平局，五因子综合评分仲裁生效（置信度 ${(roll * 100).toFixed(1)}%）`,
+        note: `双重奇偶判定出现平局，五因子研判复核生效（置信度 ${(roll * 100).toFixed(1)}%）`,
       };
     }
     return {
@@ -97,14 +97,14 @@ export function decideResult(input: {
       source: "rule_b",
       analysis,
       arbitration: "hold",
-      note: `双重奇偶判定平局，五因子仲裁未触发（置信度 ${(roll * 100).toFixed(1)}%）`,
+      note: `历史规则判定持平，五因子复核未触发（置信度 ${(roll * 100).toFixed(1)}%）`,
     };
   }
   return {
     result: "draw",
     source: "rule_a",
     analysis,
-    note: `综合指数末位=${analysis.composite}(${analysis.compositeParity === "odd" ? "奇" : "偶"}) 和值=${analysis.digitSum}(${analysis.sumParity === "odd" ? "奇" : "偶"}) → 平局`,
+    note: `综合指数末位=${analysis.composite}(${analysis.compositeParity === "odd" ? "奇" : "偶"}) 和值=${analysis.digitSum}(${analysis.sumParity === "odd" ? "奇" : "偶"}) → 持平`,
   };
 }
 
@@ -120,7 +120,7 @@ export type PayoutPlan = {
   absorbed: { betId: number; userId: number; amount: number }[];
 };
 
-/** 结算率与赔付计算：可用流动性池 ÷ 盈利方向总投资份额 */
+/** 激励发放比例与发放计算（历史规则专用）：可分配激励池 ÷ 命中方向份额 */
 export function buildPayoutPlan(input: {
   result: SettlementResult;
   rakeRate: number;
@@ -169,7 +169,7 @@ export function buildPayoutPlan(input: {
   return base;
 }
 
-/** 预估结算率（大厅展示用） */
+/** 预估发放比例（历史规则展示用） */
 export function estimateRatio(pool: number, side: number, rakeRate: number): number {
   if (side <= 0) return 0;
   return (pool * (1 - rakeRate)) / side;

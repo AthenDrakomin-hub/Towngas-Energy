@@ -112,7 +112,7 @@ async function seed() {
       amount: id === demoId ? 500000 : 100000,
       type: "grant",
       refId: "bootstrap:grant",
-      remark: "碳积分初始发放（虚拟积分，仅供娱乐）",
+      remark: "碳积分初始发放（平台内积分，用于记录节能贡献）",
     });
   }
 
@@ -153,7 +153,7 @@ async function seed() {
 
   for (const w of roundWindows) {
     const round = await ensureRoundForWindow(w.start, cfg);
-    // 生态流动性维护节点投资份额
+    // 能效调节节点参与份额
     const nBots = 6 + Math.floor(seededUnit(`bots:${round.code}`) * 14);
     let up = 0;
     let down = 0;
@@ -176,7 +176,7 @@ async function seed() {
           amount: -amount,
           type: "bet",
           refId: `round:${round.id}`,
-          remark: `周期 ${round.code} 建立${side === "up" ? "看多" : "看空"}投资份额`,
+          remark: `周期 ${round.code} 提交${side === "up" ? "上行" : "下行"}研判`,
         });
         await db.insert(bets).values({ roundId: round.id, userId: demoId, side, amount, isFake: false });
         if (side === "up") up += amount;
@@ -200,35 +200,35 @@ async function seed() {
   // ── 内容 ───────────────────────────────────────────────
   await db.insert(announcements).values([
     {
-      title: "碳汭星云 2.0 演算内核升级完成",
+      title: "港华智慧能源·零碳园区能源运营平台 2.0 上线",
       content:
-        "生态演算平台已完成 2.0 内核切换：AIoT 边缘采集节点接入生态数据源·ES-77，5 分钟周期对齐精度提升至秒级，四大平台能力（港华绿电 / 港华碳资产 / 港华数能 / 港华综能）全部运行中。请记住：虚拟积分，仅供娱乐。",
+        "零碳园区能源运营平台已完成 2.0 内核切换：AIoT 边缘采集节点接入综合能源指数数据源 ES-77，5 分钟周期对齐精度提升至秒级，四大平台能力（港华绿电 / 港华碳资产 / 港华数能 / 港华综能）全部运行中。平台内碳积分仅用于记录节能贡献，不可提现、不可转让。",
       type: "info",
       status: "published",
     },
     {
-      title: "生态服务费率说明（5%）",
+      title: "平台运营费率说明（5%）",
       content:
-        "为控制内部虚拟积分通胀，每个演算周期将收取 5% 生态服务费，用于积分回收。该机制为负期望结构，仅服务于积分体系平衡，平台不产生任何真实收益。",
+        "为维持激励体系平衡，每个研判周期按 5% 计提平台运营费，用于覆盖数据采集与系统运维成本。",
       type: "info",
       status: "published",
     },
     {
-      title: "理性参与提醒",
+      title: "运营节奏提醒",
       content:
-        "演算周期频率为每天 288 轮，属于高频节奏。平台已内置每日投资份额上限、在线时长提醒与自助冷静期，请在“我的-参与保护”中按需开启。",
+        "1 分钟周期每天可产生数百次研判窗口，属于高频节奏。平台已内置每日参与上限、在线时长提醒与自助冷静期，可在「我的 - 参与保护」中按需开启。",
       type: "warning",
       status: "published",
     },
   ]);
 
   await db.insert(achievements).values([
-    { code: "first_step", name: "首次建仓", description: "完成第一笔生态投资份额", icon: "◈", condition: { metric: "rounds", op: ">=", value: 1 }, reward: 500 },
-    { code: "ten_rounds", name: "周期常客", description: "累计参与 10 个演算周期", icon: "◇", condition: { metric: "rounds", op: ">=", value: 10 }, reward: 1500 },
-    { code: "half_century", name: "星云守望者", description: "累计参与 50 个演算周期", icon: "◉", condition: { metric: "rounds", op: ">=", value: 50 }, reward: 5000 },
-    { code: "sharp_eye", name: "结构洞察", description: "结算胜率 ≥ 55% 且结算笔数 ≥ 20", icon: "◆", condition: { metric: "winRate", op: ">=", value: 0.55 }, reward: 3000 },
-    { code: "profit_10k", name: "生态贡献者", description: "累计结算盈利 10,000 碳积分", icon: "★", condition: { metric: "profit", op: ">=", value: 10000 }, reward: 2500 },
-    { code: "volume_100k", name: "流动性支柱", description: "累计投资份额规模 100,000 碳积分", icon: "▣", condition: { metric: "volume", op: ">=", value: 100000 }, reward: 4000 },
+    { code: "first_step", name: "首次研判", description: "完成第一次指数研判", icon: "◈", condition: { metric: "rounds", op: ">=", value: 1 }, reward: 500 },
+    { code: "ten_rounds", name: "周期熟手", description: "累计参与 10 个研判周期", icon: "◇", condition: { metric: "rounds", op: ">=", value: 10 }, reward: 1500 },
+    { code: "half_century", name: "长期观察者", description: "累计参与 50 个研判周期", icon: "◉", condition: { metric: "rounds", op: ">=", value: 50 }, reward: 5000 },
+    { code: "sharp_eye", name: "规律洞察", description: "研判准确率 ≥ 55% 且完成结算 ≥ 20 次", icon: "◆", condition: { metric: "winRate", op: ">=", value: 0.55 }, reward: 3000 },
+    { code: "profit_10k", name: "节能贡献者", description: "累计获得激励 10,000 碳积分", icon: "★", condition: { metric: "profit", op: ">=", value: 10000 }, reward: 2500 },
+    { code: "volume_100k", name: "参与支柱", description: "累计参与份额 100,000 碳积分", icon: "▣", condition: { metric: "volume", op: ">=", value: 100000 }, reward: 4000 },
   ]);
 
   const [{ count: carCount }] = await db.select({ count: sql<number>`count(*)::int` }).from(carResults);
@@ -237,7 +237,7 @@ async function seed() {
   await db.insert(terminalLogs).values({
     level: "info",
     module: "引擎",
-    message: `周期引擎上线 | 已回放 ${roundWindows.length} 个演算周期 | 示例 ${roundCodeOf(firstWindow)} 末位=${analyzeCar(realSeedCar).composite}`,
+    message: `周期引擎上线 | 已回放 ${roundWindows.length} 个研判周期 | 示例 ${roundCodeOf(firstWindow)} 末位=${analyzeCar(realSeedCar).composite}`,
   });
   void adminId;
   void observerId;

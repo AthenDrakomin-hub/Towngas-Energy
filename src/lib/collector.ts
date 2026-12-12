@@ -96,6 +96,19 @@ export async function latestCar(limit = 1) {
   return db.select().from(carResults).orderBy(desc(carResults.onlinetime)).limit(limit);
 }
 
+/** 指定时刻之前最近的一条行情：用于「上一期综合指数」基准（涨跌玩法口径） */
+export async function lastCarBefore(at: Date) {
+  const rows = await db
+    .select()
+    .from(carResults)
+    .where(lt(carResults.onlinetime, at))
+    .orderBy(desc(carResults.onlinetime))
+    .limit(1);
+  const row = rows[0];
+  if (!row) return null;
+  return { onlinetime: row.onlinetime, car: row.car, onlineCount: row.onlineCount, source: row.source };
+}
+
 /** 采集入库（按 onlinetime 去重） */
 export async function runCollector(force = false): Promise<{
   inserted: number;

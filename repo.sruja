@@ -1,0 +1,260 @@
+// ============================================================================
+// Carbon Nebula — 港华智慧能源 · 零碳园区能源交易平台
+// 架构基线（由代码证据合成，非猜测）
+//
+// 证据来源：
+//   package.json（Next 16.2 / React 19 / Drizzle 0.45 / pg 8 / ECharts 5）
+//   src/app/**（22 个 page.tsx、44 个 route.ts）
+//   src/lib/**（engine / settlement / signal / collector / ledger / gamification …）
+//   src/db/schema.ts（25 个 pgTable）+ sql/001_init.sql（25 张表）
+//   Dockerfile（node:22-alpine 多阶段 → .next/standalone，PORT 3000）
+//   next.config.ts（output: standalone）、drizzle.config.ts、backup.sh、monitor.sh
+//   sruja drift -r .（0 循环依赖，health 87，97 个入口点）
+//
+// 形态判定：单体（single deployable）。浏览器端与 Node 进程是两个真实运行时，
+// 其余"服务"全部是同一进程内的 src/lib 模块，因此建模为 AppServer 的 component。
+// ============================================================================
+
+import { * } from 'sruja.ai/stdlib'
+
+// ---------------------------------------------------------------------------
+// C4 L1 — 人与外部系统
+// ---------------------------------------------------------------------------
+
+Player = person "园区企业用户" {
+  description "普通参与者（role=user）：在 /signal 大厅与 /terminal 终端对能源综合指数方向建立投资份额，签到、做任务、看排行榜"
+}
+
+OpsAdmin = person "运营 / 财务管理员" {
+  description "后台操作者（role=ops / finance）：轮次与结果管理、积分调整、用户处置、充提审核、内容与公告、错误监控"
+}
+
+SuperAdmin = person "超级管理员" {
+  description "持有 * 权限（role=super / admin）：可强制触发引擎心跳、指定下一周期结果（override）、开关采集器、改平台配置"
+}
+
+ES77 = system "生态数据源 ES-77（77tj.org）" {
+  tags ["external"]
+  description "公开能源指数数据源。/api/tencent/car 返回 onlinetime + car[10]（北京时间，入库转 UTC）；/car 页面提供在线活跃数与 SHA512 链上凭证。采集失败时按数据缺口处理"
+}
+
+OkpayGateway = system "Okpay 支付网关" {
+  tags ["external"]
+  description "第三方充值通道：参数排序 → key=secret → MD5 签名；异步回调 /api/wallet/okpay/callback。凭据全部来自环境变量（OKPAY_APP_ID / OKPAY_SECRET / OKPAY_BASE_URL / OKPAY_NOTIFY_URL）"
+}
+
+// ---------------------------------------------------------------------------
+// C4 L2 — 系统与容器
+// ---------------------------------------------------------------------------
+
+CarbonNebula = system "Carbon Nebula（港华智慧能源 · 零碳园区能源交易平台）" {
+  description "Next.js 16 单体：App Router 前端 + Route Handler API + 同进程周期引擎；PostgreSQL 16 持久化；standalone Docker 单容器部署"
+
+  WebApp = container "Web 前端" {
+    technology "React 19 + Next.js 16 App Router + Tailwind 4 + ECharts 5 + TanStack Query 5 + Zustand 5"
+    description "11 个前厅页面（/signal、/terminal、/me、/history、/wallet、/kyc、/leaderboard、/faq、/login、/register、/）+ 11 个后台页面（/admin 及其 10 个子页）。HallClient 用 EventSource 订阅 /api/stream，其余数据走 TanStack Query 拉取"
+    source config "./next.config.ts"
+  }
+
+  AppServer = container "应用服务端（单进程 Node 22）" {
+    technology "Next.js 16 Route Handlers + Drizzle ORM 0.45 + pg 8 + node:crypto(scrypt)"
+    description "44 个 route.ts 暴露 REST/SSE；领域逻辑全部在 src/lib，随 HTTP 请求与 SSE 心跳在同一进程内执行，无独立 worker、无消息队列"
+    source dockerfile "./Dockerfile"
+    source readme "./README.md"
+
+    PublicApi = component "用户侧业务接口" {
+      description "auth(login/register/refresh/logout) · rounds(current/history/[id]/bets) · wallet(deposit/withdraw/history/okpay) · signal · car · me · tasks · signin · leaderboard · kyc · notifications · announcements · content-config · health · error-report"
+    }
+
+    AdminApi = component "管理后台接口" {
+      description "16 个 admin 路由：dashboard/[metric]、rounds(config|current|id)、results/[action]、points/[action]、wallet/[action]、users、announcements、achievements、signal-templates、errors、collector/[action]、payment-config；统一 requireScope + writeAdminLog"
+    }
+
+    StreamHub = component "实时推送通道（SSE）" {
+      description "/api/stream：分级频率推送 round:current(1s) / car:update(5s) / logs(3s) / leaderboard(10s) / announcement(30s)。每秒先调用 tickEngine()，因此它同时是引擎的心跳来源"
+    }
+
+    AuthGuard = component "认证与鉴权" {
+      description "cnx_session cookie + sessions 表；scrypt 哈希并兼容旧 SHA256+salt；requireUser / requireScope；login_attempts 15 分钟 5 次失败锁定；统一 HttpError 与 { ok, data } 响应封装"
+    }
+
+    RoundEngine = component "周期引擎" {
+      description "src/lib/engine.ts：900ms 限频的 tickEngine（采集 → 结算逾期 → 推进锁定 → 每周期建轮/做市/刷新信号）；5 种周期并行；placeBet 校验（窗口/冷静期/封禁/日限额/余额）与影子封禁；市场做市用 24 个 bot 节点补弱势方（isFake）"
+    }
+
+    SettlementRules = component "结算规则引擎" {
+      description "src/lib/settlement.ts：规则 A（综合指数末位奇偶 + 和值奇偶，双奇偶一致才出方向，否则平局）→ 规则 B（五因子方向 + 确定性伪随机 55% 仲裁）；admin_override 优先；collector_gap 按平局退款；buildPayoutPlan 按 (总池 - 5% 服务费) / 盈利方向池 计结算率，假单被吸收"
+    }
+
+    SignalModel = component "指数研判引擎（五因子）" {
+      description "src/lib/signal.ts：取最近 24 条 car 时序，算动量(0.30)/波动率(0.15)/资金流(0.28)/情绪(0.17)/宏观(0.10)，输出方向、置信度、可解释文案并落 signals 表；signalAccuracy 统计近 14 天真实命中率，展示值固定 51.3%"
+    }
+
+    MarketCollector = component "行情采集器" {
+      description "src/lib/collector.ts：拉 ES-77 JSON 与页面，20s 节流，按 onlinetime 去重入库 car_results；失败写 collector_runs 并发缺口告警；提供 lastCarInWindow / missingWindows / collectorHealth（供结算与采集器控制台）"
+    }
+
+    Ledger = component "积分账本" {
+      description "src/lib/ledger.ts：applyLedger 原子更新 accounts.balance 并写 ledger_entries（balanceAfter 快照），类型含 bet/payout/refund/rake/adjust/signin/task/grant/absorb；资金类操作在调用方包 db.transaction"
+    }
+
+    Gamification = component "游戏化与榜单" {
+      description "src/lib/gamification.ts：6 个成就（条件 JSON 驱动 checkAchievements）、每日 3 任务与领取、签到防重、userStats/profitCurve、day/week/all/winrate/active 五种排行榜（过滤 isFake）"
+    }
+
+    ConfigRegistry = component "平台配置与常量" {
+      description "src/lib/config.ts 读 platform_config 覆盖 CONFIG_DEFAULTS（3s 内存缓存，admin 可写）；constants.ts 定义 5 种周期、EEI 十维、角色权限（super/admin/ops/finance/user/bot/system）、命名映射与 FAQ 文案"
+    }
+
+    ContentConfig = component "内容配置" {
+      description "src/lib/content-config.ts + content-config-defaults.ts：站点文案/板块内容按 key 存储于 content_configs，API 读取合并默认值，ContentConfigProvider 注入前端"
+    }
+
+    Bootstrap = component "首启引导与归档回放" {
+      description "src/lib/bootstrap.ts：pg_try_advisory_lock 防并发，users 为空时建 admin/ops/finance/demo 与 24 个 bot 节点、初始积分、实时采集、回放 360 分钟归档（source=replay）、补齐历史周期并回放结算、写入公告与成就"
+    }
+
+    TerminalLogs = component "终端日志与错误监控" {
+      description "src/lib/logs.ts：logTerminal 落 terminal_logs（模块 + 等级），queryLogs 供 SSE 3s 推送与后台日志页，pruneLogs 保留最近 4000 条；error_logs 由 error-report 与后台错误页使用"
+    }
+
+    OkpayAdapter = component "Okpay 充值适配器" {
+      description "src/lib/okpay-config.ts：assertOkpayConfig 缺省即抛错；generateSign 参数排序后拼 key 做 MD5；verifyCallbackSign 校验回调；被 deposit / okpay/create / okpay/callback 复用"
+    }
+
+    // ---- 投资模式 v2（sql/012_invest_model.sql + docs/投资模式重构-v2.md）----
+    PlayMatrix = component "玩法矩阵（5 玩法 × 5 周期）" {
+      description "src/lib/plays.ts：evaluateRound 一次算出涨跌/单双/大小/定位/组合四种口径；direction 用「相对上一期涨跌」（修掉 v1 和值恒 55 导致永远没有看空的结构缺陷）；pari 池分 + fixed 做庄双结算，capRatio 仅作异常熔断"
+    }
+
+    HostingInvest = component "托管跟投（EMC 式长周期层）" {
+      description "src/lib/hosting.ts：认购 → 月度考核（基准线 HDD/CDD 修正 + KPI 三档）→ 按份额分红（最大余数法）→ 到期还本；hosting_periods(product_id, period_key) 与 postLedger 双层幂等"
+    }
+
+    BudgetGuard = component "跨产品日预算" {
+      description "src/lib/budget.ts：todayCommitted() 同时统计 bets 与 hosting_subscriptions，是快频与托管两条出钱通道唯一的额度来源"
+    }
+
+    ProductCatalog = component "投资产品目录" {
+      description "src/lib/invest.ts：productCatalog() 聚合周期/玩法/托管项目与风险参数供前端；investorOverview() 汇总快频盈亏、托管持仓、今日预算与玩法热度"
+    }
+  }
+
+  Postgres = database "PostgreSQL 16（cnx_prod）" {
+    technology "PostgreSQL 16 + Drizzle ORM（node-postgres Pool，全局单例复用）"
+    description "29 张表：v1 的 25 张（schema.ts 与 sql/001_init.sql 一致）+ v2 新增 4 张托管表 hosting_products / hosting_subscriptions / hosting_periods / hosting_payouts（sql/012_invest_model.sql），另有 v_play_settlement / v_hosting_reconcile 两个对账视图"
+    source custom "./sql/001_init.sql"
+    source config "./drizzle.config.ts"
+  }
+}
+
+// ---------------------------------------------------------------------------
+// C4 L1/L2 — 关系（含协议与用途）
+// ---------------------------------------------------------------------------
+
+Player -> CarbonNebula "参与零碳园区能源指数交易体验（L1 上下文）"
+OpsAdmin -> CarbonNebula "运营、资金审核与用户处置（L1 上下文）"
+SuperAdmin -> CarbonNebula "全局参数、结果控制与采集器控制（L1 上下文）"
+
+Player -> CarbonNebula.WebApp "HTTPS 浏览器（大厅 / 终端 / 个人中心）"
+OpsAdmin -> CarbonNebula.WebApp "HTTPS 浏览器（/admin 后台 11 页）"
+SuperAdmin -> CarbonNebula.WebApp "HTTPS 浏览器（结果控制台 / 采集器控制）"
+
+CarbonNebula.WebApp -> CarbonNebula.AppServer.PublicApi "HTTPS REST /api/*（fetch + TanStack Query）"
+CarbonNebula.WebApp -> CarbonNebula.AppServer.AdminApi "HTTPS REST /api/admin/*"
+CarbonNebula.WebApp -> CarbonNebula.AppServer.StreamHub "SSE /api/stream?period=1m|5m|10m|15m|30m（text/event-stream）"
+
+CarbonNebula.AppServer.PublicApi -> CarbonNebula.AppServer.AuthGuard "requireUser / getSessionUser（cookie 会话）"
+CarbonNebula.AppServer.PublicApi -> CarbonNebula.AppServer.RoundEngine "placeBet / roundSnapshot / tickEngine"
+CarbonNebula.AppServer.PublicApi -> CarbonNebula.AppServer.Ledger "getBalance / applyLedger"
+CarbonNebula.AppServer.PublicApi -> CarbonNebula.AppServer.Gamification "listTasks / claimTask / dailySignin / leaderboard"
+CarbonNebula.AppServer.PublicApi -> CarbonNebula.AppServer.SignalModel "signalAccuracy / signalHistoryForRound"
+CarbonNebula.AppServer.PublicApi -> CarbonNebula.AppServer.MarketCollector "latestCar / car:[section] 历史行情"
+CarbonNebula.AppServer.PublicApi -> CarbonNebula.AppServer.OkpayAdapter "assertOkpayConfig / generateSign（下单签名）/ verifyCallbackSign"
+CarbonNebula.AppServer.PublicApi -> CarbonNebula.AppServer.ConfigRegistry "getConfig（限额/费率为准）"
+CarbonNebula.AppServer.PublicApi -> CarbonNebula.AppServer.Bootstrap "ensureBootstrap（首启幂等种子）"
+
+CarbonNebula.AppServer.AdminApi -> CarbonNebula.AppServer.AuthGuard "requireScope（* / 模块级 scope）"
+CarbonNebula.AppServer.AdminApi -> CarbonNebula.AppServer.RoundEngine "settleRound / ensureRoundForWindow（人工清算与补轮）"
+CarbonNebula.AppServer.AdminApi -> CarbonNebula.AppServer.SettlementRules "analyzeCar（结果预览）"
+CarbonNebula.AppServer.AdminApi -> CarbonNebula.AppServer.ConfigRegistry "getConfig / setConfig（轮次与积分参数）"
+CarbonNebula.AppServer.AdminApi -> CarbonNebula.AppServer.MarketCollector "collectorHealth / runCollector / missingWindows"
+CarbonNebula.AppServer.AdminApi -> CarbonNebula.AppServer.Ledger "applyLedger（人工调账 / 审核入账）"
+CarbonNebula.AppServer.AdminApi -> CarbonNebula.AppServer.TerminalLogs "queryLogs / pruneLogs（日志与错误页）"
+CarbonNebula.AppServer.AdminApi -> CarbonNebula.AppServer.Gamification "userStats（用户详情）"
+
+CarbonNebula.AppServer.StreamHub -> CarbonNebula.AppServer.RoundEngine "每秒 tickEngine() + currentRoundSnapshot()"
+CarbonNebula.AppServer.StreamHub -> CarbonNebula.AppServer.TerminalLogs "每 3s queryLogs（增量日志）"
+CarbonNebula.AppServer.StreamHub -> CarbonNebula.AppServer.Gamification "每 10s leaderboard('day')"
+CarbonNebula.AppServer.StreamHub -> CarbonNebula.AppServer.Bootstrap "ensureBootstrap（连接建立前）"
+
+CarbonNebula.AppServer.RoundEngine -> CarbonNebula.AppServer.MarketCollector "runCollector / lastCarInWindow"
+CarbonNebula.AppServer.RoundEngine -> CarbonNebula.AppServer.SettlementRules "decideResult / buildPayoutPlan（legacy 老注单专用）"
+CarbonNebula.AppServer.RoundEngine -> CarbonNebula.AppServer.PlayMatrix "evaluateRound / buildPlayPlan（新玩法统一口径与结算）"
+CarbonNebula.AppServer.RoundEngine -> CarbonNebula.AppServer.BudgetGuard "assertDailyBudget（快频 + 托管共用日预算）"
+CarbonNebula.AppServer.HostingInvest -> CarbonNebula.AppServer.BudgetGuard "assertDailyBudget（认购同受日预算约束）"
+CarbonNebula.AppServer.HostingInvest -> CarbonNebula.AppServer.Ledger "postLedger：认购 / 分红 / 还本三条幂等流水"
+CarbonNebula.AppServer.ProductCatalog -> CarbonNebula.AppServer.PlayMatrix "读取玩法赔率与档位"
+CarbonNebula.AppServer.ProductCatalog -> CarbonNebula.AppServer.HostingInvest "读取托管项目与考核期"
+CarbonNebula.AppServer.PublicApi -> CarbonNebula.AppServer.ProductCatalog "/api/invest/products 与 /api/invest/overview"
+CarbonNebula.AppServer.PublicApi -> CarbonNebula.AppServer.HostingInvest "/api/hosting/subscribe 认购与持仓查询"
+CarbonNebula.AppServer.AdminApi -> CarbonNebula.AppServer.HostingInvest "settleHostingPeriod（录入表计 / 月度分红）"
+CarbonNebula.AppServer.RoundEngine -> CarbonNebula.AppServer.SignalModel "computeSignal / persistSignal"
+CarbonNebula.AppServer.RoundEngine -> CarbonNebula.AppServer.Ledger "applyLedger（投注/赔付/退款/服务费）"
+CarbonNebula.AppServer.RoundEngine -> CarbonNebula.AppServer.Gamification "checkAchievements（结算后解锁）"
+CarbonNebula.AppServer.RoundEngine -> CarbonNebula.AppServer.ConfigRegistry "getConfig（rakeRate / 限额 / 开关）"
+CarbonNebula.AppServer.RoundEngine -> CarbonNebula.AppServer.TerminalLogs "logTerminal（推送/清算流水）"
+
+CarbonNebula.AppServer.SettlementRules -> CarbonNebula.AppServer.ConfigRegistry "读取 settlementRule / aiArbitration / rakeRate"
+CarbonNebula.AppServer.SignalModel -> CarbonNebula.AppServer.SettlementRules "seededUnit（确定性伪随机）"
+CarbonNebula.AppServer.MarketCollector -> CarbonNebula.AppServer.ConfigRegistry "collectorUrl / collectorPageUrl"
+CarbonNebula.AppServer.Gamification -> CarbonNebula.AppServer.Ledger "applyLedger（任务/签到/成就奖励）"
+CarbonNebula.AppServer.Gamification -> CarbonNebula.AppServer.TerminalLogs "logTerminal（成就播报）"
+CarbonNebula.AppServer.Bootstrap -> CarbonNebula.AppServer.AuthGuard "hashPassword（种子账号）"
+CarbonNebula.AppServer.Bootstrap -> CarbonNebula.AppServer.MarketCollector "fetchApiData / fetchPageData"
+CarbonNebula.AppServer.Bootstrap -> CarbonNebula.AppServer.RoundEngine "ensureRoundForWindow / settleRound（历史回放）"
+CarbonNebula.AppServer.Bootstrap -> CarbonNebula.AppServer.SignalModel "computeSignal / persistSignal"
+
+// NOTE（drift 的 SRUJA-LAYER-001 提示属已知设计选择）：本项目没有独立 DAO/仓储层，
+// Drizzle ORM 直接嵌入 src/lib 与 route handler，由 pg Pool 单例连库。这是有意为之，
+// 引入"数据访问服务"只会多一跳而无收益，故保留 component → database 直连。
+CarbonNebula.AppServer -> CarbonNebula.Postgres "SQL：Drizzle ORM over pg Pool（进程内单例连接池）"
+
+CarbonNebula.AppServer.AuthGuard -> CarbonNebula.Postgres "SQL：sessions / users / accounts / login_attempts"
+CarbonNebula.AppServer.RoundEngine -> CarbonNebula.Postgres "SQL：rounds / bets / round_settlements / result_overrides / accounts"
+CarbonNebula.AppServer.MarketCollector -> CarbonNebula.Postgres "SQL：car_results / collector_runs（onlinetime 唯一去重）"
+CarbonNebula.AppServer.Ledger -> CarbonNebula.Postgres "SQL：accounts / ledger_entries"
+CarbonNebula.AppServer.Gamification -> CarbonNebula.Postgres "SQL：achievements / user_achievements / tasks / user_tasks / bets"
+CarbonNebula.AppServer.HostingInvest -> CarbonNebula.Postgres "SQL：hosting_products / hosting_subscriptions / hosting_periods / hosting_payouts"
+CarbonNebula.AppServer.BudgetGuard -> CarbonNebula.Postgres "SQL：bets + hosting_subscriptions 当日累计（跨产品日预算）"
+CarbonNebula.AppServer.ConfigRegistry -> CarbonNebula.Postgres "SQL：platform_config（key/value upsert）"
+CarbonNebula.AppServer.ContentConfig -> CarbonNebula.Postgres "SQL：content_configs"
+CarbonNebula.AppServer.TerminalLogs -> CarbonNebula.Postgres "SQL：terminal_logs / error_logs / admin_logs"
+CarbonNebula.AppServer.AdminApi -> CarbonNebula.Postgres "SQL：admin_logs / deposits / withdrawals / platform_config（支付配置以 key 前缀写入）"
+CarbonNebula.AppServer.PublicApi -> CarbonNebula.Postgres "SQL：users（KYC 字段）/ notifications / announcements / error_logs"
+
+CarbonNebula.AppServer.MarketCollector -> ES77 "HTTPS：GET /api/tencent/car（JSON）+ GET /car（HTML 抓活跃数与 SHA512）"
+CarbonNebula.AppServer.PublicApi -> OkpayGateway "HTTPS POST /api/order/create（下单，返回 pay_url / qr_code）"
+OkpayGateway -> CarbonNebula.AppServer.OkpayAdapter "HTTPS 异步回调 → verifyCallbackSign 校验后入账"
+
+// ---------------------------------------------------------------------------
+// OPEN QUESTIONS（代码中未获证据，不臆造）
+//
+// 1. 【已定位的配置断层】/api/admin/payment-config 写的是 platform_config 表，
+//    但 okpay-config.ts 在下单时直读 process.env.OKPAY_*。两者不联动：
+//    后台改支付配置不会影响实际下单与验签。需确认哪一侧为准（若要后台可配，
+//    okpay-config 应改为先读 platform_config 再回落 env）。
+// 2. package.json 含 @capacitor/core|cli|android 8，但仓库内无 capacitor.config.*、
+//    无 android/ 工程目录 —— 移动端是否仍在维护，未知。
+// 3. README 声明 docker compose 部署、47 个接口、26 张表；实测无 docker-compose.yml，
+//    route.ts 44 个，schema.ts 与 sql/001_init.sql 均为 25 张表 —— README 滞后于代码。
+// 4. README 安全修复表提到的 src/app/api/logs/route.ts 在仓库中不存在
+//    （日志读取现由 admin 侧 + SSE 提供），需确认是合并还是删除。
+// 5. 引擎无独立调度：完全依赖 SSE 连接与 API 访问驱动 tickEngine（900ms 限频）。
+//    无人访问时轮次不推进、也不采集 —— 是设计意图还是待补的 cron/worker，需产品确认。
+// 6. 反代、TLS、域名与备份/监控 cron 的落地方式（backup.sh 依赖 docker exec cnx-db、
+//    monitor.sh 写 /var/log/cnx-monitor.log）在本仓库外，未建模。
+// 7. src/lib/__tests__ 仅覆盖 engine 与 settlement；API 层与资金并发路径无测试证据。
+// 8. settleRound 内部按注单逐条 applyLedger（非单事务），异常中断可能留下部分已结算的
+//    中间态；与 README 声称的"资金操作事务化"仅覆盖 wallet/admin 路径不一致，待确认。
+// ---------------------------------------------------------------------------

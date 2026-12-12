@@ -6,11 +6,15 @@ import { EChart } from "@/components/EChart";
 import { Card } from "@/components/ui/display/Card";
 import { Badge } from "@/components/ui/display/Badge";
 import { Empty } from "@/components/ui/enterprise/Empty";
+import { HALL_NOTE } from "./labels";
 
 type HistoryRow = { onlinetime: string; car: number[] };
 
 /**
- * CarChart — 能源指数走势图
+ * CarChart — 综合能源指数曲线（十维快照）
+ *
+ * 系列口径：综合能源指数（十维末位）/ 光伏出力 / 十维合计，
+ * 共同构成一期的能源运营采样，用于研判而不是用于「猜大小」。
  */
 export function CarChart({ historyRows }: { historyRows: HistoryRow[] }) {
   const chartOption = useMemo<EChartsOption | null>(() => {
@@ -18,14 +22,14 @@ export function CarChart({ historyRows }: { historyRows: HistoryRow[] }) {
     const cats = historyRows.map((r) => r.onlinetime.slice(11, 16));
     const composite = historyRows.map((r) => Number(r.car[9] ?? 0));
     const pv = historyRows.map((r) => Number(r.car[0] ?? 0));
-    const sum = historyRows.map((r) => r.car.reduce((a, b) => a + Number(b), 0));
+    const total = historyRows.map((r) => r.car.reduce((a, b) => a + Number(b), 0));
     const barColors = ["#a855f7", "#3b82f6", "#00a650", "#f59e0b", "#ef4444", "#8b5cf6", "#06b6d4", "#ec4899"];
     return {
       animationDuration: 150,
       backgroundColor: "transparent",
       grid: { left: 42, right: 12, top: 32, bottom: 22 },
       legend: {
-        data: ["生态综合指数", "光伏出力", "和值"],
+        data: ["综合能源指数", "光伏出力", "十维合计"],
         textStyle: { color: "#6b7280", fontSize: 10 },
         itemWidth: 10,
         itemHeight: 6,
@@ -41,13 +45,13 @@ export function CarChart({ historyRows }: { historyRows: HistoryRow[] }) {
       yAxis: { type: "value", scale: true, axisLine: { show: false }, axisLabel: { color: "#9ca3af", fontSize: 10 }, splitLine: { lineStyle: { color: "#f3f4f6" } } },
       series: [
         {
-          name: "生态综合指数",
+          name: "综合能源指数",
           type: "bar",
           data: composite,
           barWidth: "50%",
           itemStyle: {
             borderRadius: [4, 4, 0, 0],
-            color: (params: any) => barColors[params.dataIndex % barColors.length],
+            color: (params: { dataIndex: number }) => barColors[params.dataIndex % barColors.length],
           },
         },
         {
@@ -60,9 +64,9 @@ export function CarChart({ historyRows }: { historyRows: HistoryRow[] }) {
           areaStyle: { color: "rgba(0,166,80,0.08)" },
         },
         {
-          name: "和值",
+          name: "十维合计",
           type: "line",
-          data: sum,
+          data: total,
           smooth: true,
           symbol: "none",
           lineStyle: { color: "#f5a623", width: 1.5, type: "dashed" },
@@ -72,8 +76,13 @@ export function CarChart({ historyRows }: { historyRows: HistoryRow[] }) {
   }, [historyRows]);
 
   return (
-    <Card title="能源指数走势" status="live" stamp={`${historyRows.length} 根`} right={<Badge tone="mute">MA / MACD / RSI</Badge>}>
-      {chartOption ? <EChart option={chartOption} height={260} /> : <Empty text="等待 ES-77 时序数据..." />}
+    <Card
+      title="综合能源指数曲线"
+      status="live"
+      stamp={`${historyRows.length} 个采样点`}
+      right={<Badge tone="mute">5 分钟窗口</Badge>}
+    >
+      {chartOption ? <EChart option={chartOption} height={260} /> : <Empty text={HALL_NOTE.emptyTimeSeries} />}
     </Card>
   );
 }

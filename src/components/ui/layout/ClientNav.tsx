@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -9,16 +9,17 @@ import { ThemeToggle } from "../ThemeToggle";
 
 const NAV_ITEMS = [
   { href: "/", label: "主页" },
-  { href: "/signal", label: "投资中心" },
-  { href: "/history", label: "交易记录" },
-  { href: "/leaderboard", label: "节能减排榜" },
+  { href: "/invest", label: "节能托管" },
+  { href: "/signal", label: "负荷竞标" },
+  { href: "/history", label: "参与记录" },
+  { href: "/leaderboard", label: "能效榜" },
   { href: "/faq", label: "关于我们" },
 ];
 
 const TABS = [
   {
     href: "/",
-    label: "交易",
+    label: "竞标",
     icon: (active: boolean) => (
       <svg className="h-5 w-5" fill={active ? "currentColor" : "none"} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 0 : 1.8}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
@@ -27,7 +28,7 @@ const TABS = [
   },
   {
     href: "/signal",
-    label: "行情",
+    label: "指数",
     icon: (active: boolean) => (
       <svg className="h-5 w-5" fill={active ? "currentColor" : "none"} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 0 : 1.8}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
@@ -36,7 +37,7 @@ const TABS = [
   },
   {
     href: "/history",
-    label: "记录",
+    label: "参与",
     icon: (active: boolean) => (
       <svg className="h-5 w-5" fill={active ? "currentColor" : "none"} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 0 : 1.8}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
@@ -45,7 +46,7 @@ const TABS = [
   },
   {
     href: "/leaderboard",
-    label: "榜单",
+    label: "能效",
     icon: (active: boolean) => (
       <svg className="h-5 w-5" fill={active ? "currentColor" : "none"} viewBox="0 0 24 24" stroke="currentColor" strokeWidth={active ? 0 : 1.8}>
         <path strokeLinecap="round" strokeLinejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
@@ -96,8 +97,8 @@ export function BottomNav() {
 /**
  * 客户端顶部栏 — 企业官网风格
  * - 左侧：Logo + 港华智慧能源/Towngas Smart Energy
- * - 中间：水平导航（主页/投资中心/交易记录/节能减排榜/关于我们）
- * - 右侧：客服 + 余额 + 头像 + 绿色登录按钮
+ * - 中间：水平导航（主页/节能托管/负荷竞标/参与记录/能效榜/关于我们）
+ * - 右侧：客服 + 碳积分 + 头像 + 绿色登录按钮
  */
 export function ClientTopbar() {
   const pathname = usePathname();
@@ -109,11 +110,7 @@ export function ClientTopbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 lg:px-8">
         {/* 左侧：Logo + 品牌名 */}
         <Link href="/" className="flex items-center gap-2.5">
-          <img src="/logo/towngas-logo.png" alt="港华智慧能源" className="h-8 w-auto" />
-          <div className="hidden sm:block">
-            <div className="text-sm font-bold text-gray-800 leading-tight">港华智慧能源</div>
-            <div className="text-[9px] text-gray-400 tracking-wide">Towngas Smart Energy</div>
-          </div>
+          <img src="/brand/tse/Towngas-Smart-Energy-Logo-TC.png" alt="港华智慧能源 Towngas Smart Energy" className="h-7 w-auto" />
         </Link>
 
         {/* 中间：水平导航 */}
@@ -126,7 +123,7 @@ export function ClientTopbar() {
                 href={item.href}
                 className={clsx(
                   "rounded px-3.5 py-2 text-sm font-medium transition-colors",
-                  active ? "text-[#00a650]" : "text-gray-600 hover:text-gray-900",
+                  active ? "text-[#1a6fb4]" : "text-gray-600 hover:text-gray-900",
                 )}
               >
                 {item.label}
@@ -153,8 +150,8 @@ export function ClientTopbar() {
           <ThemeToggle />
           {me ? (
             <>
-              <div className="hidden items-center gap-1.5 rounded-full bg-[#00a650]/10 px-3 py-1 sm:flex">
-                <span className="text-xs font-bold text-[#00a650] num">{fmtInt(me.balance ?? 0)}</span>
+              <div className="hidden items-center gap-1.5 rounded-full bg-[#1a6fb4]/10 px-3 py-1 sm:flex">
+                <span className="text-xs font-bold text-[#1a6fb4] num">{fmtInt(me.balance ?? 0)}</span>
                 <span className="text-[10px] text-gray-500">积分</span>
               </div>
               <Link href="/me" className="flex h-8 w-8 items-center justify-center rounded-full bg-gray-100 text-sm font-bold text-gray-600 hover:bg-gray-200 transition-colors">
@@ -162,7 +159,7 @@ export function ClientTopbar() {
               </Link>
             </>
           ) : (
-            <Link href="/login" className="rounded-md bg-[#00a650] px-5 py-2 text-sm font-medium text-white hover:bg-[#008153] transition-colors">
+            <Link href="/login" className="rounded-md bg-[#1a6fb4] px-5 py-2 text-sm font-medium text-white hover:bg-[#103a6b] transition-colors">
               登录系统
             </Link>
           )}
@@ -171,3 +168,5 @@ export function ClientTopbar() {
     </header>
   );
 }
+
+

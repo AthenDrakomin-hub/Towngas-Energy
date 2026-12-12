@@ -1,14 +1,14 @@
-/* ============================================================
+﻿/* ============================================================
    港华智慧能源·生态演算平台 — 设计令牌 Design Tokens
    浅色企业风格，参考港华智慧能源官网设计语言
    ============================================================ */
 
 :root {
-  /* ---- 品牌色（港华绿） ---- */
-  --color-primary: #00a650;
-  --color-primary-dark: #008153;
-  --color-primary-light: #e6f7ee;
-  --color-primary-glow: rgba(0, 166, 80, 0.15);
+  /* ---- 品牌色（港华蓝） ---- */
+  --color-primary: #1a6fb4;
+  --color-primary-dark: #103a6b;
+  --color-primary-light: #e8f1fa;
+  --color-primary-glow: rgba(26, 111, 180, 0.15);
 
   /* ---- 功能色 ---- */
   --color-success: #00a650;
@@ -102,7 +102,7 @@
    ============================================================ */
 [data-theme="dark"] {
   /* ---- 品牌色（暗色下提亮） ---- */
-  --color-primary: #22c55e;
+  --color-primary: #4a9fe0;
   --color-primary-dark: #16a34a;
   --color-primary-light: #14532d;
   --color-primary-glow: rgba(34, 197, 94, 0.25);
@@ -139,3 +139,5 @@
   --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
   --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.5);
 }
+
+

@@ -14,6 +14,29 @@ Next.js 16 + TypeScript + Drizzle ORM + PostgreSQL 全栈投资竞猜平台。
 - **图表**: ECharts 5
 - **部署**: Docker (Node 22 Alpine)
 
+## 投资模式 v2（三层期限结构）
+
+> 设计说明：[docs/投资模式重构-v2.md](docs/投资模式重构-v2.md)　DDL：[sql/012_invest_model.sql](sql/012_invest_model.sql)
+
+v1 只有「5 分钟二元盘 + 末位/和值双奇偶判定」。由于 car 是 1..10 全排列、和值恒为 55（奇），该判定在结构上只会产出「看多」或「平局」，看空只能靠规则B 伪随机或人工 override 制造——这不是概率设计，是数据结构的副作用。
+
+v2 把它改成三层期限结构，共用一套账本与一套日预算：
+
+| 层 | 期限 | 内容 | 模块 |
+|---|---|---|---|
+| L1 快频 | 秒~分钟 | 5 玩法（涨跌池分 / 单双 1.90 / 大小 1.90 / 定位 9.50 / 组合 3.80）× 5 周期 | `src/lib/plays.ts` |
+| L2 追号 | 分钟~小时 | 连续 N 期自动跟投，平注/倍投/斐波那契，尾盘 20s 保护 | `src/lib/chase.ts` |
+| L3 托管 | 月 | 园区节能改造份额：基准线 HDD/CDD 修正 → 月度节约分成（KPI 三档）→ 到期还本 | `src/lib/hosting.ts` |
+| 统一 | — | 唯一记账入口 `postLedger`（幂等键）、跨产品日预算 `budget.ts`、产品目录 `invest.ts` | — |
+
+**关键口径**
+- 涨跌以上一期综合指数为基准，涨/跌/平三态齐全，平局全额退款且不抽水。
+- 固定赔率足额兑付（`RTP = p × odds = 95%`）；`capRatio` 只是异常熔断闸，不是赔付公式。
+- 托管分红 = 节约电费 × 投资人分成 × KPI 系数（达标 100% / 接近 80% / 未达标 50%），平台份额 = 差额，两者恒等于节约电费。
+- 日限额同时统计 `bets` 与 `hosting_subscriptions`，避免新增出钱通道绕过风控。
+
+**接口**：`/api/invest/products`、`/api/invest/bets`、`/api/invest/overview`、`/api/hosting/products`、`/api/hosting/subscribe`、`/api/chase`、`/api/agent`、`/api/admin/hosting/periods`、`/api/admin/invest/overview`；页面 `/invest`、`/invest/hosting/[code]`。
+
 ## 核心功能
 
 ### 投资竞猜系统
@@ -110,7 +133,9 @@ src/
 │   ├── settlement.ts           # 结算引擎（规则A+规则B+人工干预）
 │   ├── signal.ts               # 信号生成（五因子评分）
 │   ├── collector.ts            # 行情采集（对接77tj.org赛车数据）
-│   ├── ledger.ts               # 资金账本（原子化余额+流水）
+│   ├── ledger.ts               # 资金账本（唯一记账入口：事务 + 幂等键 + 冻结凭据）
+│   ├── chase.ts                # 追号（订单源，回调 placeBet，不直接写注单）
+│   ├── agent.ts                # 代理返点（从服务费再分配，预算封顶 + 幂等）
 │   ├── gamification.ts         # 游戏化（成就/任务/排行榜）
 │   ├── bootstrap.ts            # 启动初始化（种子数据+历史回放）
 │   ├── auth.ts                 # 鉴权 + 统一响应 + 登录限流
@@ -124,7 +149,7 @@ src/
     └── schema.ts               # Drizzle Schema（26张表）
 ```
 
-## 数据库表（26张）
+## 数据库表（31张）
 
 | 分类 | 表名 |
 |------|------|
@@ -132,6 +157,8 @@ src/
 | 投资 | rounds, bets, round_settlements, signals |
 | 行情 | car_results |
 | 资金 | deposits, withdrawals, ledger_entries |
+| 追号 | chase_plans, chase_plan_items |
+| 代理 | agent_profiles, agent_rebates, fund_holds |
 | 游戏化 | achievements, user_achievements, tasks, user_tasks, signin_records |
 | 内容 | announcements, notifications, content_configs |
 | 管理 | admin_logs, error_reports, signal_templates |
@@ -149,6 +176,11 @@ src/
 | 6 | 投注重复扣款修复 | `src/app/api/rounds/[id]/bets/route.ts` | 移除路由层手动扣款，交由 placeBet 内部 applyLedger 统一处理 |
 | 7 | 系统日志权限校验 | `src/app/api/logs/route.ts` | 添加 requireScope，防止未授权访问 |
 | 8 | 引擎心跳权限校验 | `src/app/api/engine/tick/route.ts` | 限制管理员调用，防止恶意触发采集 |
+| 9 | 结算重放双赔 | `src/lib/engine.ts` | 赔付/退款/服务费流水加 `idemKey`，注单更新加 `status='open'` 守卫，中途崩溃重跑不会二次赔付 |
+| 10 | 记账原子性 + 幂等 | `src/lib/ledger.ts` | `postLedger` 单事务内先插流水（`idem_key` 唯一索引）、再改余额、回填 `balanceAfter`；新增 `holdFunds`/`releaseHold`/`captureHold` 冻结凭据 |
+| 11 | 追号/返点边界 | `src/lib/chase.ts`、`src/lib/agent.ts` | 追号经回调复用 `placeBet`，返点只从服务费再分配并预算封顶，两者都不直接写 `bets`/`accounts` |
+
+> 模块边界契约见 [`docs/RoundEngine-Ledger-Gamification-边界契约.md`](docs/RoundEngine-Ledger-Gamification-边界契约.md)，新表 DDL 见 [`sql/011_chase_agent_ledger.sql`](sql/011_chase_agent_ledger.sql)。
 
 ## 风控规则
 

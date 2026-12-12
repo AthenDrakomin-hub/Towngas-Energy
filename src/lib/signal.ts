@@ -21,7 +21,7 @@ function buildTemplate(factors: Factor[], direction: "up" | "down" | "flat"): st
   const sorted = [...factors].sort((a, b) => Math.abs(b.value) - Math.abs(a.value));
   const top = sorted[0];
   const second = sorted[1];
-  const dirText = direction === "up" ? "偏多" : direction === "down" ? "偏空" : "中性";
+  const dirText = direction === "up" ? "偏强" : direction === "down" ? "偏弱" : "持平";
 
   const factorDesc: Record<string, string> = {
     momentum: "绿电交易动量",
@@ -36,7 +36,7 @@ function buildTemplate(factors: Factor[], direction: "up" | "down" | "flat"): st
   const topVal = top.value > 0 ? "上行" : top.value < 0 ? "下行" : "平稳";
   const secondVal = second.value > 0 ? "支撑" : second.value < 0 ? "压制" : "中性";
 
-  return `${topDesc}${topVal}，${secondDesc}${secondVal}，综合研判${dirText}。`;
+  return `${topDesc}${topVal}，${secondDesc}${secondVal}，指数结构${dirText}。`;
 }
 
 /** 基于真实 指数时序计算五因子 */

@@ -4,13 +4,18 @@ import clsx from "clsx";
 import { Modal } from "@/components/ui/feedback/Modal";
 import { Button } from "@/components/ui/form/Button";
 import { NumberInput } from "@/components/ui/form/NumberInput";
-import { fmtInt, fmtX } from "@/lib/format";
+import { COPY } from "@/lib/copy";
+import { fmtInt } from "@/lib/format";
 import type { Round } from "./types";
+import { HALL_NOTE, SIDE_TEXT, fmtMultiple } from "./labels";
 
 const QUICK = [500, 1000, 5000, 10000];
 
 /**
- * BetModal — 投资确认弹窗
+ * BetModal — 研判提交确认弹窗
+ *
+ * 确认页只回答三个问题：研判哪个方向、提交多少份额、命中后按什么倍数发放激励。
+ * 倍数用小标签 + 常规字号，不做大字刺激。
  */
 export function BetModal({
   open,
@@ -33,7 +38,7 @@ export function BetModal({
     <Modal
       open={open}
       onClose={onClose}
-      title="确认建立投资份额"
+      title={`${COPY.action.forecast} · 确认`}
       size="sm"
       footer={
         <>
@@ -42,7 +47,7 @@ export function BetModal({
             variant={side === "up" ? "success" : "danger"}
             onClick={onConfirm}
           >
-            确认投资
+            {COPY.action.commit}
           </Button>
         </>
       }
@@ -50,9 +55,9 @@ export function BetModal({
       {side && (
         <div className="space-y-4">
           <div className="flex items-center justify-between rounded-lg bg-bg-1 p-3">
-            <span className="text-text-3">方向</span>
-            <span className={clsx("text-lg font-bold", side === "up" ? "text-success" : "text-danger")}>
-              {side === "up" ? "▲ 看多" : "▼ 看空"}
+            <span className="text-text-3">研判方向</span>
+            <span className={clsx("text-sm font-semibold", side === "up" ? "text-success" : "text-danger")}>
+              {side === "up" ? `▲ ${SIDE_TEXT.up}` : `▼ ${SIDE_TEXT.down}`}
             </span>
           </div>
           <NumberInput
@@ -64,21 +69,23 @@ export function BetModal({
           />
           <div className="grid grid-cols-2 gap-3 rounded-lg bg-bg-1 p-3">
             <div>
-              <div className="label">预估结算率</div>
-              <div className="num mt-1 text-lg font-bold text-primary">
-                {fmtX(side === "up" ? round?.payoutUp : round?.payoutDown)}x
+              <div className="label">{COPY.action.rewardMultiple}</div>
+              <div className="num mt-1 text-sm font-semibold text-primary">
+                {fmtMultiple(side === "up" ? round?.payoutUp : round?.payoutDown)}
               </div>
             </div>
             <div>
-              <div className="label">潜在收益</div>
-              <div className="num mt-1 text-lg font-bold text-success">
+              <div className="label">预计能效激励</div>
+              <div className="num mt-1 text-sm font-semibold text-success">
                 {fmtInt(amount * (side === "up" ? round?.payoutUp ?? 0 : round?.payoutDown ?? 0))}
               </div>
             </div>
           </div>
-          <p className="text-[10px] leading-relaxed text-text-4">
-            虚拟积分，仅供娱乐。结算率随两侧投资份额规模实时变化，最终以清算时点为准。
+          <p className="text-[10px] leading-relaxed text-text-3">
+            {HALL_NOTE.feeNote}
+            {COPY.action.rewardPool}按贡献分配，命中方向的份额按各自占比分享扣除运营费后的部分，最终以本期结算快照为准。
           </p>
+          <p className="text-[10px] leading-relaxed text-text-4">{COPY.platform.disclaimer}</p>
         </div>
       )}
     </Modal>

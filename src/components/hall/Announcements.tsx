@@ -12,7 +12,7 @@ type Announcement = {
 };
 
 /**
- * Announcements — 平台公告
+ * Announcements — 平台公告（采集窗口、结算、托管项目等运营通知）
  */
 export function Announcements({ items }: { items: Announcement[] }) {
   return (

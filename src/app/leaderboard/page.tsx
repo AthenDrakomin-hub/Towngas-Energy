@@ -7,6 +7,7 @@ import { Shell } from "@/components/Shell";
 import { Card } from "@/components/ui/display/Card";
 import { Badge } from "@/components/ui/display/Badge";
 import { Empty, Metric, Tabs } from "@/components/ui/Panel";
+import { COPY } from "@/lib/copy";
 import { fmtInt, fmtPct } from "@/lib/format";
 
 type Kind = "day" | "week" | "all" | "winrate" | "active";
@@ -22,6 +23,9 @@ type Row = {
 
 const MEDAL_COLORS = ["#f0b90b", "#c0c0c0", "#cd7f32"];
 
+/**
+ * 能效榜 — 按节能贡献（研判份额 + 净能效激励 + 研判准确率）排名
+ */
 export default function LeaderboardPage() {
   const [kind, setKind] = useState<Kind>("day");
   const { data } = useQuery({
@@ -39,13 +43,13 @@ export default function LeaderboardPage() {
     <Shell>
       <div className="mx-auto max-w-5xl space-y-4">
         <div className="flex flex-wrap items-center gap-4">
-          <h1 className="text-xl font-bold text-gray-800">生态节能减排榜</h1>
+          <h1 className="text-xl font-bold text-gray-800">园区能效榜</h1>
           <Tabs
             items={[
               { key: "day", label: "日榜" },
               { key: "week", label: "周榜" },
               { key: "all", label: "总榜" },
-              { key: "winrate", label: "胜率榜" },
+              { key: "winrate", label: "准确率榜" },
               { key: "active", label: "活跃榜" },
             ]}
             value={kind}
@@ -53,13 +57,13 @@ export default function LeaderboardPage() {
           />
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
-          <div className="glass rounded-xl p-4"><div className="label">上榜节点</div><div className="num mt-1 text-xl font-bold text-gray-800">{fmtInt(rows.length)}</div></div>
-          <div className="glass rounded-xl p-4"><div className="label">累计投资份额规模</div><div className="num mt-1 text-xl font-bold text-gray-600">{fmtInt(totalVolume)}</div></div>
-          <div className="glass rounded-xl p-4"><div className="label">累计净盈亏</div><div className={clsx("num mt-1 text-xl font-bold", totalProfit >= 0 ? "text-success" : "text-danger")}>{fmtInt(totalProfit)}</div></div>
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="glass rounded-xl p-4"><div className="label">上榜园区节点</div><div className="num mt-1 text-lg font-semibold text-gray-800">{fmtInt(rows.length)}</div></div>
+          <div className="glass rounded-xl p-4"><div className="label">累计研判份额</div><div className="num mt-1 text-lg font-semibold text-gray-600">{fmtInt(totalVolume)}</div></div>
+          <div className="glass rounded-xl p-4"><div className="label">累计净能效激励</div><div className={clsx("num mt-1 text-lg font-semibold", totalProfit >= 0 ? "text-success" : "text-danger")}>{fmtInt(totalProfit)}</div></div>
         </div>
 
-        {/* 前三名领奖台 */}
+        {/* 前三名 */}
         {top3.length > 0 && (
           <div className="grid grid-cols-3 gap-4 items-end">
             {[top3[1], top3[0], top3[2]].map((r, i) => {
@@ -72,7 +76,7 @@ export default function LeaderboardPage() {
                     {r.nickname?.[0]?.toUpperCase()}
                   </div>
                   <div className="mt-2 text-sm font-medium text-gray-800 truncate max-w-full">{r.nickname}</div>
-                  <div className={clsx("num text-sm font-bold", r.profit >= 0 ? "text-success" : "text-danger")}>
+                  <div className={clsx("num text-sm font-semibold", r.profit >= 0 ? "text-success" : "text-danger")}>
                     {r.profit >= 0 ? "+" : ""}{fmtInt(r.profit)}
                   </div>
                   <div className={clsx("mt-2 w-full rounded-t-lg flex items-center justify-center", height)} style={{ backgroundColor: `${MEDAL_COLORS[realRank - 1]}15`, borderTop: `2px solid ${MEDAL_COLORS[realRank - 1]}` }}>
@@ -84,19 +88,19 @@ export default function LeaderboardPage() {
           </div>
         )}
 
-        <Card title="榜单" status="live" stamp="每 10 秒刷新">
+        <Card title="能效榜明细" status="live" stamp="每 10 秒刷新">
           {rows.length === 0 ? (
-            <Empty text="暂无数据" />
+            <Empty text="本期暂无上榜数据" />
           ) : (
             <table className="w-full text-xs">
               <thead className="text-gray-500">
                 <tr className="border-b border-gray-200">
                   <th className="px-3 py-2.5 text-left font-medium">排名</th>
-                  <th className="px-3 py-2.5 text-left font-medium">节点</th>
-                  <th className="px-3 py-2.5 text-right font-medium">投资份额规模</th>
-                  <th className="px-3 py-2.5 text-right font-medium">净盈亏</th>
-                  <th className="px-3 py-2.5 text-right font-medium">参与周期</th>
-                  <th className="px-3 py-2.5 text-right font-medium">结算胜率</th>
+                  <th className="px-3 py-2.5 text-left font-medium">园区节点</th>
+                  <th className="px-3 py-2.5 text-right font-medium">研判份额规模</th>
+                  <th className="px-3 py-2.5 text-right font-medium">净能效激励</th>
+                  <th className="px-3 py-2.5 text-right font-medium">研判周期</th>
+                  <th className="px-3 py-2.5 text-right font-medium">{COPY.action.accuracy}</th>
                 </tr>
               </thead>
               <tbody>
@@ -105,7 +109,7 @@ export default function LeaderboardPage() {
                     <td className="num px-3 py-2.5 text-gray-400">{r.rank}</td>
                     <td className="px-3 py-2.5 text-gray-600">
                       {r.nickname}
-                      {r.isBot && <span className="ml-1.5"><Badge tone="mute">流动性维护</Badge></span>}
+                      {r.isBot && <span className="ml-1.5"><Badge tone="mute">{COPY.role.bot}</Badge></span>}
                     </td>
                     <td className="num px-3 py-2.5 text-right text-gray-500">{fmtInt(r.volume)}</td>
                     <td className={clsx("num px-3 py-2.5 text-right font-medium", r.profit >= 0 ? "text-success" : "text-danger")}>
@@ -118,8 +122,8 @@ export default function LeaderboardPage() {
               </tbody>
             </table>
           )}
-          <p className="mt-3 border-t border-gray-200 pt-3 text-[10px] text-gray-500">
-            榜单仅统计真实节点投资份额，生态流动性维护节点不参与排名。虚拟积分，仅供娱乐。
+          <p className="mt-3 border-t border-gray-200 pt-3 text-[10px] leading-relaxed text-gray-500">
+            榜单仅统计真实园区节点的研判份额与激励，{COPY.role.bot}不参与排名。{COPY.platform.disclaimer}
           </p>
         </Card>
       </div>

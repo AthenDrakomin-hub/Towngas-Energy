@@ -1,0 +1,155 @@
+/* ── 能源运营驾驶舱：深色科技大屏皮肤 ─────────────────────────────
+   设计稿按 1920×1080 出，页面整体用 transform 等比缩放（见 useAutoFit）。
+   颜色全部走变量，ECharts 主题从同一组变量取值，避免"调一个色改几十处"。 */
+
+.screen {
+  --bg: #03050c;
+  --panel: #0b0f1a;
+  --panel-2: #0e1626;
+  --line: rgba(56, 189, 248, 0.22);
+  --line-strong: rgba(56, 189, 248, 0.45);
+  --text: #f8fafc;
+  --sub: #9696a0;
+  --primary: #38bdf8;
+  --ok: #22c55e;
+  --warn: #f59e0b;
+  --bad: #fb7185;
+
+  position: fixed;
+  inset: 0;
+  z-index: 60; /* 盖住根布局底部那条浅色合规声明，大屏必须是纯深色 */
+  overflow: hidden;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(56, 189, 248, 0.16), transparent 60%),
+    radial-gradient(900px 500px at 10% 100%, rgba(0, 166, 80, 0.1), transparent 60%),
+    var(--bg);
+  color: var(--text);
+  font-family: ui-sans-serif, system-ui, "Microsoft YaHei", sans-serif;
+}
+
+.stage {
+  width: 1920px;
+  height: 1080px;
+  transform-origin: 0 0;
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+
+/* 细网格底纹 */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+.panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(14, 22, 38, 0.92), rgba(11, 15, 26, 0.92));
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  box-shadow:
+    inset 0 0 32px rgba(56, 189, 248, 0.06),
+    0 0 0 1px rgba(3, 5, 12, 0.6);
+}
+
+/* 四角装饰 */
+.panel::before,
+.panel::after {
+  content: "";
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--line-strong);
+  pointer-events: none;
+}
+.panel::before {
+  left: -1px;
+  top: -1px;
+  border-right: 0;
+  border-bottom: 0;
+}
+.panel::after {
+  right: -1px;
+  bottom: -1px;
+  border-left: 0;
+  border-top: 0;
+}
+
+.panelTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+.panelTitle::before {
+  content: "";
+  width: 3px;
+  height: 14px;
+  background: var(--primary);
+  box-shadow: 0 0 10px var(--primary);
+}
+
+.panelHint {
+  margin-left: auto;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--sub);
+}
+
+.num {
+  font-family: ui-monospace, "JetBrains Mono", Consolas, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.glowText {
+  text-shadow: 0 0 18px rgba(56, 189, 248, 0.55);
+}
+
+/* 顶部扫描线 */
+.scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.55), transparent);
+  animation: scan 6s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes scan {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 1; }
+  90% { opacity: 1; }
+  100% { transform: translateY(1080px); opacity: 0; }
+}
+
+.marquee {
+  display: flex;
+  gap: 48px;
+  white-space: nowrap;
+  animation: marquee 40s linear infinite;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  box-shadow: 0 0 8px currentColor;
+}

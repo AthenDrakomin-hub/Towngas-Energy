@@ -3,9 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useToast } from "@/components/ui/feedback/Toast";
-import { useT } from "@/components/ContentConfigProvider";
 import { type PeriodKey } from "@/lib/constants";
-import { fmtX } from "@/lib/format";
+import { COPY } from "@/lib/copy";
 import { useSession } from "@/components/Shell";
 import { PeriodSwitcher } from "./PeriodSwitcher";
 import { RoundHeader } from "./RoundHeader";
@@ -21,13 +20,13 @@ import { Announcements } from "./Announcements";
 import { BetModal } from "./BetModal";
 import { SettleOverlay } from "./SettleOverlay";
 import { RemindDialog } from "./RemindDialog";
+import { HALL_NOTE, fmtMultiple } from "./labels";
 import type { Round, Car, LogRow, Settled, LbRow } from "./types";
 
 export function HallClient() {
   const { data: session } = useSession();
   const me = session?.data ?? null;
   const { toast } = useToast();
-  const t = useT();
 
   const [round, setRound] = useState<Round | null>(null);
   const [car, setCar] = useState<Car | null>(null);
@@ -80,7 +79,7 @@ export function HallClient() {
     return () => es.close();
   }, [period]);
 
-  // 30 分钟参与提醒
+  // 连续在线 30 分钟提醒
   useEffect(() => {
     const t = setInterval(() => {
       if (Date.now() - mountedAt.current > 30 * 60 * 1000) setRemind(true);
@@ -125,11 +124,11 @@ export function HallClient() {
   const signalData = signal?.data;
   const announcementsData = announcements?.data ?? [];
 
-  // 投资提交
+  // 提交研判
   const submit = useCallback(async () => {
     if (!round || !modalSide) return;
     if (Number(localStorage.getItem("cnx_cooldown_until") ?? 0) > Date.now()) {
-      toast("冷静期生效中，暂无法建立投资份额", "warning");
+      toast(HALL_NOTE.cooldown, "warning");
       return;
     }
     const res = await fetch(`/api/rounds/${round.id}/bets`, {
@@ -140,10 +139,10 @@ export function HallClient() {
     const json = await res.json();
     setModalSide(null);
     if (json.ok) {
-      toast(`投资份额已建立 · 预估结算率 ${fmtX(json.data.estimatedRatio)}`, modalSide === "up" ? "success" : "danger");
+      toast(`${COPY.action.forecasted} · 预估${COPY.action.rewardMultiple} ${fmtMultiple(json.data.estimatedRatio)}`, modalSide === "up" ? "success" : "danger");
       setRound((prev) => (prev && json.data.snapshot ? (json.data.snapshot as Round) : prev));
     } else {
-      toast(json.message ?? "建立失败", "warning");
+      toast(json.message ?? "提交未成功，请稍后重试", "warning");
     }
   }, [amount, round, modalSide, toast]);
 
@@ -154,7 +153,7 @@ export function HallClient() {
 
       <PeriodSwitcher period={period} onChange={setPeriod} />
 
-      <RoundHeader round={round} seconds={seconds} t={t} />
+      <RoundHeader round={round} seconds={seconds} />
 
       {/* 主内容三栏 */}
       <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
@@ -169,7 +168,7 @@ export function HallClient() {
 
         {/* 中栏 */}
         <div className="flex flex-col gap-4 xl:col-span-4">
-          <BetPanel round={round} me={me} t={t} onOpenBet={(side) => setModalSide(side)} />
+          <BetPanel round={round} me={me} onOpenBet={(side) => setModalSide(side)} />
           <SignalPanel signalData={signalData} />
         </div>
 

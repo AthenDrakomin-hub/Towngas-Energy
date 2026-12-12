@@ -1,0 +1,345 @@
+﻿"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { useSession } from "@/components/Shell";
+import { BRAND, CARDS, CASES, CONTACT, NAV, STATS } from "./content";
+import { BusinessGrid } from "./BusinessGrid";
+import { DispatchLab } from "./DispatchLab";
+import { HeroCarousel } from "./HeroCarousel";
+import { ArrowUpRight } from "./icons";
+import { useReducedMotion } from "./useReducedMotion";
+import styles from "./brand.module.css";
+
+const LOGO = "/brand/tse/Towngas-Smart-Energy-Logo-TC.png";
+
+function StatValue({ value }: { value: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [animated, setAnimated] = useState<number | null>(null);
+  const reduce = useReducedMotion();
+
+  useEffect(() => {
+    if (reduce) return;
+    const el = ref.current;
+    if (!el) return;
+    const target = Number(value.replace(/,/g, ""));
+    if (!Number.isFinite(target)) return;
+
+    let raf = 0;
+    let io: IntersectionObserver | null = null;
+
+    const run = () => {
+      const started = performance.now();
+      const duration = 900;
+      const tick = (t: number) => {
+        const p = Math.min(1, (t - started) / duration);
+        setAnimated(target * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    };
+
+    if (!("IntersectionObserver" in window)) {
+      run();
+      return () => cancelAnimationFrame(raf);
+    }
+
+    io = new IntersectionObserver(
+      (entries) => {
+        if (!entries[0]?.isIntersecting) return;
+        io?.disconnect();
+        run();
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(el);
+
+    return () => {
+      io?.disconnect();
+      cancelAnimationFrame(raf);
+    };
+  }, [value, reduce]);
+
+  const digits = value.includes(".") ? 1 : 0;
+  const text =
+    animated === null
+      ? value
+      : animated.toLocaleString("zh-Hant", {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits,
+        });
+
+  return <span ref={ref}>{text}</span>;
+}
+
+export function BrandLanding() {
+  const { data } = useSession();
+  const me = data?.data ?? null;
+  const platformHref = me ? "/signal" : "/login";
+  const platformLabel = me ? "進入交易平台" : "登入 / 註冊";
+
+  const reduce = useReducedMotion();
+  const [solid, setSolid] = useState(false);
+  const [anim, setAnim] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.add("brand-landing-body");
+    return () => document.body.classList.remove("brand-landing-body");
+  }, []);
+
+  useEffect(() => {
+    const onScroll = () => setSolid(window.scrollY > 72);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const nodes = Array.from(document.querySelectorAll<HTMLElement>(`.${styles.reveal}`));
+    if (reduce || !("IntersectionObserver" in window)) {
+      nodes.forEach((node) => node.classList.add(styles.in));
+      return;
+    }
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add(styles.in);
+          io.unobserve(entry.target);
+        });
+      },
+      { rootMargin: "0px 0px -10% 0px", threshold: 0.12 },
+    );
+
+    nodes.forEach((node) => {
+      const rect = node.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.92) {
+        node.classList.add(styles.in);
+      } else {
+        io.observe(node);
+      }
+    });
+
+    setAnim(true);
+    return () => io.disconnect();
+  }, [reduce]);
+
+  const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(
+    CONTACT.ctaMailSubject,
+  )}&body=${encodeURIComponent(CONTACT.ctaMailBody.replace(/%0D%0A/g, "\n"))}`;
+
+  return (
+    <div className={styles.root} lang="zh-Hant-HK" data-anim={anim ? "ready" : undefined}>
+      <nav className={`${styles.nav} ${solid ? styles.navSolid : ""}`} aria-label="主導航">
+        <div className={`${styles.wrap} ${styles.navBar}`}>
+          <a className={styles.brand} href="#hero" aria-label={BRAND.name}>
+            <img
+              className={styles.logo}
+              src={LOGO}
+              alt={`${BRAND.name} ${BRAND.en}`}
+              width={717}
+              height={128}
+            />
+          </a>
+
+          <div className={styles.navLinks}>
+            {NAV.map((item) => (
+              <a key={item.id} className={styles.navLink} href={`#${item.id}`}>
+                {item.label}
+              </a>
+            ))}
+          </div>
+
+          <div className={styles.navMeta}>
+
+            <span className={styles.navTicker}>{BRAND.ticker}</span>
+            <a className={styles.navAction} href={platformHref}>
+              {platformLabel}
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <HeroCarousel ctaHref={platformHref} />
+
+      <section className={styles.strip} aria-label="關鍵數據">
+        <div className={styles.wrap}>
+          <div className={styles.stripGrid}>
+            {STATS.map((stat) => (
+              <div key={stat.label} className={styles.stat}>
+                <div className={styles.statValue}>
+                  <StatValue value={stat.value} />
+                  <span className={styles.statUnit}>{stat.unit}</span>
+                </div>
+                <div className={styles.statLabel}>{stat.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section id="business" className={styles.section} aria-labelledby="business-title">
+        <div className={styles.wrap}>
+          <div className={styles.sectionHead}>
+            <h2 className={styles.sectionTitle} id="business-title">
+              六件事，把一座園區變成零碳園區
+            </h2>
+            <p className={styles.sectionIntro}>
+              園區是零碳的最小單元。從供能側重構到用能側提效，港華智慧能源把六件事做成一條可以複製的鏈路；懸停或點擊卡片，看它們各自的讀數。
+            </p>
+          </div>
+
+          <BusinessGrid />
+        </div>
+      </section>
+
+      <DispatchLab />
+
+      <section id="cases" className={styles.section} aria-labelledby="cases-title">
+        <div className={styles.wrap}>
+          <div className={styles.sectionHead}>
+            <h2 className={styles.sectionTitle} id="cases-title">
+              從一座園區，到一座城市
+            </h2>
+            <p className={styles.sectionIntro}>
+              同一套源網荷儲的方法，落在不同的地方解決不同的問題：深圳把它做成可調度的虛擬電廠，馬鞍山把它做成 100.5 MWh 的用戶側儲能，蘇州把它做成可複製的園區樣板。
+            </p>
+          </div>
+        </div>
+
+        <div className={styles.band}>
+          {CASES.map((item) => (
+            <div key={item.city} className={styles.panel}>
+              <img
+                className={styles.panelImg}
+                src={item.src}
+                alt={item.alt}
+                width={1200}
+                height={864}
+                loading="lazy"
+                decoding="async"
+                style={{ objectPosition: item.position }}
+              />
+              <div className={styles.panelScrim} aria-hidden="true" />
+              <div className={styles.panelText}>
+                <p className={styles.panelCity}>{item.city}</p>
+                <p className={styles.panelKind}>{item.title}</p>
+                <p className={styles.panelDesc}>{item.text}</p>
+                <p className={styles.panelKpi}>{item.kpi}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className={styles.wrap}>
+          <p className={styles.bandCaption}>
+            本組圖為 AI 生成示意，用於說明業務場景，不代表港華智慧能源具體項目；全部圖片來源見頁腳。
+          </p>
+        </div>
+      </section>
+
+      <section className={styles.moment} aria-labelledby="moment-title">
+        <img
+          className={styles.momentBg}
+          src="/hero/blueflame.jpg"
+          alt="燃氣灶上穩定燃燒的藍色火焰"
+          width={2560}
+          height={1464}
+          loading="lazy"
+          decoding="async"
+        />
+        <div className={styles.momentScrim} aria-hidden="true" />
+        <div className={styles.momentInner}>
+          <h2 className={styles.momentTitle} id="moment-title">
+            {CONTACT.ctaTitle}
+          </h2>
+          <p className={styles.momentText}>{CONTACT.ctaText}</p>
+          <div className={styles.momentActions}>
+            <a className={styles.cta} href={mailto}>
+              {CONTACT.ctaPrimary}
+              <span className={styles.ctaArrow} aria-hidden="true">
+                <ArrowUpRight size={18} />
+              </span>
+            </a>
+            <a className={styles.ctaGhost} href={platformHref}>
+              {CONTACT.ctaSecondary}
+              <ArrowUpRight size={16} />
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <footer className={styles.footer}>
+        <div className={styles.wrap}>
+          <div className={styles.footTop}>
+            <div className={styles.footBrand}>
+              <img
+                className={styles.footLogo}
+                src={LOGO}
+                alt={`${BRAND.name} ${BRAND.en}`}
+                width={717}
+                height={128}
+              />
+              <p className={styles.footTagline}>{BRAND.tagline}</p>
+              <p className={styles.footSlogan}>{BRAND.slogan}</p>
+            </div>
+
+            <a className={styles.footCta} href={mailto}>
+              {CONTACT.ctaPrimary}
+              <ArrowUpRight size={18} />
+            </a>
+          </div>
+
+          <div className={styles.footGrid}>
+            <div>
+              <h3 className={styles.footH}>零碳業務</h3>
+              <ul className={styles.footList}>
+                {CARDS.map((card) => (
+                  <li key={card.id}>
+                    <a href="#business">{card.tag}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h3 className={styles.footH}>聯絡</h3>
+              <ul className={styles.footList}>
+                <li>
+                  零碳業務查詢：
+                  <a href={mailto}>{CONTACT.email}</a>
+                </li>
+
+                <li>地址：{CONTACT.address}</li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 className={styles.footH}>關於</h3>
+              <ul className={styles.footList}>
+                <li>
+                  {BRAND.legalName}（{BRAND.ticker}）
+                </li>
+                <li>
+                  {BRAND.group} · {BRAND.since}
+                </li>
+                <li>{BRAND.positioning}</li>
+                <li>
+                  <a href={platformHref}>{platformLabel}</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+
+          <div className={styles.legal}>
+            <span>© 2026 {BRAND.legalName} 版權所有。</span>
+            <span>香港交易所股份代號 {BRAND.ticker} · 免責聲明及使用條款</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}
+
+

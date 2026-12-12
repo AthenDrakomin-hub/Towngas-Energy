@@ -1,0 +1,1 @@
+{"schema_version":"context_event/v1","timestamp":"2026-12-12T10:35:27.576568500+00:00","kind":"drift","outcome":"warn","policy_fingerprint":"d6cb9352ff4966800dd54b486391917959d0cbaf1d434a9c48c7e910fee91e2b","details":{"compared_to_architecture":true,"truth_status":"Drifted","violation_count":11}}

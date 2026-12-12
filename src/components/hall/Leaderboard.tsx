@@ -8,7 +8,7 @@ import { fmtInt } from "@/lib/format";
 import type { LbRow } from "./types";
 
 /**
- * Leaderboard — 生态节能减排榜
+ * Leaderboard — 园区能效榜（按净激励与研判份额排序）
  */
 export function Leaderboard({
   board,
@@ -21,7 +21,7 @@ export function Leaderboard({
 }) {
   return (
     <Card
-      title="生态节能减排榜"
+      title="园区能效榜"
       status="live"
       right={
         <div className="w-32">
@@ -48,6 +48,7 @@ export function Leaderboard({
           </div>
         ))}
       </div>
+      <div className="mt-2 border-t border-line pt-2 text-[10px] text-text-3">份额（k） · 净能效激励</div>
     </Card>
   );
 }

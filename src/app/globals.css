@@ -1,12 +1,12 @@
-@import "tailwindcss";
+﻿@import "tailwindcss";
 @import "../styles/tokens.css";
 @import "../styles/animations.css";
 
 @theme {
-  /* 品牌色映射到Tailwind — 港华绿 */
-  --color-primary: #00a650;
-  --color-primary-dark: #008153;
-  --color-primary-light: #e6f7ee;
+  /* 品牌色映射到Tailwind — 港华蓝 */
+  --color-primary: #1a6fb4;
+  --color-primary-dark: #103a6b;
+  --color-primary-light: #e8f1fa;
   --color-success: #00a650;
   --color-danger: #ff4d4f;
   --color-warning: #f5a623;
@@ -196,3 +196,5 @@ body {
 [data-admin="true"] ::-webkit-scrollbar-thumb {
   background: #cbd5e1;
 }
+
+

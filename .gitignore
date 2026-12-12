@@ -52,3 +52,12 @@ deploy-fix.sh
 *.tmp.sh
 config.js
 config-agent.js
+
+# 品牌页自检产物
+.taste-skill/
+brand_dev.log
+
+# 竞品公众号抓取素材（53MB，不随仓库分发）
+docs/wechat-assets/
+
+tsc_out.txt
