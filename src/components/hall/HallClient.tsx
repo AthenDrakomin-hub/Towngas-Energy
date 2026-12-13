@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -39,7 +39,11 @@ export function HallClient() {
   const [lbKind, setLbKind] = useState<"day" | "week" | "all">("day");
   const [remind, setRemind] = useState(false);
   const [period, setPeriod] = useState<PeriodKey>("5m");
-  const mountedAt = useRef(Date.now());
+  // 掛載時間放到 effect 裡取，避免 render 期間讀 Date.now()（SSR/水合不一致））
+  const mountedAt = useRef(0);
+  useEffect(() => {
+    mountedAt.current = Date.now();
+  }, []);
 
   // 秒针
   useEffect(() => {
@@ -113,12 +117,20 @@ export function HallClient() {
     if (lb?.data) setBoard((lb.data as LbRow[]).slice(0, 8));
   }, [lb]);
 
-  // 倒计时秒数
-  const seconds = useMemo(() => {
-    if (!round) return 0;
-    const target = round.phase === "betting" ? new Date(round.lockTime).getTime() : new Date(round.settleTime).getTime();
-    return Math.max(0, Math.floor((target - Date.now()) / 1000));
-  }, [round, tick]);
+  // 倒计时秒数：放进 interval 里算，既不会在 render 期间读时钟，也不会因为轮询间隔而跳秒
+  const [seconds, setSeconds] = useState(0);
+  useEffect(() => {
+    if (!round) {
+      setSeconds(0);
+      return;
+    }
+    const target =
+      round.phase === "betting" ? new Date(round.lockTime).getTime() : new Date(round.settleTime).getTime();
+    const update = () => setSeconds(Math.max(0, Math.floor((target - Date.now()) / 1000)));
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [round]);
 
   const historyRows: { onlinetime: string; car: number[] }[] = carHistory?.data?.rows ?? [];
   const signalData = signal?.data;
@@ -193,3 +205,4 @@ export function HallClient() {
     </div>
   );
 }
+

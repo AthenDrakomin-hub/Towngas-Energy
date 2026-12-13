@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -19,7 +19,9 @@ export function useServerCountdown(
   const expired = useRef(false);
   const expireCb = useRef(onExpire);
 
-  expireCb.current = onExpire;
+  useEffect(() => {
+    expireCb.current = onExpire;
+  }, [onExpire]);
 
   useEffect(() => {
     if (!serverIso) return;
@@ -63,3 +65,4 @@ export function fmtCountdown(seconds: number | null | undefined): string {
   const s = Math.max(0, Math.floor(seconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
+

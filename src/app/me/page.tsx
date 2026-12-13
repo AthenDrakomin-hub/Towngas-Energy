@@ -53,6 +53,16 @@ export default function MePage() {
     setCooldownUntil(Number(localStorage.getItem("cnx_cooldown_until") ?? 0));
   }, []);
 
+  // 冷靜期剩餘時間：必須自己走，否則提示會一直停在「剩 N 分鐘」，到期也不消失
+  const [cooldownLeft, setCooldownLeft] = useState(0);
+  useEffect(() => {
+    const update = () => setCooldownLeft(Math.max(0, cooldownUntil - Date.now()));
+    update();
+    if (!cooldownUntil) return;
+    const timer = setInterval(update, 15000);
+    return () => clearInterval(timer);
+  }, [cooldownUntil]);
+
   const stats = useQuery({
     queryKey: ["me-stats"],
     enabled: Boolean(me),
@@ -139,7 +149,6 @@ export default function MePage() {
     tasks.refetch();
   };
 
-  const cooldownLeft = Math.max(0, cooldownUntil - Date.now());
 
   return (
     <Shell>
@@ -501,3 +510,4 @@ export default function MePage() {
     </Shell>
   );
 }
+

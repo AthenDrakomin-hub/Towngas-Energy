@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "@/components/Shell";
@@ -126,8 +126,33 @@ export function HomeSite() {
   const { data: session } = useSession();
   const me = session?.data ?? null;
   const staffRole = me ? ["super", "admin", "ops", "finance"].includes(me.role) : false;
-  const refs = Array.from({ length: 12 }, () => useRef<HTMLDivElement>(null));
-  const vis = refs.map((r) => useInView(r));
+  /**
+   * 規則限制：hook 不能寫在循環 / 回調裡。
+   * 改成一個 ref 陣列 + 一個 IntersectionObserver，統一收集可見狀態。
+   */
+  const refs = useRef<(HTMLElement | null)[]>([]);
+  const [vis, setVis] = useState<boolean[]>(() => Array(12).fill(false));
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => {
+        setVis((prev) => {
+          let changed = false;
+          const next = [...prev];
+          for (const entry of entries) {
+            const index = Number((entry.target as HTMLElement).dataset.sectionIndex);
+            if (Number.isFinite(index) && entry.isIntersecting && !next[index]) {
+              next[index] = true;
+              changed = true;
+            }
+          }
+          return changed ? next : prev;
+        });
+      },
+      { threshold: 0.12 },
+    );
+    refs.current.forEach((el) => el && io.observe(el));
+    return () => io.disconnect();
+  }, []);
   const [menuOpen, setMenuOpen] = useState(false);
   const [heroBg, setHeroBg] = useState(false);
 
@@ -208,7 +233,7 @@ export function HomeSite() {
       </nav>
 
       {/* ═══ HERO ═══ */}
-      <section ref={refs[0]} className="relative overflow-hidden">
+      <section ref={(el) => { refs.current[0] = el; if (el) el.dataset.sectionIndex = "0"; }} className="relative overflow-hidden">
         <div
           className={`absolute inset-0 bg-cover bg-center transition-all duration-[2000ms] ease-out ${heroBg ? "scale-100" : "scale-110"}`}
           style={{ backgroundImage: "url('/hero/blueflame.jpg')" }}
@@ -261,7 +286,7 @@ export function HomeSite() {
       </section>
 
       {/* ═══ ABOUT ═══ */}
-      <section id="about" ref={refs[1]} className="bg-white py-24">
+      <section id="about" ref={(el) => { refs.current[1] = el; if (el) el.dataset.sectionIndex = "1"; }} className="bg-white py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid items-start gap-16 lg:grid-cols-2">
             <div>
@@ -325,7 +350,7 @@ export function HomeSite() {
       </section>
 
       {/* ═══ BUSINESS OVERVIEW ═══ */}
-      <section id="business" ref={refs[2]} className="bg-gray-50 py-24">
+      <section id="business" ref={(el) => { refs.current[2] = el; if (el) el.dataset.sectionIndex = "2"; }} className="bg-gray-50 py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mb-14 text-center">
             <p className="text-xs font-bold tracking-[0.25em] text-emerald-600 uppercase">公司业务</p>
@@ -385,7 +410,7 @@ export function HomeSite() {
       </section>
 
       {/* ═══ CITY GAS DETAIL ═══ */}
-      <section id="gas" ref={refs[3]} className="bg-white py-24">
+      <section id="gas" ref={(el) => { refs.current[3] = el; if (el) el.dataset.sectionIndex = "3"; }} className="bg-white py-24">
         <div className="mx-auto max-w-7xl px-6 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-2">
             <div>
@@ -441,7 +466,7 @@ export function HomeSite() {
       </section>
 
       {/* ═══ ESG ═══ */}
-      <section id="esg" ref={refs[4]} className="relative overflow-hidden bg-gray-50 py-24">
+      <section id="esg" ref={(el) => { refs.current[4] = el; if (el) el.dataset.sectionIndex = "4"; }} className="relative overflow-hidden bg-gray-50 py-24">
         <div className="absolute inset-0 bg-cover bg-center opacity-[0.06]" style={{ backgroundImage: "url('/sections/esg-bg.png')" }} />
         <div className="relative mx-auto max-w-7xl px-6 lg:px-8">
           <div className="mb-14 text-center">
@@ -497,7 +522,7 @@ export function HomeSite() {
       </section>
 
       {/* ═══ NEWS ═══ */}
-      <section id="news" ref={refs[5]} className="bg-white py-24">
+      <section id="news" ref={(el) => { refs.current[5] = el; if (el) el.dataset.sectionIndex = "5"; }} className="bg-white py-24">
         <div className="mx-auto max-w-4xl px-6">
           <div className="mb-12 text-center">
             <p className="text-xs font-bold tracking-[0.25em] text-emerald-600 uppercase">新闻中心</p>
@@ -516,7 +541,7 @@ export function HomeSite() {
       </section>
 
       {/* ═══ MILESTONES ═══ */}
-      <section id="milestones" ref={refs[6]} className="bg-gray-50 py-24">
+      <section id="milestones" ref={(el) => { refs.current[6] = el; if (el) el.dataset.sectionIndex = "6"; }} className="bg-gray-50 py-24">
         <div className="mx-auto max-w-4xl px-6">
           <div className="mb-14 text-center">
             <p className="text-xs font-bold tracking-[0.25em] text-emerald-600 uppercase">发展历程</p>
@@ -540,7 +565,7 @@ export function HomeSite() {
       </section>
 
       {/* ═══ STOCK TICKER ═══ */}
-      <section ref={refs[7]} className="border-y border-gray-100 bg-gray-50 py-8">
+      <section ref={(el) => { refs.current[7] = el; if (el) el.dataset.sectionIndex = "7"; }} className="border-y border-gray-100 bg-gray-50 py-8">
         <div className="mx-auto max-w-5xl px-6">
           <div className="grid items-center gap-8 md:grid-cols-2">
             <div className={`overflow-hidden rounded-xl shadow-lg ${vis[7] ? "opacity-100" : "opacity-0"} transition-all duration-700`}>
@@ -557,7 +582,7 @@ export function HomeSite() {
       </section>
 
       {/* ═══ PLATFORM ═══ */}
-      <section id="platform" ref={refs[8]} className="bg-white py-24">
+      <section id="platform" ref={(el) => { refs.current[8] = el; if (el) el.dataset.sectionIndex = "8"; }} className="bg-white py-24">
         <div className="mx-auto max-w-5xl px-6 text-center">
           <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-50">
             <PlatformIcon className="h-9 w-9" />
@@ -578,7 +603,7 @@ export function HomeSite() {
       </section>
 
       {/* ═══ INVESTOR ═══ */}
-      <section id="investor" ref={refs[9]} className="bg-gray-50 py-20">
+      <section id="investor" ref={(el) => { refs.current[9] = el; if (el) el.dataset.sectionIndex = "9"; }} className="bg-gray-50 py-20">
         <div className="mx-auto max-w-5xl px-6">
           <div className="mb-10 text-center">
             <p className="text-xs font-bold tracking-[0.25em] text-emerald-600 uppercase">投资者关系</p>
@@ -678,3 +703,6 @@ export function HomeSite() {
     </div>
   );
 }
+
+
+
