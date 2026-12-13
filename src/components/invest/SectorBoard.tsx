@@ -1,16 +1,17 @@
 ﻿"use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiPost, errorMessage } from "./api";
 import { Button } from "@/components/ui/form/Button";
 import { NumberInput } from "@/components/ui/form/NumberInput";
 import { useToast } from "@/components/ui/feedback/Toast";
 import { fmtInt } from "@/lib/format";
+import { EChart, type EChartsOption } from "@/components/EChart";
+import { Note, Panel, SectionHeading, LoginGate } from "./shared";
 import { roundPeriodNo } from "./labels";
 import { COPY } from "@/lib/copy";
 import { fmtCountdown, useServerCountdown } from "./useCountdown";
-import { LoginGate, Note, Panel, SectionHeading } from "./shared";
 
 /**
  * 板块竞标（10 选 5，5 分钟一期）
@@ -53,7 +54,18 @@ function fmtClock(sec: number) {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-export function SectorBoard({ period, unauthorized }: { period: string; unauthorized: boolean }) {
+export function SectorBoard({
+  period,
+  unauthorized,
+  sectorHitRate,
+  sectorBets,
+}: {
+  period: string;
+  unauthorized: boolean;
+  /** 本人历史板块竞标命中率（0–1）；bets=0 时传 undefined，前端判「无数据」 */
+  sectorHitRate?: number;
+  sectorBets?: number;
+}) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [picked, setPicked] = useState<string[]>([]);
@@ -107,6 +119,92 @@ export function SectorBoard({ period, unauthorized }: { period: string; unauthor
   };
 
   const totalStake = useMemo(() => picked.length * (Number.isFinite(stake) ? stake : 0), [picked, stake]);
+
+  // 胜率仪表盘：只看本人历史命中率（用户拍板，不做已选板块数放大，不做平台历史兜底）
+  // bets=0 时视为「无数据」，不画弧，显示提示
+  const hasHitRate = sectorBets !== undefined && sectorBets > 0 && sectorHitRate !== undefined && sectorHitRate !== null;
+  const pWin = hasHitRate ? sectorHitRate! : null;
+
+  // 胜率 GaugeChart option
+  const gaugeOption = useMemo<EChartsOption | null>(() => {
+    if (pWin === null) return null;
+    const pct = Math.round(pWin * 100);
+    return {
+      series: [
+        {
+          type: "gauge",
+          radius: "92%",
+          center: ["50%", "58%"],
+          startAngle: 200,
+          endAngle: -20,
+          min: 0,
+          max: 100,
+          progress: { show: true, width: 10, roundCap: true, itemStyle: { color: "var(--color-primary, #38BDF8)" } },
+          axisLine: { lineStyle: { width: 10, color: [[1, "var(--color-bg-3, #f3f4f6)"]] } },
+          axisTick: { show: false },
+          splitLine: { show: false },
+          axisLabel: { show: false },
+          pointer: { show: false },
+          anchor: { show: false },
+          title: { show: false },
+          detail: {
+            valueAnimation: true,
+            fontSize: 22,
+            fontWeight: 700,
+            fontFamily: "JetBrains Mono, monospace",
+            color: "var(--color-text-1, #111827)",
+            offsetCenter: [0, "10%"],
+            formatter: (value: number) => `${Math.round(value)}%`,
+          },
+          data: [{ value: pct }],
+        },
+      ],
+    };
+  }, [pWin]);
+
+  // Sankey：我的本金 → 中标返还 ×1.95 / 未中标没收，流宽随 totalStake 实时缩放
+  const sankeyOption = useMemo<EChartsOption | null>(() => {
+    if (totalStake <= 0) return null;
+    const winFlow = Math.floor(totalStake * 1.95);
+    const lossFlow = totalStake;
+    return {
+      tooltip: { show: true, trigger: "item" },
+      series: [
+        {
+          type: "sankey",
+          orient: "horizontal",
+          left: 8,
+          right: 8,
+          top: 8,
+          bottom: 8,
+          nodeWidth: 14,
+          nodeGap: 18,
+          layoutIterations: 0,
+          emphasis: { focus: "adjacency" },
+          lineStyle: { color: "gradient", curveness: 0.5 },
+          label: { fontSize: 10, color: "var(--color-text-2, #6b7280)" },
+          data: [
+            {
+              name: "我的本金",
+              itemStyle: { color: "var(--color-primary, #38BDF8)" },
+            },
+            {
+              name: "中标返还 ×1.95",
+              itemStyle: { color: "var(--color-success, #22C55E)" },
+            },
+            {
+              name: "未中标没收",
+              itemStyle: { color: "var(--color-danger, #FB7185)" },
+            },
+          ],
+          links: [
+            { source: "我的本金", target: "中标返还 ×1.95", value: winFlow },
+            { source: "我的本金", target: "未中标没收", value: lossFlow },
+          ],
+        },
+      ],
+    };
+  }, [totalStake]);
 
   if (query.isLoading) return <Note>读取本期板块…</Note>;
   if (!snap) return <Note>本期尚未开盘，稍候自动刷新。</Note>;
@@ -217,6 +315,43 @@ export function SectorBoard({ period, unauthorized }: { period: string; unauthor
               </button>
             );
           })}
+        </div>
+
+        {/* 胜率仪表盘 + 结算模拟器（Sankey） */}
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          {/* 左：本人历史命中率 GaugeChart */}
+          <div className="rounded-lg border border-line bg-bg-2 p-3">
+            <div className="mb-1 text-[10px] font-medium tracking-[0.08em] text-text-3">历史命中率</div>
+            {pWin !== null ? (
+              <>
+                <EChart option={gaugeOption!} height={110} />
+                <div className="text-[10px] leading-relaxed text-text-3">
+                  来自您的历史板块竞标记录（{sectorBets} 笔），与本期投入金额无关
+                </div>
+              </>
+            ) : (
+              <div className="flex h-[110px] items-center justify-center">
+                <Note className="border-0 bg-transparent px-0 py-0">
+                  {unauthorized ? "登录后可查看您的历史命中率" : "暂无历史板块竞标记录，命中率待积累"}
+                </Note>
+              </div>
+            )}
+          </div>
+
+          {/* 右：结算模拟器 Sankey */}
+          <div className="rounded-lg border border-line bg-bg-2 p-3">
+            <div className="mb-1 text-[10px] font-medium tracking-[0.08em] text-text-3">结算模拟器</div>
+            {totalStake > 0 ? (
+              <EChart option={sankeyOption!} height={110} />
+            ) : (
+              <div className="flex h-[110px] items-center justify-center">
+                <Note className="border-0 bg-transparent px-0 py-0">选板块并输入保证金后开始模拟结算</Note>
+              </div>
+            )}
+            <div className="mt-1 text-[9px] text-text-4">
+              中标返还 = 本金 ×{snap.odds}；未中标保证金没收，流宽随合计金额实时缩放
+            </div>
+          </div>
         </div>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto]">

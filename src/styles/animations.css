@@ -9,6 +9,13 @@
 }
 .animate-pulse-dot { animation: pulse-dot 1s linear infinite; }
 
+/* 高波动呼吸灯（板块 Sparkline 末点）：opacity 0.35↔1.0，2s 循环 */
+@keyframes breathe {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+.animate-breathe { animation: breathe 2s ease-in-out infinite; }
+
 /* 日志行入场 */
 @keyframes tick-in {
   from { opacity: 0; transform: translateY(4px); }

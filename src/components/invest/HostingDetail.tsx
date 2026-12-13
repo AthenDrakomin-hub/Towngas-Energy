@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import Link from "next/link";
 import clsx from "clsx";
 import { Button } from "@/components/ui/form/Button";
 import { useToast } from "@/components/ui/feedback/Toast";
 import { COPY } from "@/lib/copy";
 import { fmtInt } from "@/lib/format";
+import { EChart, type EChartsOption } from "@/components/EChart";
 import { errorMessage, isUnauthorized } from "./api";
 import { useHostingDetail, useOverview, useSubscribe } from "./hooks";
 import {
@@ -25,6 +26,7 @@ import {
 import { InvestMasthead } from "./InvestMasthead";
 import {
   HOSTING_STATUS_LABEL,
+  KPI_FACTOR_BP,
   KPI_LABEL,
   RISK_LABEL,
   SUB_STATUS_LABEL,
@@ -59,6 +61,14 @@ export function HostingDetail({ code }: { code: string }) {
   // 额度竞价模式下的溢价档位（0 / 2% / 5%），先到先得模式下恒为 0
   const [premiumBp, setPremiumBp] = useState(0);
   const [seededFor, setSeededFor] = useState<number | null>(null);
+  // 情景压力测试：默认「100% 达标」，用户可切「≥80%」/「<80%」实时刷新现金流曲线
+  const [kpiScenario, setKpiScenario] = useState<"met" | "near" | "miss">("met");
+
+  // 溢价成本：floor(份额 × premiumBp / 10000)，实时算
+  const premiumCost = useMemo(
+    () => Math.floor((amount * premiumBp) / 10_000),
+    [amount, premiumBp],
+  );
 
   const product = detail.data?.product ?? null;
   // 项目加载完成后把份额默认填成起投额（换项目时重置）
@@ -66,6 +76,247 @@ export function HostingDetail({ code }: { code: string }) {
     setSeededFor(product.id);
     setAmount(product.minAmount);
   }
+
+  // ── 现金流 / 阶梯图（全部客户端计算，口径与后端 splitPeriodSaving / allocateByShare 一致）──
+
+  // 我的份额比例：认购份额 / (当前已募集 + 本次认购)，避免 raised=0 时除零
+  const myRatio = (() => {
+    const total = (product?.raised ?? 0) + amount;
+    return total > 0 ? amount / total : 1;
+  })();
+
+  // 指定 actualKwh 与 KPI 系数下的投资人池分成（碳积分）
+  function monthlyPoolAt(actualKwh: number, factorBp: number): number {
+    if (!product) return 0;
+    const savingKwh = Math.max(0, product.baselineKwhMonth - actualKwh);
+    const savingAmount = Math.floor(savingKwh * product.unitPriceFen);
+    const grossInvestor = Math.floor((savingAmount * Math.min(10_000, Math.max(0, product.investorShareBp))) / 10_000);
+    return Math.floor((grossInvestor * factorBp) / 10_000);
+  }
+
+  // 各情景单月我的分成（碳积分）
+  function myMonthly(scenario: "met" | "near" | "miss"): number {
+    if (!product) return 0;
+    const targetActual = Math.floor(product.baselineKwhMonth * (1 - product.targetRateBp / 10_000));
+    let scenarioActual: number;
+    if (scenario === "met") scenarioActual = targetActual;
+    else if (scenario === "near") {
+      // 实际节能率 = 目标 × 80%
+      const savingKwh = Math.floor((product.baselineKwhMonth * (product.targetRateBp / 10_000) * 0.8));
+      scenarioActual = Math.max(0, product.baselineKwhMonth - savingKwh);
+    } else {
+      // 实际节能率 = 目标 × 50%（低于 80% 阈值，落入未达标档）
+      const savingKwh = Math.floor((product.baselineKwhMonth * (product.targetRateBp / 10_000) * 0.5));
+      scenarioActual = Math.max(0, product.baselineKwhMonth - savingKwh);
+    }
+    const factorBp = KPI_FACTOR_BP[scenario] ?? 10_000;
+    const pool = monthlyPoolAt(scenarioActual, factorBp);
+    return Math.floor(pool * myRatio);
+  }
+
+  // 现金流曲线（折线图）：x=0..termDays（按月 tick），y=累计我的分成
+  // 主曲线 = 当前情景累计；灰色曲线 = 未达标情景累计（不画本金，直观表达「未达标收益打折」）
+  const cashflowOption = useMemo<EChartsOption | null>(() => {
+    if (!product || amount <= 0) return null;
+    const termDays = product.termDays;
+    const months = Math.max(1, Math.round(termDays / 30));
+
+    const buildCurve = (scenario: "met" | "near" | "miss") => {
+      const perMonth = myMonthly(scenario);
+      const points: [number, number][] = [];
+      for (let m = 0; m <= months; m++) {
+        points.push([Math.round((m / months) * termDays), m * perMonth]);
+      }
+      return points;
+    };
+
+    const mainCurve = buildCurve(kpiScenario);
+    const missCurve = buildCurve("miss");
+
+    return {
+      grid: { left: 46, right: 16, top: 30, bottom: 28, containLabel: false },
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "line" },
+        formatter: (params: unknown) => {
+          const arr = params as Array<{ marker?: string; seriesName: string; value: [number, number] }>;
+          if (!Array.isArray(arr) || arr.length === 0) return "";
+          const day = arr[0]?.value[0] ?? 0;
+          const lines = arr
+            .filter((p) => p.seriesName !== "本金返还（到期）")
+            .map((p) => `${p.marker ?? ""}${p.seriesName}：${fmtInt(p.value[1])} 积分`);
+          const principal = arr.find((p) => p.seriesName === "本金返还（到期）");
+          if (principal && principal.value[1] > 0) lines.push(`${principal.marker ?? ""}本金返还：${fmtInt(principal.value[1])} 积分`);
+          return `第 ${day} 天<br/>` + lines.join("<br/>");
+        },
+      },
+      legend: {
+        show: true,
+        bottom: 0,
+        left: "center",
+        itemWidth: 14,
+        itemHeight: 8,
+        textStyle: { fontSize: 10, color: "var(--color-text-3, #9ca3af)" },
+      },
+      xAxis: {
+        type: "value",
+        min: 0,
+        max: termDays,
+        name: "天",
+        nameTextStyle: { fontSize: 9, color: "var(--color-text-4, #d1d5db)" },
+        axisLine: { lineStyle: { color: "var(--color-line, #e5e7eb)" } },
+        axisLabel: { color: "var(--color-text-4, #9ca3af)", fontSize: 9, fontFamily: "JetBrains Mono, monospace" },
+        splitLine: { lineStyle: { color: "var(--color-line, #f3f4f6)" } },
+      },
+      yAxis: {
+        type: "value",
+        name: "累计积分",
+        nameTextStyle: { fontSize: 9, color: "var(--color-text-4, #d1d5db)" },
+        axisLine: { show: false },
+        axisLabel: { color: "var(--color-text-4, #9ca3af)", fontSize: 9, fontFamily: "JetBrains Mono, monospace" },
+        splitLine: { lineStyle: { color: "var(--color-line, #f3f4f6)" } },
+      },
+      series: [
+        {
+          name: `预期累计分成（${KPI_LABEL[kpiScenario] ?? kpiScenario}）`,
+          type: "line",
+          smooth: true,
+          symbolSize: 4,
+          lineStyle: { width: 2, color: "var(--color-success, #22C55E)" },
+          itemStyle: { color: "var(--color-success, #22C55E)" },
+          areaStyle: { opacity: 0.08, color: "var(--color-success, #22C55E)" },
+          data: mainCurve,
+        },
+        {
+          name: "本金返还（到期）",
+          type: "line",
+          step: "end",
+          symbol: "none",
+          lineStyle: { width: 1, type: "dashed", color: "var(--color-primary, #38BDF8)" },
+          itemStyle: { color: "var(--color-primary, #38BDF8)" },
+          data: [
+            [0, 0],
+            [termDays, amount],
+          ],
+        },
+        {
+          name: "未达标情景（50% 计提）",
+          type: "line",
+          smooth: true,
+          symbolSize: 3,
+          lineStyle: { width: 1.5, color: "var(--color-text-4, #9ca3af)" },
+          itemStyle: { color: "var(--color-text-4, #9ca3af)" },
+          data: missCurve,
+        },
+      ],
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [amount, kpiScenario, product?.termDays, product?.baselineKwhMonth, product?.unitPriceFen, product?.investorShareBp, product?.targetRateBp, product?.raised]);
+
+  // 阶梯图（节能率 0–15% → 投资人当月分成，含 KPI 三档）
+  // 横轴：实际节能率（%）；纵轴：投资人当月分成（碳积分，按当前认购份额折算）
+  const stepChartOption = useMemo<EChartsOption | null>(() => {
+    if (!product || amount <= 0) return null;
+    const maxRatePct = 15;
+    const targetPct = product.targetRatePct;
+    const nearPct = targetPct * 0.8;
+
+    // 单月投资人池分成（给定节能率百分比，含 KPI 三档）
+    const poolAtRate = (ratePct: number): number => {
+      const savingKwh = Math.floor((product.baselineKwhMonth * ratePct) / 100);
+      const savingAmount = Math.floor(savingKwh * product.unitPriceFen);
+      const grossInvestor = Math.floor((savingAmount * Math.min(10_000, Math.max(0, product.investorShareBp))) / 10_000);
+      const factorBp = ratePct >= targetPct ? 10_000 : ratePct >= nearPct ? 8_000 : 5_000;
+      return Math.floor((grossInvestor * factorBp) / 10_000);
+    };
+
+    const myShareAtRate = (ratePct: number): number => Math.floor(poolAtRate(ratePct) * myRatio);
+
+    const data: [number, number][] = [];
+    for (let pct = 0; pct <= maxRatePct; pct += 0.5) {
+      data.push([pct, myShareAtRate(pct)]);
+    }
+
+    return {
+      grid: { left: 52, right: 24, top: 20, bottom: 40, containLabel: false },
+      tooltip: {
+        trigger: "axis",
+        axisPointer: { type: "line" },
+        formatter: (params: unknown) => {
+          const arr = params as Array<{ marker?: string; value: [number, number] }>;
+          if (!Array.isArray(arr) || arr.length === 0) return "";
+          const p = arr[0];
+          const rate = p.value[0];
+          const tierLabel = rate >= targetPct ? "达标 · 100% 计提" : rate >= nearPct ? "接近 · 80% 计提" : "未达标 · 50% 计提";
+          return `节能率 ${rate.toFixed(1)}%<br/>${tierLabel}<br/>投资人当月分成：<b>${fmtInt(p.value[1])}</b> 积分`;
+        },
+      },
+      xAxis: {
+        type: "value",
+        min: 0,
+        max: maxRatePct,
+        name: "实际节能率（%）",
+        nameLocation: "middle",
+        nameGap: 24,
+        nameTextStyle: { fontSize: 9, color: "var(--color-text-4, #d1d5db)" },
+        axisLine: { lineStyle: { color: "var(--color-line, #e5e7eb)" } },
+        axisLabel: { color: "var(--color-text-4, #9ca3af)", fontSize: 9, fontFamily: "JetBrains Mono, monospace" },
+        splitLine: { lineStyle: { color: "var(--color-line, #f3f4f6)" } },
+      },
+      yAxis: {
+        type: "value",
+        name: "当月分成（积分）",
+        nameTextStyle: { fontSize: 9, color: "var(--color-text-4, #d1d5db)" },
+        axisLine: { show: false },
+        axisLabel: { color: "var(--color-text-4, #9ca3af)", fontSize: 9, fontFamily: "JetBrains Mono, monospace" },
+        splitLine: { lineStyle: { color: "var(--color-line, #f3f4f6)" } },
+      },
+      series: [
+        {
+          name: "投资人当月分成",
+          type: "line",
+          step: "middle",
+          symbol: "none",
+          lineStyle: { width: 2, color: "var(--color-primary, #38BDF8)" },
+          itemStyle: { color: "var(--color-primary, #38BDF8)" },
+          data,
+          markArea: {
+            silent: true,
+            data: [
+              [
+                { xAxis: 0, itemStyle: { color: "rgba(251,113,133,0.07)" } },
+                { xAxis: nearPct },
+              ],
+              [
+                { xAxis: nearPct, itemStyle: { color: "rgba(245,158,11,0.07)" } },
+                { xAxis: targetPct },
+              ],
+              [
+                { xAxis: targetPct, itemStyle: { color: "rgba(34,197,94,0.07)" } },
+                { xAxis: maxRatePct },
+              ],
+            ] as never,
+          },
+          markLine: {
+            silent: true,
+            symbol: "none",
+            lineStyle: { type: "dashed", color: "var(--color-text-3, #9ca3af)", width: 1 },
+            data: [
+              {
+                xAxis: nearPct,
+                label: { show: true, position: "end", formatter: "80% 阈值", fontSize: 8, color: "var(--color-text-3)" },
+              },
+              {
+                xAxis: targetPct,
+                label: { show: true, position: "end", formatter: "目标", fontSize: 8, color: "var(--color-success, #22C55E)" },
+              },
+            ],
+          },
+        },
+      ],
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [amount, product?.termDays, product?.baselineKwhMonth, product?.unitPriceFen, product?.investorShareBp, product?.targetRateBp, product?.raised]);
 
   const unauthorized = isUnauthorized(overview.error);
 
@@ -354,6 +605,19 @@ export function HostingDetail({ code }: { code: string }) {
                   minWidth={300}
                 />
               </div>
+
+              {/* 阶梯图：节能率 0–15% → 投资人当月分成（按当前认购份额折算，悬停实时显示金额） */}
+              {stepChartOption ? (
+                <div className="mt-4">
+                  <div className="mb-1.5 flex items-center justify-between">
+                    <span className="text-[10px] font-medium tracking-[0.08em] text-text-3">
+                      节能率 → 当月分成阶梯（按当前认购 {fmtInt(amount)} 积分折算）
+                    </span>
+                    <span className="text-[9px] text-text-4">悬停查看任意节能率对应分成</span>
+                  </div>
+                  <EChart option={stepChartOption} height={190} />
+                </div>
+              ) : null}
             </Panel>
           </div>
 
@@ -411,10 +675,66 @@ export function HostingDetail({ code }: { code: string }) {
                     </button>
                   ))}
                 </div>
+                {/* 溢价动态反馈：成本 vs 优先分配权 */}
+                {premiumBp > 0 ? (
+                  <div className="mt-2 flex items-center gap-2 rounded-md border border-warning/25 bg-warning/8 px-2.5 py-1.5 text-[10px] leading-relaxed text-text-2">
+                    <span className="shrink-0 font-semibold text-warning">{COPY.hosting.premiumCostHint}</span>
+                    <span className="num font-semibold text-text-1">{fmtInt(premiumCost)} 积分</span>
+                    <span className="text-text-3">（{COPY.hosting.premiumCostHintSub}）</span>
+                  </div>
+                ) : (
+                  <div className="mt-2 text-[10px] text-text-3">
+                    不加价：溢价成本 <span className="num text-text-2">0</span>；热门项目可能被更高溢价的竞单截断
+                  </div>
+                )}
               </div>
             ) : null}
 
-                  <div className="space-y-1.5 rounded-[10px] border border-line bg-bg-2 p-3 text-[11px]">
+            {/* 交互式现金流计算器 + 情景压力测试 */}
+            <div>
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-[10px] font-medium tracking-[0.08em] text-text-3">{COPY.hosting.cashflow}</span>
+                <span className="text-[9px] text-text-4">{COPY.hosting.cashflowHint}</span>
+              </div>
+
+              {/* 情景切换按钮 */}
+              <div className="mb-2 flex gap-1.5">
+                {(
+                  [
+                    { key: "met", label: COPY.hosting.scenarioMet },
+                    { key: "near", label: COPY.hosting.scenarioNear },
+                    { key: "miss", label: COPY.hosting.scenarioMiss },
+                  ] as const
+                ).map((sc) => (
+                  <button
+                    key={sc.key}
+                    type="button"
+                    onClick={() => setKpiScenario(sc.key)}
+                    className={`rounded-md border px-2 py-1.5 text-[10px] font-medium transition ${
+                      kpiScenario === sc.key
+                        ? sc.key === "met"
+                          ? "border-success bg-success/10 text-success"
+                          : sc.key === "near"
+                            ? "border-warning bg-warning/10 text-warning"
+                            : "border-danger bg-danger/10 text-danger"
+                        : "border-line text-text-3 hover:border-line-light"
+                    }`}
+                  >
+                    {sc.label}
+                  </button>
+                ))}
+              </div>
+
+              {cashflowOption ? (
+                <EChart option={cashflowOption} height={190} />
+              ) : (
+                <div className="flex h-[100px] items-center justify-center rounded-lg border border-dashed border-line bg-bg-2 text-[11px] text-text-3">
+                  输入份额后显示预期现金流
+                </div>
+              )}
+            </div>
+
+            <div className="space-y-1.5 rounded-[10px] border border-line bg-bg-2 p-3 text-[11px]">
                     <div className="flex items-center justify-between gap-3">
                       <span className="text-text-3">起投份额</span>
                       <span className="num text-text-2">{fmtInt(product.minAmount)}</span>

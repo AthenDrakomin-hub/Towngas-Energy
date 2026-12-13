@@ -5,7 +5,7 @@ import clsx from "clsx";
 import { COPY } from "@/lib/copy";
 import { countdown } from "@/lib/format";
 import { errorMessage, isUnauthorized } from "./api";
-import { useCatalog, useCountdown, useCurrentRound, useEnergyIndex, useOverview } from "./hooks";
+import { useCatalog, useCountdown, useCarHistory, useCurrentRound, useEnergyIndex, useOverview } from "./hooks";
 import { ErrorNote, LoadingNote, Note } from "./shared";
 import { InvestMasthead } from "./InvestMasthead";
 import { InvestHero } from "./InvestHero";
@@ -42,6 +42,7 @@ export function InvestClient() {
   const overview = useOverview(period);
   const current = useCurrentRound(period);
   const energy = useEnergyIndex(period);
+  const carHistory = useCarHistory();
 
   const unauthorized = isUnauthorized(overview.error);
   const overviewError = overview.error && !unauthorized ? errorMessage(overview.error) : null;
@@ -136,8 +137,14 @@ export function InvestClient() {
                   isLoading={energy.isLoading}
                   error={energy.error}
                   onRetry={energy.refetch}
+                  history={carHistory.data?.rows}
                 />
-                <SectorBoard period={period} unauthorized={unauthorized} />
+                <SectorBoard
+                  period={period}
+                  unauthorized={unauthorized}
+                  sectorHitRate={overview.data?.sector?.hitRate}
+                  sectorBets={overview.data?.sector?.bets}
+                />
               </div>
             ) : tab === "hosting" ? (
               <HostingList hosting={catalog.data.hosting} />

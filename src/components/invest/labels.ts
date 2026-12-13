@@ -64,6 +64,14 @@ export const KPI_LABEL: Record<string, string> = {
   miss: "未达标 · 50% 计提",
 };
 
+/** KPI 三档计提系数（万分位），与 src/lib/hosting.ts 的 KPI_TIERS 完全一致。
+ *  前端现金流计算器 / 阶梯图直接复用，保证与后端结算口径对齐。 */
+export const KPI_FACTOR_BP: Record<string, number> = {
+  met: 10_000,
+  near: 8_000,
+  miss: 5_000,
+};
+
 export function tierTone(tier: string | null | undefined): Tone {
   if (tier === "met") return "green";
   if (tier === "near") return "gold";

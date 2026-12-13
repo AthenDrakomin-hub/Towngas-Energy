@@ -2,12 +2,14 @@
 
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts/core";
-import { BarChart, LineChart, PieChart, GaugeChart } from "echarts/charts";
+import { BarChart, CandlestickChart, LineChart, PieChart, GaugeChart, SankeyChart } from "echarts/charts";
 import {
   GridComponent,
   TooltipComponent,
   LegendComponent,
   TitleComponent,
+  MarkLineComponent,
+  MarkAreaComponent,
 } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 
@@ -15,16 +17,45 @@ import { CanvasRenderer } from "echarts/renderers";
 echarts.use([
   CanvasRenderer,
   BarChart,
+  CandlestickChart,
   LineChart,
   PieChart,
   GaugeChart,
+  SankeyChart,
   GridComponent,
   TooltipComponent,
   LegendComponent,
   TitleComponent,
+  MarkLineComponent,
+  MarkAreaComponent,
 ]);
 
 export type EChartsOption = echarts.EChartsCoreOption;
+
+/**
+ * Canvas 无法解析 CSS 变量（var() 会直接传给 addColorStop 导致抛错），
+ * 把 option 里的 var(...) 字符串递归替换成当前计算样式里的实际色值。
+ */
+function resolveCssVars(option: unknown): unknown {
+  if (typeof option !== "string" || !option.includes("var(--")) return option;
+  const cs = getComputedStyle(document.documentElement);
+  const re = /var\((--[\w-]+)(?:,\s*([^)]*))\)/g;
+  const out = option.replace(re, (_m, name: string, fallback?: string) => {
+    const resolved = cs.getPropertyValue(name.trim()).trim();
+    return resolved || (fallback ?? "").trim() || "";
+  });
+  return out;
+}
+
+function resolveOptionColors(option: unknown): unknown {
+  if (Array.isArray(option)) return option.map(resolveOptionColors);
+  if (option && typeof option === "object") {
+    const next: Record<string, unknown> = {};
+    for (const [k, v] of Object.entries(option)) next[k] = resolveOptionColors(v);
+    return next;
+  }
+  return resolveCssVars(option);
+}
 
 export function EChart({
   option,
@@ -52,7 +83,7 @@ export function EChart({
   }, []);
 
   useEffect(() => {
-    chart.current?.setOption(option, true);
+    chart.current?.setOption(resolveOptionColors(option) as EChartsOption, true);
   }, [option]);
 
   return <div ref={holder} className={className} style={{ height, width: "100%" }} />;

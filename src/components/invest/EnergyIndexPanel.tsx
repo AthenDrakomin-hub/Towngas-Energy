@@ -1,10 +1,12 @@
 "use client";
 
+import { useMemo } from "react";
 import clsx from "clsx";
 import { COPY } from "@/lib/copy";
 import { deltaLabel, dimWidth, observedClock } from "./energy";
+import { SectorSparkline } from "./SectorSparkline";
 import { DimBar, ErrorNote, LoadingNote, Note, Panel, Pill, SectionHeading } from "./shared";
-import type { EnergyIndex } from "./types";
+import type { CarRow, EnergyIndex, IndexDim } from "./types";
 
 /**
  * 近 N 期综合指数的趋势带（纯 SVG，不引图表库）
@@ -46,23 +48,53 @@ function TrendStrip({ series }: { series: number[] }) {
   );
 }
 
+/** 高波动判定：近 24 期标准差 ≥1.0 点，或末 3 期 delta 绝对值均值 ≥0.5 点 */
+function isVolatile(series: number[]): boolean {
+  if (series.length < 2) return false;
+  const mean = series.reduce((a, b) => a + b, 0) / series.length;
+  const std = Math.sqrt(series.reduce((a, v) => a + (v - mean) ** 2, 0) / series.length);
+  if (std >= 1.0) return true;
+  const last3 = series.slice(-3);
+  if (last3.length >= 2) {
+    const deltas = last3.slice(1).map((v, i) => Math.abs(v - last3[i]));
+    const avgAbsDelta = deltas.reduce((a, b) => a + b, 0) / deltas.length;
+    if (avgAbsDelta >= 0.5) return true;
+  }
+  return false;
+}
+
+/** 从 car_history rows 里按 dim.index 抽最新 24 期序列（时间正序，缺口按 0） */
+function dimSeries(rows: CarRow[] | undefined, dimIndex: number, limit = 24): number[] {
+  if (!rows?.length) return [];
+  return rows.slice(-limit).map((row) => {
+    const value = Number(row.car?.[dimIndex] ?? 0);
+    return Number.isFinite(value) ? value : 0;
+  });
+}
+
 /**
  * 本期能源指数
  *
  * 指数是平台所有研判维度的唯一基准，所以它必须是页面上最「像数据」的一块：
  * 一个点位、一个变化、十个分项。分项条形用 1–10 的实际读数映射宽度，
  * 不做平滑、不补值 —— 缺数据就显示 0 并在脚注里说明。
+ *
+ * history：/api/car/history 拉回的 CarRow[]，用于画每个分项的近 24 期 Sparkline。
+ * 缺省（未传）时分项只画静态宽度条，不画趋势线 —— 组件保持向后兼容。
  */
 export function EnergyIndexPanel({
   index,
   isLoading,
   error,
   onRetry,
+  history,
 }: {
   index: EnergyIndex | null;
   isLoading: boolean;
   error: unknown;
   onRetry: () => void;
+  /** 可选：/api/car/history?limit=60 拉回的 rows，用于分项 Sparkline */
+  history?: CarRow[];
 }) {
   const deltaTone =
     index?.delta === null || index?.delta === undefined
@@ -72,6 +104,30 @@ export function EnergyIndexPanel({
         : index.delta < 0
           ? "text-text-2"
           : "text-text-3";
+
+  // 每个分项的 24 期序列 + 波动标记（useMemo 避免每次 render 重算）
+  const dimSparklines = useMemo(() => {
+    if (!index || !history?.length) return null;
+    // dim.index 在 types.ts 的 IndexDim 里没有直接暴露，
+    // 但 buildEnergyIndex 里 dims 的顺序与 EEI_DIMS（constants.ts）一致，
+    // 用 dim.key 反查 EEI_DIMS 拿到 index
+    const EEI_INDEX_BY_KEY: Record<string, number> = {
+      pv: 0, ess: 1, load: 2, green: 3, carbon: 4,
+      vpp: 5, eff: 6, multi: 7, heat: 8, composite: 9,
+    };
+    return index.dims.map((dim: IndexDim) => {
+      const eeiIdx = EEI_INDEX_BY_KEY[dim.key] ?? 0;
+      const series = dimSeries(history, eeiIdx);
+      const tone: "up" | "down" | "flat" =
+        dim.delta !== null && dim.delta > 0 ? "up" : dim.delta !== null && dim.delta < 0 ? "down" : "flat";
+      return {
+        key: dim.key,
+        series,
+        tone,
+        volatile: isVolatile(series),
+      };
+    });
+  }, [index, history]);
 
   return (
     <Panel>
@@ -123,12 +179,25 @@ export function EnergyIndexPanel({
               </div>
             </div>
 
-            {/* 右侧：十个分项 */}
+            {/* 右侧：十个分项（含 Sparkline） */}
             <div>
               <div className="grid grid-cols-2 gap-x-5 gap-y-3 sm:grid-cols-3 xl:grid-cols-5">
-                {index.dims.map((dim) => (
-                  <DimBar key={dim.key} label={dim.short} value={dim.value} width={dimWidth(dim.value)} />
-                ))}
+                {index.dims.map((dim) => {
+                  const spark = dimSparklines?.find((s) => s.key === dim.key);
+                  return (
+                    <div key={dim.key} className="min-w-0">
+                      <DimBar label={dim.short} value={dim.value} width={dimWidth(dim.value)} />
+                      {spark && spark.series.length >= 2 ? (
+                        <div className="mt-1 flex items-center gap-1.5">
+                          <SectorSparkline series={spark.series} tone={spark.tone} volatile={spark.volatile} />
+                          {spark.volatile ? (
+                            <span className="num text-[9px] font-medium text-danger">波动</span>
+                          ) : null}
+                        </div>
+                      ) : null}
+                    </div>
+                  );
+                })}
               </div>
               <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-text-3">
                 <span className="text-text-2">口径</span>

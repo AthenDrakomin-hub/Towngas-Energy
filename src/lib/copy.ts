@@ -82,6 +82,14 @@ export const COPY = {
     term: "托管期限",
     quota: "募集额度",
     progress: "募集进度",
+    cashflow: "预期现金流",
+    cashflowHint: "按月到账，到期返还本金；切换考核情景可实时刷新曲线",
+    scenario: "考核情景",
+    scenarioMet: "100% 达标",
+    scenarioNear: "≥80% 达标",
+    scenarioMiss: "<80% 未达标",
+    premiumCostHint: "溢价成本",
+    premiumCostHintSub: "中签后溢价全额归项目募集（归改造方），不归投资人",
   },
 
   /** 连续研判（原「追号」）— RETIRED 2026-12-14：/api/chase 全通道 410，目标形态只有两种在线模式。
