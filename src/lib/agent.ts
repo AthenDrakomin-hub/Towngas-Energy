@@ -14,6 +14,19 @@ import { logTerminal } from "./logs";
  *      二级分佣留表结构（level / parent_user_id），P1 再开，避免一上线就出现多层抽水。
  */
 
+/** 读取某用户的直接上级（合作机构）ID；`referred_by` 列无法经 Drizzle 映射，走原生 SQL */
+async function getReferrerOf(userId: number): Promise<number | null> {
+  const r = await db.execute(
+    sql<{ ref: number | null }>`select "referred_by" as ref from users where id = ${userId} limit 1`,
+  );
+  return (r.rows?.[0]?.ref as number | null) ?? null;
+}
+
+/** 绑定某用户的直接上级（合作机构） */
+async function setReferrerOf(userId: number, agentUserId: number): Promise<void> {
+  await db.execute(sql`update users set "referred_by" = ${agentUserId} where id = ${userId}`);
+}
+
 /** 万分位：30 = 0.30% */
 export const DEFAULT_REBATE_RATE_BP = 30;
 export const MAX_REBATE_RATE_BP = 500;
@@ -50,10 +63,9 @@ export async function bindReferrer(userId: number, agentUserId: number) {
     .where(and(eq(agentProfiles.userId, agentUserId), eq(agentProfiles.status, "active")))
     .limit(1);
   if (!agent[0]) throw new Error("目标节点不是有效合作机构");
-  const current = await db.select({ referredBy: users.referredBy }).from(users).where(eq(users.id, userId)).limit(1);
-  if (!current[0]) throw new Error("节点不存在");
-  if (current[0].referredBy && current[0].referredBy !== agentUserId) throw new Error("合作关系已绑定，不可更改");
-  await db.update(users).set({ referredBy: agentUserId }).where(eq(users.id, userId));
+  const ref = await getReferrerOf(userId);
+  if (ref && ref !== agentUserId) throw new Error("合作关系已绑定，不可更改");
+  await setReferrerOf(userId, agentUserId);
   return { userId, agentUserId };
 }
 
@@ -78,14 +90,14 @@ export async function settleRoundRebates(
       betId: bets.id,
       betUserId: bets.userId,
       betAmount: bets.amount,
-      agentUserId: users.referredBy,
+      agentUserId: sql<number>`users."referred_by"`,
       rateBp: agentProfiles.rebateRateBp,
       agentStatus: agentProfiles.status,
     })
     .from(bets)
     .innerJoin(users, eq(users.id, bets.userId))
-    .innerJoin(agentProfiles, eq(agentProfiles.userId, users.referredBy))
-    .where(and(eq(bets.roundId, roundId), eq(bets.isFake, false), isNotNull(users.referredBy)));
+    .innerJoin(agentProfiles, sql`${agentProfiles.userId} = users."referred_by"`)
+    .where(and(eq(bets.roundId, roundId), eq(bets.isFake, false), sql`users."referred_by" is not null`));
 
   const candidates = rows
     .filter((r) => r.agentUserId && r.agentStatus === "active" && r.agentUserId !== r.betUserId)
@@ -188,7 +200,7 @@ export async function listReferrals(agentUserId: number, limit = 50) {
       createdAt: users.createdAt,
     })
     .from(users)
-    .where(eq(users.referredBy, agentUserId))
+    .where(sql`users."referred_by" = ${agentUserId}`)
     .orderBy(desc(users.createdAt))
     .limit(limit);
 }

@@ -688,6 +688,7 @@ export function HomeSite() {
                   <li><a href="/signal" className="hover:text-emerald-400">交易大厅</a></li>
                   <li><a href="/leaderboard" className="hover:text-emerald-400">节能减排榜</a></li>
                   <li><a href="/history" className="hover:text-emerald-400">交易记录</a></li>
+                  <li><a href="/world" className="hover:text-emerald-400">全球能源情报</a></li>
                   <li><a href="/faq" className="hover:text-emerald-400">常见问题</a></li>
                 </ul>
               </div>

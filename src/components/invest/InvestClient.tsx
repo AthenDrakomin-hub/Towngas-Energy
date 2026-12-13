@@ -13,6 +13,7 @@ import { EnergyIndexPanel } from "./EnergyIndexPanel";
 import { SectorBoard } from "./SectorBoard";
 import { HostingList } from "./HostingList";
 import { MyAccount } from "./MyAccount";
+import { ModeStrip } from "./ModeStrip";
 import { OperationsStrip } from "./OperationsStrip";
 import { Resources } from "./Resources";
 
@@ -89,6 +90,9 @@ export function InvestClient() {
           hosting={catalog.data?.hosting ?? []}
           rakeRate={rakeRate}
         />
+
+        {/* 三层期限导览：快频 / 追号 / 托管，与 docs/投资模式重构-v2.md 对齐 */}
+        <ModeStrip />
 
         {/* 分区导航：报告式下划线页签 */}
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1 border-b border-line">

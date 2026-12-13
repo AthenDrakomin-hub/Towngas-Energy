@@ -40,10 +40,8 @@ export type RoundSnapshot = {
   downPool: number;
   participants: number;
   point?: number | null;
-  demandKw?: number;
-  bidKw?: number;
-  clearingPrice?: number | null;
-  awardedKw?: number;
+  /* DR 需求响应竞价字段已随模型下线（2026-12-14），后端仍返回这些列（schema 保留），
+     新轮次不产生非零值，大屏不再展示 */
 };
 
 async function getJson<T>(url: string): Promise<T> {

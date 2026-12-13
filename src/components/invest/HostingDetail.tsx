@@ -387,8 +387,14 @@ export function HostingDetail({ code }: { code: string }) {
                   />
             {product.allocationMode === "auction" ? (
               <div>
-                <div className="mb-1 text-[11px] text-mute">
-                  额度溢价（热门项目按溢价优先分配，溢价全额计入项目募集）
+                <div className="mb-1 flex items-center justify-between gap-2 text-[11px] text-mute">
+                  <span>额度溢价（热门项目按溢价优先分配，溢价全额计入项目募集）</span>
+                  {detail.data?.auction?.maxPremiumBp != null ? (
+                    <span className="num text-text-2">
+                      当前最高 {(detail.data.auction.maxPremiumBp / 100).toFixed(1)}%
+                      <span className="ml-1 text-text-3">· {detail.data.auction.pendingBidCount} 笔竞价中</span>
+                    </span>
+                  ) : null}
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">
                   {[0, 200, 500].map((bp) => (

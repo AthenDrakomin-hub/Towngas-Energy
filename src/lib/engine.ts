@@ -3,7 +3,6 @@ import { db } from "@/db";
 import {
   accounts,
   bets,
-  carResults,
   resultOverrides,
   roundSettlements,
   rounds,
@@ -32,7 +31,6 @@ import {
 import { matureHostingSubscriptions, settleHostingBids } from "./hosting";
 import { MSG } from "./copy";
 import { assertDailyBudget } from "./budget";
-import { auctionSnapshot, demandKwOf, seedBotBids, settleAuction } from "./auction";
 import { settleSectorRound } from "./sectors";
 import { computeSignal, persistSignal } from "./signal";
 import { roundCodeOf } from "./format";
@@ -119,14 +117,11 @@ export async function ensureRoundForWindow(start: Date, cfg: PlatformConfig, per
   if (existing[0]) return existing[0];
   const lockTime = new Date(start.getTime() + periodCfg.bettingSec * 1000);
   const settleTime = new Date(start.getTime() + periodCfg.windowMs);
-  const latestRows = await db.select({ car: carResults.car }).from(carResults).orderBy(desc(carResults.onlinetime)).limit(1);
-  const latestPoint = latestRows[0]?.car ? Number(latestRows[0].car[9]) : null;
   const inserted = await db
     .insert(rounds)
     .values({
       code,
       periodType: period,
-      demandKw: demandKwOf(Number.isFinite(latestPoint) ? latestPoint : null),
       startTime: start,
       lockTime,
       settleTime,
@@ -136,15 +131,6 @@ export async function ensureRoundForWindow(start: Date, cfg: PlatformConfig, per
     .onConflictDoNothing({ target: rounds.code })
     .returning();
   if (inserted[0]) {
-    // 开盘即灌机器人为竞标出价：不做这一步，需求量永远大于投标量，谁投都中标
-    try {
-      const seeded = await seedBotBids(inserted[0].id);
-      if (seeded > 0) {
-        await logTerminal("info", "竞标", `周期 ${code} 开盘：${seeded} 家参与方已出价`);
-      }
-    } catch (err) {
-      await logTerminal("warn", "竞标", `机器人出价写入失败 | ${err instanceof Error ? err.message : "未知"}`);
-    }
     await logTerminal(
       "info",
       "推送",
@@ -422,20 +408,11 @@ export async function settleRound(
     await logTerminal("error", "板块竞标", `开奖异常 | ${err instanceof Error ? err.message : "未知"}`);
   }
 
-  // ---- 2) 竞标模式：需求响应竞价清算（本期若存在竞标出价） ----
-  const auctionBids = roundBets.filter((b) => b.playType === "auction");
-  if (auctionBids.length) {
-    const res = await settleAuction(round.id, outcome?.delta ?? null);
-    rakeTotal += 0;
-    await logTerminal(
-      "info",
-      "竞标",
-      `周期 ${round.code} 竞标结果 | 需求 ${round.demandKw || "-"} kW | 清算价 ${res.clearingPrice ?? "-"} 元/kW | 中标 ${res.awardedKw} kW | 履约 ${(res.performanceBp / 100).toFixed(0)}% | 补偿 ${res.compensation.toLocaleString("en-US")}`,
-    );
-  }
+  // ---- 2) 竞标模式（需求响应竞价）已于 2026-12-14 下线，src/lib/auction.ts 已删除。
+  //      存量 playType='auction' 的注单不再产生新记录，结算时走下方「已下线玩法」分支原路退回份额。 ----
 
   // ---- 3) 历史玩法：按玩法独立结算，互不共享池子 ----
-  const aliveBets = roundBets.filter((b) => (b.playType ?? "legacy") !== "legacy" && b.playType !== "auction" && b.status === "open");
+  const aliveBets = roundBets.filter((b) => (b.playType ?? "legacy") !== "legacy" && b.status === "open");
   const byType = new Map<PlayType, typeof aliveBets>();
   for (const bet of aliveBets) {
     const type = bet.playType as PlayType;
@@ -875,7 +852,7 @@ export async function roundSnapshot(roundId: number, userId?: number) {
     result: round.result,
     resultSource: round.resultSource,
     settleCar: round.settleCar,
-    // 竞标模式摘要（/invest 竞标大厅与 /screen 大屏共用）
+    // DR 竞标模式字段：模型已下线（2026-12-14），仅保留 schema 列读取，新轮次不再产生非零值
     demandKw: round.demandKw,
     bidKw: Number(round.bidKw),
     clearingPrice: round.clearingPrice,

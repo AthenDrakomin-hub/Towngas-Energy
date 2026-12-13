@@ -243,11 +243,12 @@ export type BudgetCheck = BudgetSnapshot & {
 /**
  * 研判记录：后端 investorOverview() 的 recentBets。
  * 同时带回 bets.status 与 rounds.status（roundStatus），页面按记录状态呈现。
+ * playType 为字符串：后端可能回带已下线的历史玩法码（如 'auction'），页面按 playType 过滤/展示。
  */
 export type RecentBet = {
   id: number;
   roundId: number;
-  playType: PlayType;
+  playType: string;
   playKey: string;
   amount: number;
   odds: number;
@@ -274,15 +275,8 @@ export type PlayStat = {
   players: number;
 };
 
-export type AuctionStats = {
-  bidKw: number;
-  awardedKw: number;
-  compensation: number;
-  bids: number;
-  won: number;
-  awardRate: number;
-  avgCompensation: number;
-};
+/** DR 需求响应竞价（playType='auction'）已于 2026-12-14 下线，Overview 不再携带该口径。
+ *  存量注单由引擎按「已下线玩法」分支原路退回，不再产生新记录。 */
 
 export type SectorStats = {
   bets: number;
@@ -295,7 +289,6 @@ export type SectorStats = {
 
 export type Overview = {
   sector: SectorStats;
-  auction: AuctionStats;
   fast: FastStats;
   hosting: HostingPortfolio;
   budget: BudgetSnapshot;
@@ -351,6 +344,13 @@ export type HostingDetail = {
   periods: HostingPeriod[];
   totalYield: number;
   subscriberCount: number;
+  /** auction 模式竞价实时数据；fcfs 模式为 null */
+  auction: {
+    /** 当前最高溢价（万分位）；无竞价时为 null */
+    maxPremiumBp: number | null;
+    pendingBidCount: number;
+    pendingBidAmount: number;
+  } | null;
 };
 
 export type SubscribeResult = {
@@ -358,4 +358,8 @@ export type SubscribeResult = {
   raised: number;
   lockedUntil: string;
   budget: BudgetCheck;
+  /** auction 模式下有值：premiumBp=溢价（万分位），held=冻结的份额+溢价 */
+  mode?: "auction";
+  premiumBp?: number;
+  held?: number;
 };

@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/form/Button";
 import { COPY } from "@/lib/copy";
 import { fmtInt, fmtPct, fmtSigned } from "@/lib/format";
 import { DataTable, DisclaimerLine, LoginGate, LoadingNote, Meter, Panel, Pill, SectionHeading } from "./shared";
-import { SUB_STATUS_LABEL, auctionStatusText, playTypeLabel, roundPeriodNo, betStatusLabel, betStatusTone, fmtDate, fmtMultiple, optionLabel } from "./labels";
+import { SUB_STATUS_LABEL, playTypeLabel, roundPeriodNo, betStatusLabel, betStatusTone, fmtDate, fmtMultiple, optionLabel } from "./labels";
 import type { CatalogPlay, HostingSubscription, Overview, RecentBet } from "./types";
 
 /**
@@ -39,7 +39,9 @@ export function MyAccount({
   }
   if (loading || !overview) return <LoadingNote text="读取账户数据…" />;
 
-  const { sector, auction, hosting, budget, recentBets } = overview;
+  const { sector, hosting, budget, recentBets } = overview;
+  // 存量 DR 竞标（playType='auction'）记录已随模型下线，列表里过滤掉；托管持仓与板块竞标不受影响
+  const visibleBets = recentBets.filter((row) => row.playType !== "auction");
   const usedPct = budget.limit > 0 ? (budget.used / budget.limit) * 100 : 0;
   const budgetTone = usedPct >= 85 ? "red" : usedPct >= 60 ? "gold" : "green";
   const playOf = (type: string) => plays.find((play) => play.type === type);
@@ -136,7 +138,7 @@ export function MyAccount({
         <SectionHeading
           title={COPY.action.records}
           hint="按提交时间倒序，最多 20 条。命中激励在周期结算后入账。"
-          right={<span className="num">{recentBets.length} / 20</span>}
+          right={<span className="num">{visibleBets.length} / {recentBets.length}</span>}
         />
         <div className="mt-3">
           <DataTable<RecentBet>
@@ -172,7 +174,7 @@ export function MyAccount({
                 render: (row) => <Pill tone={betStatusTone(row.status)}>{betStatusLabel(row.status)}</Pill>,
               },
             ]}
-            rows={recentBets}
+            rows={visibleBets}
             rowKey={(row) => row.id}
             empty="还没有投标记录，先去竞标台提交第一条"
           />

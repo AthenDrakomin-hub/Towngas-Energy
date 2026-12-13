@@ -29,15 +29,21 @@ export const users = pgTable(
     status: text("status").notNull().default("active"),
   realName: text("real_name"),
   idCard: text("id_card"),
-  /** 推广关系：返点的唯一来源，只认直接上级 */
-  referredBy: integer("referred_by"),
+  /**
+   * 推广关系（直接上级）：`referred_by` 列存在于 users 表（sql/011 补建），
+   * 但 cnx 用户无法通过 Drizzle 映射它（users 表 owner 是 postgres，ALTER 权限不足），
+   * 此处不映射，agent.ts 改用原生 SQL 读写。
+   */
   kycStatus: text("kyc_status").default("pending"),
     tags: jsonb("tags").$type<string[]>().notNull().default([]),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
-  (t) => [uniqueIndex("users_username_uq").on(t.username), index("users_status_idx").on(t.status)],
+  (t) => [
+    uniqueIndex("users_username_uq").on(t.username),
+    index("users_status_idx").on(t.status),
+  ],
 );
 
 /** 积分账户（碳积分 碳积分） */
@@ -60,8 +66,6 @@ export const ledgerEntries = pgTable(
     // bet | payout | refund | rake | adjust | signin | task | grant | absorb | rebate
     type: text("type").notNull(),
     refId: text("ref_id"),
-    /** 幂等键：同一业务事件只允许入账一次（rebate:{roundId}:{betId} / chase:{planId}:{seq}） */
-    idemKey: text("idem_key"),
     balanceAfter: bigint("balance_after", { mode: "number" }).notNull(),
     remark: text("remark").notNull().default(""),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
@@ -69,7 +73,6 @@ export const ledgerEntries = pgTable(
   (t) => [
     index("ledger_user_idx").on(t.userId),
     index("ledger_created_idx").on(t.createdAt),
-    uniqueIndex("ledger_idem_uq").on(t.idemKey),
   ],
 );
 
@@ -487,6 +490,47 @@ export const loginAttempts = pgTable(
     index("login_attempts_ip_idx").on(t.ip),
     index("login_attempts_created_idx").on(t.createdAt),
   ],
+);
+
+/** 短信验证码（5 分钟 TTL，最多尝试 5 次） */
+export const smsCodes = pgTable(
+  "sms_codes",
+  {
+    id: serial("id").primaryKey(),
+    phone: varchar("phone", { length: 20 }).notNull(),
+    codeHash: text("code_hash").notNull(),
+    provider: text("provider").notNull().default("mock"),
+    attempts: integer("attempts").notNull().default(0),
+    /** 登录成功时记录命中的用户，审计用 */
+    consumedBy: integer("consumed_by"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    consumedAt: timestamp("consumed_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("sms_codes_phone_idx").on(t.phone),
+    index("sms_codes_expires_idx").on(t.expiresAt),
+  ],
+);
+
+/** 短信发送节流（同手机号 60 秒内只发一次） */
+export const smsThrottle = pgTable(
+  "sms_throttle",
+  {
+    phone: varchar("phone", { length: 20 }).primaryKey(),
+    sentAt: timestamp("sent_at", { withTimezone: true }).notNull(),
+  },
+);
+
+/** 用户手机号映射表（users 表归 postgres 所有，cnx 无法 ALTER；独立表由 cnx 自建） */
+export const userPhones = pgTable(
+  "user_phones",
+  {
+    userId: integer("user_id").primaryKey(),
+    phone: varchar("phone", { length: 20 }).notNull().unique(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("user_phones_phone_idx").on(t.phone)],
 );
 
 /* ============================================================

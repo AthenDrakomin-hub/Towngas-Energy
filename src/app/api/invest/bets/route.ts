@@ -4,8 +4,8 @@ import { currentRoundSnapshot } from "@/lib/engine";
 /**
  * 方向型研判入口已下线（2026-12-13）
  *
- * 客户明确否掉了「看涨/看空」的玩法，参与入口统一收口到需求响应竞价：
- *   POST /api/auction/bids  { period, amountKw, price }
+ * 客户明确否掉了「看涨/看空」的玩法；DR 需求响应竞价亦已于 2026-12-14 下线并删除（auction.ts）。
+ * 当前在线入口：板块竞标 POST /api/sector/bets { period, sectorKey, stake }
  *
  * 这里保留路由并返回 410，而不是直接删文件：
  *   1) 老客户端/书签会拿到明确原因，而不是 404；

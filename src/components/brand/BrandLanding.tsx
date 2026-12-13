@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "@/components/Shell";
 import { BRAND, CARDS, CASES, CONTACT, NAV, STATS } from "./content";
+import { AppointmentDialog } from "./AppointmentDialog";
 import { BusinessGrid } from "./BusinessGrid";
 import { DispatchLab } from "./DispatchLab";
 import { HeroCarousel } from "./HeroCarousel";
@@ -80,6 +81,7 @@ export function BrandLanding() {
   const reduce = useReducedMotion();
   const [solid, setSolid] = useState(false);
   const [anim, setAnim] = useState(false);
+  const [appointmentOpen, setAppointmentOpen] = useState(false);
 
   useEffect(() => {
     document.body.classList.add("brand-landing-body");
@@ -124,7 +126,7 @@ export function BrandLanding() {
     return () => io.disconnect();
   }, [reduce]);
 
-  const mailto = `mailto:${CONTACT.email}?subject=${encodeURIComponent(
+  const mailHref = `mailto:${CONTACT.email}?subject=${encodeURIComponent(
     CONTACT.ctaMailSubject,
   )}&body=${encodeURIComponent(CONTACT.ctaMailBody.replace(/%0D%0A/g, "\n"))}`;
 
@@ -231,11 +233,6 @@ export function BrandLanding() {
           ))}
         </div>
 
-        <div className={styles.wrap}>
-          <p className={styles.bandCaption}>
-            本組圖為 AI 生成示意，用於說明業務場景，不代表港華智慧能源具體項目；全部圖片來源見頁腳。
-          </p>
-        </div>
       </section>
 
       <section className={styles.moment} aria-labelledby="moment-title">
@@ -255,12 +252,12 @@ export function BrandLanding() {
           </h2>
           <p className={styles.momentText}>{CONTACT.ctaText}</p>
           <div className={styles.momentActions}>
-            <a className={styles.cta} href={mailto}>
+            <button className={styles.cta} type="button" onClick={() => setAppointmentOpen(true)}>
               {CONTACT.ctaPrimary}
               <span className={styles.ctaArrow} aria-hidden="true">
                 <ArrowUpRight size={18} />
               </span>
-            </a>
+            </button>
             <a className={styles.ctaGhost} href={platformHref}>
               {CONTACT.ctaSecondary}
               <ArrowUpRight size={16} />
@@ -284,10 +281,10 @@ export function BrandLanding() {
               <p className={styles.footSlogan}>{BRAND.slogan}</p>
             </div>
 
-            <a className={styles.footCta} href={mailto}>
+            <button className={styles.footCta} type="button" onClick={() => setAppointmentOpen(true)}>
               {CONTACT.ctaPrimary}
               <ArrowUpRight size={18} />
-            </a>
+            </button>
           </div>
 
           <div className={styles.footGrid}>
@@ -307,7 +304,7 @@ export function BrandLanding() {
               <ul className={styles.footList}>
                 <li>
                   零碳業務查詢：
-                  <a href={mailto}>{CONTACT.email}</a>
+                  <a href={mailHref}>{CONTACT.email}</a>
                 </li>
 
                 <li>地址：{CONTACT.address}</li>
@@ -338,6 +335,8 @@ export function BrandLanding() {
           </div>
         </div>
       </footer>
+
+      <AppointmentDialog open={appointmentOpen} onClose={() => setAppointmentOpen(false)} />
     </div>
   );
 }

@@ -13,6 +13,7 @@ const NAV_ITEMS = [
   { href: "/signal", label: "负荷竞标" },
   { href: "/history", label: "参与记录" },
   { href: "/leaderboard", label: "能效榜" },
+  { href: "/world", label: "全球情报" },
   { href: "/faq", label: "关于我们" },
 ];
 

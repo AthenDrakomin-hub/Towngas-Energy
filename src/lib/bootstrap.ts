@@ -8,6 +8,8 @@ import {
   bets,
   carResults,
   rounds,
+  smsCodes,
+  smsThrottle,
   terminalLogs,
   users,
 } from "@/db/schema";
@@ -80,6 +82,7 @@ export async function ensureBootstrap(): Promise<void> {
     const gotLock = Boolean((locked.rows?.[0] as { locked?: boolean } | undefined)?.locked);
     if (!gotLock) return;
     try {
+      await migrateSmsLogin();
       const [{ count }] = await db.select({ count: sql<number>`count(*)::int` }).from(users);
       if ((count ?? 0) > 0) return;
       await seed();
@@ -90,6 +93,39 @@ export async function ensureBootstrap(): Promise<void> {
     }
   })();
   return globalForBootstrap.__cnxBootstrap;
+}
+
+/** 把手机号 + 短信验证码登录所需的表结构补齐（与 sql/019_sms_login.sql 对应） */
+async function migrateSmsLogin() {
+  await db.execute(
+    sql`CREATE TABLE IF NOT EXISTS sms_codes (
+      id SERIAL PRIMARY KEY,
+      phone VARCHAR(20) NOT NULL,
+      code_hash TEXT NOT NULL,
+      provider TEXT NOT NULL DEFAULT 'mock',
+      attempts INTEGER NOT NULL DEFAULT 0,
+      consumed_by INTEGER,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      expires_at TIMESTAMPTZ NOT NULL,
+      consumed_at TIMESTAMPTZ
+    )`,
+  );
+  await db.execute(sql`CREATE INDEX IF NOT EXISTS sms_codes_phone_idx ON sms_codes (phone)`);
+  await db.execute(sql`CREATE INDEX IF NOT EXISTS sms_codes_expires_idx ON sms_codes (expires_at)`);
+  await db.execute(
+    sql`CREATE TABLE IF NOT EXISTS sms_throttle (
+      phone VARCHAR(20) PRIMARY KEY,
+      sent_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+  );
+  await db.execute(
+    sql`CREATE TABLE IF NOT EXISTS user_phones (
+      user_id INTEGER PRIMARY KEY,
+      phone VARCHAR(20) NOT NULL UNIQUE,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+  );
+  await db.execute(sql`CREATE INDEX IF NOT EXISTS user_phones_phone_idx ON user_phones (phone)`);
 }
 
 async function seed() {

@@ -1083,6 +1083,15 @@
 
 /* ── 白底頁腳（官網同款收尾） ───────────────────────── */
 
+.footCta:focus-visible,
+.cta:focus-visible,
+.ctaGhost:focus-visible,
+.dialogClose:focus-visible,
+.chip:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+}
+
 .footer {
   background: #ffffff;
   color: var(--ink-on-paper);
@@ -1129,16 +1138,205 @@
   gap: 10px;
   min-height: 52px;
   padding: 0 22px;
+  border: 0;
   background: #00803f;
   color: #ffffff;
+  font: inherit;
   font-size: var(--fs-body);
   font-weight: 700;
-  text-decoration: none;
+  cursor: pointer;
   transition: background-color 220ms ease;
 }
 
 .footCta:hover {
   background: var(--navy);
+}
+
+/* ── 預約彈窗 ───────────────────────────────────────── */
+
+.dialogBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(16px, 3vw, 40px);
+  background: rgba(6, 24, 43, 0.78);
+  backdrop-filter: blur(8px);
+}
+
+.dialog {
+  position: relative;
+  width: 100%;
+  max-width: 680px;
+  max-height: min(92svh, 860px);
+  overflow: auto;
+  background: var(--paper-2);
+  color: var(--ink-on-paper);
+  border: 1px solid rgba(16, 58, 107, 0.12);
+  box-shadow: 0 32px 120px rgba(3, 18, 35, 0.35);
+}
+
+.dialog::before {
+  content: "";
+  display: block;
+  height: 4px;
+  background: var(--green);
+}
+
+.dialogClose {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(16, 58, 107, 0.18);
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--navy);
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.dialogClose:hover {
+  background: var(--navy);
+  color: #ffffff;
+}
+
+.dialogHead,
+.dialogDone,
+.dialogBody {
+  padding: clamp(24px, 3.4vw, 34px) clamp(20px, 3vw, 30px) clamp(26px, 3vw, 34px);
+}
+
+.dialogHead h2,
+.dialogDone h3 {
+  margin: 0;
+  font-size: var(--fs-h);
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--navy);
+}
+
+.dialogHead p,
+.dialogDone p,
+.dialogNote {
+  margin: 12px 0 0;
+  color: var(--ink-on-paper-2);
+  font-size: var(--fs-body);
+  line-height: 1.6;
+}
+
+.dialogNote {
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  margin-top: 14px;
+}
+
+.fieldGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  color: var(--ink-on-paper);
+}
+
+.field > span {
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.field input,
+.field textarea {
+  width: 100%;
+  min-height: 42px;
+  border: 1px solid rgba(16, 58, 107, 0.18);
+  background: #ffffff;
+  color: var(--ink-on-paper);
+  font: inherit;
+  padding: 0 12px;
+}
+
+.field textarea {
+  min-height: 74px;
+  padding: 10px 12px;
+  resize: vertical;
+}
+
+.field input::placeholder,
+.field textarea::placeholder {
+  color: rgba(65, 88, 111, 0.68);
+}
+
+.field input:focus-visible,
+.field textarea:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 1px;
+  border-color: var(--blue);
+}
+
+.field em,
+.chipError {
+  color: #b3261e;
+  font-size: var(--fs-xs);
+  font-style: normal;
+}
+
+.chipGrid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chip {
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(16, 58, 107, 0.18);
+  background: #ffffff;
+  color: var(--ink-on-paper);
+  font: inherit;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chipOn {
+  border-color: var(--green);
+  background: rgba(0, 166, 80, 0.08);
+  color: var(--navy);
+}
+
+.dialogActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.dialogActions .cta {
+  min-height: 48px;
+  padding: 0 18px;
+  font-size: var(--fs-body);
+}
+
+.dialogActions .ctaGhost {
+  min-height: 48px;
+  border-color: rgba(16, 58, 107, 0.28);
+  color: var(--navy);
+}
+
+.dialogActions .ctaGhost:hover {
+  background: rgba(16, 58, 107, 0.06);
+  border-color: var(--navy);
 }
 
 .footGrid {

@@ -371,8 +371,17 @@ export async function settleHostingBids(productId: number): Promise<{ awarded: n
     added += take;
     awarded += 1;
     if (take < sub.amount) {
-      // 部分中签：差额已随解冻回到可用额度
-      await logTerminal("warn", "托管", `认购 #${sub.id} 部分中签：申报 ${sub.amount}，实配 ${take}`);
+      // 部分中签：差额（sub.amount − take）随解冻回到可用额度，补一条独立流水便于对账
+      const diff = sub.amount - take;
+      await postLedger({
+        userId: sub.userId,
+        amount: diff,
+        type: "hosting_refund",
+        refId: `hosting:${product.id}`,
+        idemKey: `hosting:partial-refund:${sub.id}`,
+        remark: `「${product.name}」额度竞价部分中签，差额 ${diff.toLocaleString("en-US")} 碳积分退回`,
+      });
+      await logTerminal("warn", "托管", `认购 #${sub.id} 部分中签：申报 ${sub.amount}，实配 ${take}，差额 ${diff} 退回`);
     }
   }
 
@@ -592,10 +601,36 @@ export async function hostingProjectDetail(idOrCode: number | string) {
     .from(hostingPayouts)
     .innerJoin(hostingPeriods, eq(hostingPeriods.id, hostingPayouts.periodId))
     .where(eq(hostingPeriods.productId, product.id));
+
+  // auction 模式：返回当前 pending 竞单的最高溢价（bp）与金额，供竞价页实时提示
+  let maxPremiumBp: number | null = null;
+  let pendingBidCount = 0;
+  let pendingBidAmount = 0;
+  if (product.allocationMode === "auction") {
+    const pending = await db
+      .select({
+        maxPb: sql<number>`coalesce(max(${hostingSubscriptions.premiumBp}), 0)::int`,
+        cnt: sql<number>`count(*)::int`,
+        amt: sql<number>`coalesce(sum(${hostingSubscriptions.amount}), 0)::int`,
+      })
+      .from(hostingSubscriptions)
+      .where(and(eq(hostingSubscriptions.productId, product.id), eq(hostingSubscriptions.status, "pending_bid")));
+    if (pending[0]) {
+      const maxVal = Number(pending[0].maxPb ?? 0);
+      maxPremiumBp = maxVal > 0 ? maxVal : null;
+      pendingBidCount = Number(pending[0].cnt ?? 0);
+      pendingBidAmount = Number(pending[0].amt ?? 0);
+    }
+  }
+
   return {
     product: withProgress(product),
     periods,
     totalYield: agg[0]?.totalYield ?? 0,
     subscriberCount: agg[0]?.subs ?? 0,
+    /** auction 模式竞价实时数据；fcfs 模式为 null */
+    auction: product.allocationMode === "auction"
+      ? { maxPremiumBp, pendingBidCount, pendingBidAmount }
+      : null,
   };
 }

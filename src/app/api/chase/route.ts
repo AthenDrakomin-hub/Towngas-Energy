@@ -1,22 +1,33 @@
-import { errorResponse, ok, requireUser } from "@/lib/auth";
-import { listChasePlans, stopChasePlan } from "@/lib/chase";
+import { requireUser } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-/** 我的连续计划（历史功能，只读） */
+/**
+ * 连续研判（chase）全通道下线（2026-12-14）
+ *
+ * 目标形态只有两种在线模式：板块竞标（/api/sector）与节能托管（/api/hosting）。
+ * 连续倍投属于方向型玩法，与 DR 需求响应竞价同期退役；
+ * 历史计划与停止入口一并收口为 410，老客户端能拿到明确原因。
+ */
 export async function GET() {
   try {
-    const user = await requireUser();
-    return ok({ plans: await listChasePlans(user.id) });
+    await requireUser();
+    return Response.json(
+      {
+        ok: false,
+        code: "RETIRED",
+        message: "连续研判计划已下线，平台现仅提供「板块竞标」与「节能托管」两种模式",
+      },
+      { status: 410 },
+    );
   } catch (err) {
-    return errorResponse(err);
+    return Response.json(
+      { ok: false, code: "RETIRED", message: "连续研判计划已下线，平台现仅提供「板块竞标」与「节能托管」两种模式" },
+      { status: 410 },
+    );
   }
 }
 
-/**
- * 新建连续计划已下线（2026-12-13）
- * 「连续倍投」属于方向型玩法，统一收口到需求响应竞价。
- */
 export async function POST() {
   try {
     await requireUser();
@@ -29,23 +40,32 @@ export async function POST() {
       { status: 410 },
     );
   } catch (err) {
-    return errorResponse(err);
+    return Response.json(
+      {
+        ok: false,
+        code: "RETIRED",
+        message: "连续倍投计划已下线，请改用「板块竞标」：POST /api/sector/bets",
+      },
+      { status: 410 },
+    );
   }
 }
 
-/** 停止历史计划：允许，用于收尾 */
-export async function DELETE(req: Request) {
+export async function DELETE() {
   try {
-    const user = await requireUser();
-    const planId = Number(new URL(req.url).searchParams.get("planId") ?? 0);
-    if (!planId) return Response.json({ ok: false, message: "缺少 planId" }, { status: 400 });
-    const plans = await listChasePlans(user.id, 200);
-    if (!plans.some((p) => p.id === planId)) {
-      return Response.json({ ok: false, message: "计划不存在或不属于当前账号" }, { status: 403 });
-    }
-    await stopChasePlan(planId, "stopped", "用户手动停止");
-    return ok({ planId, status: "stopped" });
+    await requireUser();
+    return Response.json(
+      {
+        ok: false,
+        code: "RETIRED",
+        message: "连续研判计划已下线，历史计划不可再停止",
+      },
+      { status: 410 },
+    );
   } catch (err) {
-    return errorResponse(err);
+    return Response.json(
+      { ok: false, code: "RETIRED", message: "连续研判计划已下线，历史计划不可再停止" },
+      { status: 410 },
+    );
   }
 }

@@ -130,11 +130,17 @@ export function usePlaceBet() {
   });
 }
 
-/** 认购节能收益权 */
+/** 认购节能收益权（fcfs 或 auction 额度竞价） */
 export function useSubscribe() {
   const queryClient = useQueryClient();
   return useMutation<SubscribeResult, Error, { productId: number; code: string; amount: number; premiumBp?: number }>({
-    mutationFn: ({ productId, amount }) => apiPost<SubscribeResult>("/api/hosting/subscribe", { productId, amount }),
+    mutationFn: ({ productId, code, amount, premiumBp }) =>
+      apiPost<SubscribeResult>("/api/hosting/subscribe", {
+        productId,
+        code,
+        amount,
+        ...(premiumBp !== undefined && premiumBp > 0 ? { premiumBp } : {}),
+      }),
     onSuccess: (_data, variables) => {
       void queryClient.invalidateQueries({ queryKey: investKeys.overviewAll });
       void queryClient.invalidateQueries({ queryKey: investKeys.hosting(variables.code) });

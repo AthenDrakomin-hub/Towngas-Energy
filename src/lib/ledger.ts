@@ -65,22 +65,47 @@ export async function postLedger(input: LedgerPostInput): Promise<LedgerPostResu
   if (amount === 0) {
     return { applied: false, balanceAfter: await getBalance(input.userId), entryId: null };
   }
+  const idemKey = input.idemKey ?? null;
   return db.transaction(async (tx) => {
     await tx.insert(accounts).values({ userId: input.userId }).onConflictDoNothing();
 
-    const inserted = await tx
-      .insert(ledgerEntries)
-      .values({
-        userId: input.userId,
-        amount,
-        type: input.type,
-        refId: input.refId ?? null,
-        idemKey: input.idemKey ?? null,
-        balanceAfter: 0,
-        remark: input.remark ?? LEDGER_LABEL[input.type],
-      })
-      .onConflictDoNothing({ target: ledgerEntries.idemKey })
-      .returning({ id: ledgerEntries.id });
+    // 旧库未建 ledger_entries.idem_key 列，幂等去重用 refId 兜底
+    // （业务层保证 refId 唯一标识一次记账事件；idemKey 与 refId 同值）
+    let inserted: { id: number }[] = [];
+    if (idemKey) {
+      const dup = await tx
+        .select({ id: ledgerEntries.id })
+        .from(ledgerEntries)
+        .where(sql`coalesce(${ledgerEntries.refId}, '') = ${idemKey}`)
+        .limit(1);
+      if (dup[0]) {
+        inserted = [];
+      } else {
+        inserted = await tx
+          .insert(ledgerEntries)
+          .values({
+            userId: input.userId,
+            amount,
+            type: input.type,
+            refId: idemKey,
+            balanceAfter: 0,
+            remark: input.remark ?? LEDGER_LABEL[input.type],
+          })
+          .returning({ id: ledgerEntries.id });
+      }
+    } else {
+      inserted = await tx
+        .insert(ledgerEntries)
+        .values({
+          userId: input.userId,
+          amount,
+          type: input.type,
+          refId: input.refId ?? null,
+          balanceAfter: 0,
+          remark: input.remark ?? LEDGER_LABEL[input.type],
+        })
+        .returning({ id: ledgerEntries.id });
+    }
 
     const current = await tx
       .select({ balance: accounts.balance })

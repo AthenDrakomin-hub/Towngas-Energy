@@ -47,56 +47,69 @@ function IconService() {
   );
 }
 
-function IconUser() {
+function IconPhone() {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <circle cx="12" cy="8" r="3.6" />
-      <path d="M4.5 20a7.5 7.5 0 0 1 15 0" />
+      <rect x="7" y="2.5" width="10" height="19" rx="2.4" />
+      <path d="M11 18.5h2" />
     </svg>
   );
 }
 
-function IconLock() {
+function IconSms() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <rect x="4" y="10" width="16" height="10" rx="2" />
-      <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M4 5h16v11H8.5L4 20V5Z" />
+      <path d="M8 9.5h8M8 12.5h5" />
     </svg>
   );
 }
 
-function IconEye({ off }: { off: boolean }) {
-  return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-      <path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6Z" />
-      <circle cx="12" cy="12" r="2.6" />
-      {off ? <path d="M3 21 21 3" /> : null}
-    </svg>
-  );
-}
-
-type Mode = "login" | "register";
 type Intro = "idle" | "playing" | "fading" | "done";
+
+const SEND_COOLDOWN_SECONDS = 60;
 
 export default function LoginPage() {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("login");
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
-  const [nickname, setNickname] = useState("");
-  const [showPwd, setShowPwd] = useState(false);
-  const [remember, setRemember] = useState(false);
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-
+  const [sending, setSending] = useState(false);
+  const [devCode, setDevCode] = useState<string | null>(null);
+  const [banner, setBanner] = useState<{ shown: boolean; key: number }>({ shown: false, key: 0 });
+  const [cooling, setCooling] = useState(0);
   const [intro, setIntro] = useState<Intro>("playing");
   const [introMedia, setIntroMedia] = useState({
     src: "/login/intro.mp4",
     poster: "/login/intro-poster.jpg",
     portrait: false,
   });
+  const codeRef = useRef<HTMLInputElement | null>(null);
   const introTimer = useRef<number | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  /** 重發倒數：冷卻期內按鈕鎖住，歸零後恢復可點 */
+  useEffect(() => {
+    if (cooling <= 0) return;
+    const t = window.setInterval(() => {
+      setCooling((v) => {
+        if (v <= 1) {
+          window.clearInterval(t);
+          return 0;
+        }
+        return v - 1;
+      });
+    }, 1000);
+    return () => window.clearInterval(t);
+  }, [cooling]);
+
+  /** 短信到達橫幅：停留 18 秒後自動收掉，避免擋住表單 */
+  useEffect(() => {
+    if (!banner.shown) return;
+    const t = window.setTimeout(() => setBanner({ shown: false, key: banner.key }), 18_000);
+    return () => window.clearTimeout(t);
+  }, [banner]);
 
   /**
    * 收掉片頭。只有「用戶主動跳過」「視頻沒播起來」才記住 10 分鐘；
@@ -171,17 +184,31 @@ export default function LoginPage() {
     return () => window.removeEventListener("keydown", onKey);
   }, [intro, endIntro]);
 
-  useEffect(() => {
+  const sendCode = async () => {
+    if (sending || cooling > 0) return;
+    setSending(true);
+    setMsg(null);
     try {
-      const saved = window.localStorage.getItem("tse.login.username");
-      if (saved) {
-        setUsername(saved);
-        setRemember(true);
+      const res = await fetch("/api/auth/sms/send", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ phone }),
+      });
+      const json = await res.json().catch(() => null);
+      if (json && json.data && json.data.sent) {
+        setDevCode(json.data.devCode ?? null);
+        setBanner((b) => ({ shown: true, key: b.key + 1 }));
+        setCooling(SEND_COOLDOWN_SECONDS);
+      } else {
+        setDevCode(null);
+        setMsg(json?.data?.message ?? "發送失敗，請稍後重試");
       }
     } catch {
-      /* 私隱模式下 localStorage 可能被禁用 */
+      setMsg("網絡異常，請檢查連接後重試");
+    } finally {
+      setSending(false);
     }
-  }, []);
+  };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
@@ -190,52 +217,34 @@ export default function LoginPage() {
     setMsg(null);
 
     try {
-      const res = await fetch(`/api/auth/${mode}`, {
+      const res = await fetch("/api/auth/sms/verify", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ username, password, nickname }),
+        body: JSON.stringify({ phone, code }),
       });
+      const json = await res.json().catch(() => null);
 
-      let json: {
-        ok?: boolean;
-        message?: string;
-        data?: { role?: string; nickname?: string };
-      } | null = null;
-      try {
-        json = await res.json();
-      } catch {
-        json = null;
-      }
-
-      if (!json) {
-        setMsg(
-          res.ok
-            ? "回應格式異常，請稍後再試"
-            : `服務暫時不可用（HTTP ${res.status}），請稍後再試`,
-        );
-        return;
-      }
-
-      if (json.ok) {
+      if (json && json.ok && json.data) {
         try {
-          if (remember) window.localStorage.setItem("tse.login.username", username);
-          else window.localStorage.removeItem("tse.login.username");
+          window.localStorage.setItem("tse.login.phone", phone);
         } catch {
           /* 忽略 */
         }
-        const role = json.data?.role ?? "user";
+        const role = json.data.role ?? "user";
         const staff = ["super", "admin", "ops", "finance"].includes(role);
         router.push(staff ? "/admin" : "/signal");
         router.refresh();
         return;
       }
-      setMsg(json.message ?? "帳號或密碼不正確");
+      setMsg(json?.message ?? "驗證失敗，請檢查手機號或驗證碼");
     } catch {
       setMsg("網絡異常，請檢查連接後重試");
     } finally {
       setBusy(false);
     }
   };
+
+  const maskedPhone = phone.length === 11 ? `${phone.slice(0, 3)}****${phone.slice(7)}` : phone;
 
   return (
     <div className={styles.root} lang="zh-Hant-HK">
@@ -288,6 +297,30 @@ export default function LoginPage() {
         </div>
       </header>
 
+      {/* 模擬短信到達橫幅 */}
+      {banner.shown && devCode ? (
+        <div className={styles.smsBanner} key={banner.key} role="status" aria-live="polite">
+          <span className={styles.smsIcon}>
+            <IconSms />
+          </span>
+          <div className={styles.smsBody}>
+            <p className={styles.smsTitle}>新短信 · 驗證碼通知</p>
+            <p className={styles.smsText}>
+              【港華智慧能源】您的驗證碼是 <b>{devCode}</b>，5 分鐘內有效，請勿泄露。
+            </p>
+            <p className={styles.smsMeta}>{maskedPhone || phone} · 剛剛</p>
+          </div>
+          <button
+            type="button"
+            className={styles.smsClose}
+            aria-label="關閉通知"
+            onClick={() => setBanner({ shown: false, key: banner.key })}
+          >
+            ×
+          </button>
+        </div>
+      ) : null}
+
       <div className={styles.grid}>
         <div className={styles.globeWrap} aria-hidden="true">
           <span className={styles.orbHalo} />
@@ -332,143 +365,65 @@ export default function LoginPage() {
           </div>
         </section>
 
-        <section className={styles.cardWrap} aria-label={mode === "login" ? "登入" : "註冊"}>
+        <section className={styles.cardWrap} aria-label="登入">
           <form className={styles.card} onSubmit={submit}>
-            <div className={styles.tabs} role="tablist" aria-label="登入或註冊">
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "login"}
-                className={`${styles.tab} ${mode === "login" ? styles.tabOn : ""}`}
-                onClick={() => {
-                  setMode("login");
-                  setMsg(null);
-                }}
-              >
-                登入
-              </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={mode === "register"}
-                className={`${styles.tab} ${mode === "register" ? styles.tabOn : ""}`}
-                onClick={() => {
-                  setMode("register");
-                  setMsg(null);
-                }}
-              >
-                註冊
-              </button>
-              <span
-                className={`${styles.tabBar} ${mode === "register" ? styles.tabBarRight : ""}`}
-                aria-hidden="true"
-              />
-            </div>
-
-            <h2 className={styles.cardTitle}>{mode === "login" ? "歡迎登入" : "建立帳號"}</h2>
-            <p className={styles.cardSub}>
-              {mode === "login"
-                ? "登入港華智慧能源一站式智慧能源系統"
-                : "註冊後即可接入能源交易平台"}
-            </p>
+            <h2 className={styles.cardTitle}>歡迎登入</h2>
+            <p className={styles.cardSub}>手機號驗證後即可接入能源交易平台，未註冊的手機會自動建立帳號</p>
 
             <label className={styles.field}>
               <span className={styles.fieldIcon}>
-                <IconUser />
+                <IconPhone />
               </span>
               <input
-                type="text"
-                name="username"
-                autoComplete="username"
-                placeholder="請輸入手機號 / 用戶名"
-                value={username}
-                onChange={(e) => setUsername(e.target.value)}
+                type="tel"
+                name="phone"
+                autoComplete="tel"
+                inputMode="numeric"
+                placeholder="請輸入 11 位手機號"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
                 required
+                minLength={11}
+                maxLength={11}
               />
             </label>
 
-            {mode === "register" ? (
+            <div className={styles.codeRow}>
               <label className={styles.field}>
                 <span className={styles.fieldIcon}>
-                  <IconUser />
+                  <IconSms />
                 </span>
                 <input
+                  ref={codeRef}
                   type="text"
-                  name="nickname"
-                  autoComplete="nickname"
-                  placeholder="請輸入暱稱"
-                  value={nickname}
-                  onChange={(e) => setNickname(e.target.value)}
+                  name="code"
+                  autoComplete="one-time-code"
+                  inputMode="numeric"
+                  placeholder="驗證碼"
+                  maxLength={6}
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  required
+                  minLength={6}
                 />
               </label>
-            ) : null}
-
-            <label className={styles.field}>
-              <span className={styles.fieldIcon}>
-                <IconLock />
-              </span>
-              <input
-                type={showPwd ? "text" : "password"}
-                name="password"
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
-                placeholder="請輸入密碼"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
               <button
                 type="button"
-                className={styles.eyeBtn}
-                onClick={() => setShowPwd((v) => !v)}
-                aria-label={showPwd ? "隱藏密碼" : "顯示密碼"}
-                aria-pressed={showPwd}
+                className={styles.codeBtn}
+                onClick={sendCode}
+                disabled={sending || cooling > 0 || phone.length !== 11}
               >
-                <IconEye off={showPwd} />
+                {cooling > 0 ? `${cooling}s 重發` : sending ? "發送中…" : "發送驗證碼"}
               </button>
-            </label>
+            </div>
 
-            {mode === "login" ? (
-              <div className={styles.row}>
-                <label className={styles.check}>
-                  <input
-                    type="checkbox"
-                    checked={remember}
-                    onChange={(e) => setRemember(e.target.checked)}
-                  />
-                  記住帳號
-                </label>
-                <a className={styles.link} href="/forgot">
-                  忘記密碼？
-                </a>
-              </div>
-            ) : (
-              <div className={styles.row}>
-                <span className={styles.check}>密碼不少於 6 位</span>
-              </div>
-            )}
-
-            <button className={styles.submit} type="submit" disabled={busy}>
-              {busy ? "處理中…" : mode === "login" ? "登入" : "註冊"}
+            <button className={styles.submit} type="submit" disabled={busy || code.length !== 6}>
+              {busy ? "處理中…" : "驗證並登入"}
               <span aria-hidden="true">→</span>
             </button>
 
             <p className={styles.error} role="alert">
               {msg ?? ""}
-            </p>
-
-            <p className={styles.hint}>
-              {mode === "login" ? "還沒有帳號？" : "已經有帳號？"}
-              <button
-                type="button"
-                className={styles.link}
-                style={{ background: "none", border: 0, cursor: "pointer", font: "inherit" }}
-                onClick={() => {
-                  setMode(mode === "login" ? "register" : "login");
-                  setMsg(null);
-                }}
-              >
-                {mode === "login" ? "立即註冊" : "返回登入"}
-              </button>
             </p>
 
             <p className={styles.legal}>

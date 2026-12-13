@@ -160,8 +160,9 @@ export function periodLabel(key: string, fallback: string): string {
   return PERIOD_DISPLAY[key] ?? fallback;
 }
 
-/** 竞标三态（2026-12-13 起）：盈 / 平 / 亏 */
-export const AUCTION_STATUS_LABEL: Record<string, string> = {
+/** 竞标三态（2026-12-13 起）：盈 / 平 / 亏
+ *  随 DR 需求响应竞价模型于 2026-12-14 下线，仅供文档存档，前端不再引用。 */
+const AUCTION_STATUS_LABEL: Record<string, string> = {
   won: "盈",
   push: "平",
   lost: "亏",
@@ -169,9 +170,6 @@ export const AUCTION_STATUS_LABEL: Record<string, string> = {
   open: "待清算",
 };
 
-export function auctionStatusText(status: string): string {
-  return AUCTION_STATUS_LABEL[status] ?? status;
-}
 /**
  * 期次编号：后端下发的是 `5m-20261212-0269` 这类机器码，
  * 页面上只显示「第 269 期」，日期与时间由相邻列单独给。
@@ -181,12 +179,15 @@ export function roundPeriodNo(code: string | null | undefined): string {
   const m = /\d+$/.exec(code);
   return m ? `第 ${Number(m[0])} 期` : code;
 }
-/** 竞标类型：目录里查不到时不要再把机器码（auction / matrix）直接摊到页面上 */
+/** 竞标类型机器码 → 人话。已下线的历史玩法如实标注「已下线」，不再与在线板块竞标混用。 */
 const PLAY_TYPE_FALLBACK: Record<string, string> = {
-  auction: "板块竞标",
-  matrix: "板块矩阵",
-  single: "单项研判",
-  combo: "组合研判",
+  /** sector 板块竞标（在线） */
+  sector: "板块竞标",
+  /** DR 需求响应竞价（2026-12-14 下线，仅存量记录会命中） */
+  auction: "竞标（已下线）",
+  matrix: "板块矩阵（已下线）",
+  single: "单项研判（已下线）",
+  combo: "组合研判（已下线）",
 };
 
 export function playTypeLabel(type: string | null | undefined, label?: string | null): string {

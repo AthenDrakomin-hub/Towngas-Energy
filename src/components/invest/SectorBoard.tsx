@@ -8,6 +8,7 @@ import { NumberInput } from "@/components/ui/form/NumberInput";
 import { useToast } from "@/components/ui/feedback/Toast";
 import { fmtInt } from "@/lib/format";
 import { roundPeriodNo } from "./labels";
+import { COPY } from "@/lib/copy";
 import { fmtCountdown, useServerCountdown } from "./useCountdown";
 import { LoginGate, Note, Panel, SectionHeading } from "./shared";
 
@@ -114,6 +115,13 @@ export function SectorBoard({ period, unauthorized }: { period: string; unauthor
 
   return (
     <div className="space-y-3">
+      {/* 竞标口径：为什么 10 选 5、为什么 ×1.95、落选怎么处理 */}
+      <Note>
+        板块竞标（{COPY.action.forecastShort}）：从 10 个能源板块中选出 5 个提交可调负荷能力，
+        每份保证金 {fmtInt(snap.minStake)} 起。出清后按板块综合分取前 5 名中标，
+        中标板块按 <span className="num text-text-2">保证金 ×{snap.odds}</span> 结算；
+        未中标的保证金于出清后没收，作为平台运营激励池。
+      </Note>
       {/* 龙头特写 */}
       <div className="overflow-hidden rounded-[14px] border border-line bg-gradient-to-br from-[#0b1220] via-[#132033] to-[#0b1220] p-5 text-white">
         <div className="flex flex-wrap items-center justify-between gap-3">

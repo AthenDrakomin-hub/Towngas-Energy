@@ -110,19 +110,6 @@ export async function investorOverview(userId: number) {
     .from(bets)
     .where(eq(bets.userId, userId));
 
-  // 竞标口径：投标量 / 中标量 / 补偿 / 履约（bets.amount 存的是保证金 = kW × 10）
-  const [auctionRow] = await db
-    .select({
-      bidKw: sql<number>`coalesce(sum(${bets.amount}) / 10, 0)::int`,
-      awardedKw: sql<number>`coalesce(sum(${bets.awardedKw}), 0)::int`,
-      compensation: sql<number>`coalesce(sum(${bets.payout}), 0)::int`,
-      bids: sql<number>`count(*)::int`,
-      won: sql<number>`count(*) filter (where ${bets.status} = 'won')::int`,
-      perfBp: sql<number>`coalesce(round(avg(case when ${bets.status} = 'won' then ${bets.payout} end)), 0)::int`,
-    })
-    .from(bets)
-    .where(and(eq(bets.userId, userId), eq(bets.playType, "auction")));
-
   // 板块竞标（10 选 5）统计
   const [sectorRow] = await db
     .select({
@@ -171,15 +158,6 @@ export async function investorOverview(userId: number) {
       staked: Number(sectorRow?.staked ?? 0),
       payout: Number(sectorRow?.payout ?? 0),
       net: Number(sectorRow?.payout ?? 0) - Number(sectorRow?.staked ?? 0),
-    },
-    auction: {
-      bidKw: Number(auctionRow?.bidKw ?? 0),
-      awardedKw: Number(auctionRow?.awardedKw ?? 0),
-      compensation: Number(auctionRow?.compensation ?? 0),
-      bids: Number(auctionRow?.bids ?? 0),
-      won: Number(auctionRow?.won ?? 0),
-      awardRate: Number(auctionRow?.bids ?? 0) > 0 ? Number(auctionRow?.won ?? 0) / Number(auctionRow?.bids ?? 1) : 0,
-      avgCompensation: Number(auctionRow?.perfBp ?? 0),
     },
     hosting: {
       principalLocked: portfolio.principalLocked,

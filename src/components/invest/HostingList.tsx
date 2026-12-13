@@ -54,6 +54,10 @@ export function HostingList({ hosting }: { hosting: HostingCard[] }) {
             能耗基准线经 HDD/CDD 回归修正后与实际用电比对：节约电费 × 投资人分成 × 节能考核系数 = 当期分成，
             本金在托管期满后全额返还，不承诺固定利息。
           </p>
+          <div className="num mt-3 rounded border border-white/15 bg-white/5 px-3 py-2 text-[10px] leading-relaxed text-white/60">
+            收益上限 = 目标节能率 × 投资人分成 × 12 / 托管期限（按满额达成且考核达标推算）。
+            考核分三档：达标 100% / 接近 80% / 未达标 50%。
+          </div>
         </div>
       </div>
 
