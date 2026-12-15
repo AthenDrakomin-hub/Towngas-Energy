@@ -6,16 +6,7 @@ import s from "./holo.module.css";
 import { fmtInt } from "@/lib/format";
 import type { Me } from "@/components/Shell";
 import type { HoloNavKey } from "./store";
-
-type NavItem = { key: HoloNavKey | "world"; label: string; href?: string };
-
-const NAV_ITEMS: NavItem[] = [
-  { key: "overview", label: "投资总览" },
-  { key: "sector", label: "板块竞标", href: "/signal" },
-  { key: "hosting", label: "节能托管", href: "/signal" },
-  { key: "world", label: "全球情报", href: "/world" },
-  { key: "portfolio", label: "我的持仓", href: "/me" },
-];
+import { HOLO_NAV, isDeckView } from "./nav";
 
 function useClock(): string {
   const [text, setText] = useState("--:--:--");
@@ -65,26 +56,20 @@ export function TopBar({
       </Link>
 
       <nav className={s.topNav} aria-label="全息舱导航">
-        {NAV_ITEMS.map((item) => {
-          if (item.href) {
-            return (
-              <Link key={item.key} href={item.href} className={s.topNavLink}>
-                {item.label}
-              </Link>
-            );
-          }
-          const key = item.key as HoloNavKey;
-          const active = activeNav === key && (key !== "overview" || activeNav === "overview");
+        {HOLO_NAV.map((item) => {
+          const active = activeNav === item.key;
           return (
-            <button
+            <Link
               key={item.key}
-              type="button"
-              onClick={() => onNav(key)}
+              href={item.href}
+              onClick={() => {
+                if (isDeckView(item.key)) onNav(item.key as HoloNavKey);
+              }}
               className={`${s.topNavLink} ${active ? s.topNavLinkActive : ""}`}
               aria-current={active ? "page" : undefined}
             >
               {item.label}
-            </button>
+            </Link>
           );
         })}
       </nav>
@@ -114,7 +99,12 @@ export function TopBar({
             </Link>
           </div>
         ) : (
-          <Link href="/login?next=%2Fsignal" className={s.loginBtn}>
+          <Link
+            href={`/login?next=${encodeURIComponent(
+              activeNav === "sector" || activeNav === "hosting" ? `/signal?view=${activeNav}` : "/signal",
+            )}`}
+            className={s.loginBtn}
+          >
             登录 / 注册
           </Link>
         )}

@@ -228,8 +228,8 @@ export function HoloPortfolioPage() {
                 <div className={sub.emptyState}>
                   暂无 10 选 5 竞标持仓。
                   <br />
-                  <Link href="/signal" className={holo.textLinkBtn}>
-                    前往全息舱参与本期 →
+                  <Link href="/signal?view=sector" className={holo.textLinkBtn}>
+                    前往板块竞标参与本期 →
                   </Link>
                 </div>
               ) : (
@@ -279,8 +279,8 @@ export function HoloPortfolioPage() {
                 <div className={sub.emptyState}>
                   暂无节能托管持仓。
                   <br />
-                  <Link href="/signal" className={holo.textLinkBtn}>
-                    去全息舱查看托管项目 →
+                  <Link href="/signal?view=hosting" className={holo.textLinkBtn}>
+                    去节能托管查看项目 →
                   </Link>
                 </div>
               ) : (
@@ -402,7 +402,7 @@ export function HoloPortfolioPage() {
           </div>
 
           <div className={sub.quickGrid}>
-            <Link href="/signal" className={sub.quickCard}>
+            <Link href="/signal?view=sector" className={sub.quickCard}>
               10 选 5 行动台
               <span className={sub.quickCardSub}>5 分钟一期 · 随机开奖 · 后台可预设</span>
             </Link>
@@ -410,7 +410,7 @@ export function HoloPortfolioPage() {
               全球情报
               <span className={sub.quickCardSub}>航运 / 地缘 / 能源 / 政策情报</span>
             </Link>
-            <Link href="/signal" className={sub.quickCard}>
+            <Link href="/signal?view=hosting" className={sub.quickCard}>
               节能托管项目
               <span className={sub.quickCardSub}>每日种子进度 · 点击查看认购详情</span>
             </Link>

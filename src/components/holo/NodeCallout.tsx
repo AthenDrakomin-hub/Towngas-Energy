@@ -249,7 +249,7 @@ export function NodeCallout({
             <>
               <p className={s.calloutMuted}>香港总部为全球能源投资与交易结算节点，可前往完整交易台查看全部托管项目。</p>
               <div className={s.calloutActions}>
-                <Link href="/signal" className={s.primaryBtn}>
+                <Link href="/signal?view=hosting" className={s.primaryBtn}>
                   查看全部托管 →
                 </Link>
                 <button type="button" className={s.ghostBtn} onClick={clearFocus}>

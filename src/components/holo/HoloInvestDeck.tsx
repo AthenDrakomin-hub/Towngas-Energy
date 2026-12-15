@@ -1,12 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import s from "./holo.module.css";
 import { useSession } from "@/components/Shell";
 import { IntelProvider, useIntel } from "@/components/invest/world-intel-context";
 import { useAutoFit } from "@/components/screen/useAutoFit";
 import { useHoloInvestData } from "./useHoloInvestData";
 import { useHoloDeckStore, type HoloNavKey } from "./store";
+import { parseHoloView } from "./nav";
 import { TopBar } from "./TopBar";
 import { BottomDock } from "./BottomDock";
 import { IntelFeedPanel } from "./IntelFeedPanel";
@@ -32,7 +34,9 @@ import { formatClock } from "./ui";
 export function HoloInvestDeck() {
   return (
     <IntelProvider>
-      <DeckInner />
+      <Suspense fallback={null}>
+        <DeckInner />
+      </Suspense>
     </IntelProvider>
   );
 }
@@ -56,8 +60,8 @@ function DeckInner() {
   const [mode, setMode] = useState<ViewMode>("stage");
   const fit = useAutoFit(1920, 1080);
 
-  const activeNav = useHoloDeckStore((st) => st.activeNav);
-  const setActiveNav = useHoloDeckStore((st) => st.setActiveNav);
+  const searchParams = useSearchParams();
+  const activeNav = parseHoloView(searchParams.get("view"));
   const setAutoRotate = useHoloDeckStore((st) => st.setAutoRotate);
   const clearFocus = useHoloDeckStore((st) => st.clearFocus);
   const [boot, setBoot] = useState<BootState>("idle");
@@ -106,18 +110,38 @@ function DeckInner() {
     setBoot("done");
   }, []);
 
-  // 顶栏/底栏的「板块竞标 / 节能托管 / 我的持仓 / 全球情报」均为真实路由链接；
-  // 本地 onNav 仅用于「投资总览」：清除焦点并回到顶部。
+  // 视图切换：overview 回顶部并清焦点；sector/hosting 在流式/移动端滚动到对应面板，
+  // 宽屏舞台下通过根节点 data-holo-view 高亮对应面板（顶栏/底栏 active 同步 URL 查询参数）
+  const applyView = useCallback(
+    (nav: HoloNavKey) => {
+      if (nav === "overview") {
+        clearFocus();
+        if (typeof window !== "undefined" && document.documentElement.scrollHeight > window.innerHeight + 40) {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+        return;
+      }
+      if (nav !== "sector" && nav !== "hosting") return;
+      window.setTimeout(() => {
+        const selector = nav === "sector" ? ".panelRanking" : ".panelHosting";
+        const el = document.querySelector(selector);
+        if (el && typeof el.scrollIntoView === "function") {
+          el.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
+        }
+      }, 80);
+    },
+    [clearFocus],
+  );
+
+  useEffect(() => {
+    applyView(activeNav);
+  }, [activeNav, applyView]);
+
   const handleNav = useCallback(
     (nav: HoloNavKey) => {
-      setActiveNav(nav);
-      if (nav !== "overview") return;
-      clearFocus();
-      if (typeof document !== "undefined" && document.documentElement.scrollHeight > window.innerHeight + 40) {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-      }
+      applyView(nav);
     },
-    [setActiveNav, clearFocus],
+    [applyView],
   );
 
   const hosting = catalog.data?.hosting ?? [];
@@ -125,7 +149,12 @@ function DeckInner() {
   const overviewData = overview.data;
 
   return (
-    <div id="holo-root" className={`${s.root} ${mode === "flow" ? s.rootFlow : ""}`} data-holo="true">
+    <div
+      id="holo-root"
+      className={`${s.root} ${mode === "flow" ? s.rootFlow : ""}`}
+      data-holo="true"
+      data-holo-view={activeNav}
+    >
       <div
         className={`${s.stage} ${mode === "flow" ? s.stageFlow : ""}`}
         style={mode === "stage" ? { transform: fit.transform, left: fit.left, top: fit.top } : undefined}

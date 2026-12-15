@@ -2,21 +2,15 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import holo from "./holo.module.css";
 import sub from "./subpage.module.css";
 import { useSession } from "@/components/Shell";
 import { PLATFORM } from "@/lib/constants";
 import { fmtInt } from "@/lib/format";
+import { HOLO_NAV, type HoloNavLinkKey } from "./nav";
 
-export type HoloPageKey = "signal" | "hosting" | "world" | "portfolio";
-
-const NAV: { key: HoloPageKey | "sector"; label: string; href: string }[] = [
-  { key: "signal", label: "投资总览", href: "/signal" },
-  { key: "sector", label: "板块竞标", href: "/signal" },
-  { key: "hosting", label: "节能托管", href: "/signal" },
-  { key: "world", label: "全球情报", href: "/world" },
-  { key: "portfolio", label: "我的持仓", href: "/me" },
-];
+export type HoloPageKey = HoloNavLinkKey;
 
 function useClock(): string {
   const [text, setText] = useState("--:--:--");
@@ -43,10 +37,12 @@ export function HoloPageShell({
   children: ReactNode;
 }) {
   const clock = useClock();
+  const pathname = usePathname();
   const { data: session, isLoading: authLoading } = useSession();
   const me = session?.data ?? null;
+  const loginNext = `/login?next=${encodeURIComponent(pathname || "/signal")}`;
 
-  const isActive = (key: HoloPageKey | "sector") => key === active;
+  const isActive = (key: HoloNavLinkKey) => key === active;
 
   return (
     <div className={`${holo.root} ${sub.subRoot}`}>
@@ -62,7 +58,7 @@ export function HoloPageShell({
         </Link>
 
         <nav className={`${holo.topNav} ${sub.topNav}`} aria-label="全息舱导航">
-          {NAV.map((item) => (
+          {HOLO_NAV.map((item) => (
             <Link
               key={item.key}
               href={item.href}
@@ -94,7 +90,7 @@ export function HoloPageShell({
               </Link>
             </div>
           ) : (
-            <Link href={`/login?next=%2F${active === "world" ? "world" : active === "portfolio" ? "me" : "signal"}`} className={holo.loginBtn}>
+            <Link href={loginNext} className={holo.loginBtn}>
               登录 / 注册
             </Link>
           )}
@@ -102,7 +98,7 @@ export function HoloPageShell({
       </header>
 
       <nav className={sub.mobileNav} aria-label="全息舱快捷导航">
-        {NAV.map((item) => (
+        {HOLO_NAV.map((item) => (
           <Link
             key={item.key}
             href={item.href}

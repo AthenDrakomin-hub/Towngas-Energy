@@ -5,13 +5,12 @@ import s from "./holo.module.css";
 import { type WorldIntelSignal } from "@/lib/world-intel";
 import { sectorShort } from "./scene-data";
 import type { HoloNavKey } from "./store";
+import { HOLO_NAV, isDeckView } from "./nav";
 
-const DOCK_NAV: { key: HoloNavKey; label: string; href?: string }[] = [
-  { key: "overview", label: "总览" },
-  { key: "sector", label: "板块竞标", href: "/signal" },
-  { key: "hosting", label: "节能托管", href: "/signal" },
-  { key: "portfolio", label: "我的持仓", href: "/me" },
-];
+const DOCK_NAV = HOLO_NAV.map((item) => ({
+  ...item,
+  label: item.key === "overview" ? "总览" : item.label,
+}));
 
 export function BottomDock({
   activeNav,
@@ -40,26 +39,22 @@ export function BottomDock({
   return (
     <footer className={s.bottomDock}>
       <nav className={s.dockNav} aria-label="快捷视图">
-        {DOCK_NAV.map((item) =>
-          item.href ? (
-            <Link key={item.key} href={item.href} className={s.dockBtn}>
-              {item.label}
-            </Link>
-          ) : (
-            <button
+        {DOCK_NAV.map((item) => {
+          const active = activeNav === item.key;
+          return (
+            <Link
               key={item.key}
-              type="button"
-              onClick={() => onNav(item.key)}
-              className={`${s.dockBtn} ${activeNav === item.key ? s.dockBtnActive : ""}`}
-              aria-current={activeNav === item.key ? "true" : undefined}
+              href={item.href}
+              onClick={() => {
+                if (isDeckView(item.key)) onNav(item.key as HoloNavKey);
+              }}
+              className={`${s.dockBtn} ${active ? s.dockBtnActive : ""}`}
+              aria-current={active ? "page" : undefined}
             >
               {item.label}
-            </button>
-          ),
-        )}
-        <Link href="/world" className={s.dockBtn}>
-          全球情报
-        </Link>
+            </Link>
+          );
+        })}
       </nav>
 
       <Link href="/world" className={s.ticker} aria-label="查看全部全球情报与决策映射">

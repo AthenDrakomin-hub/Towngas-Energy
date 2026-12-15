@@ -298,7 +298,7 @@ function WorldContent() {
                 ) : null}
 
                 <div className={sub.actionRow}>
-                  <Link href="/signal" className={holo.primaryBtn}>
+                  <Link href="/signal?view=sector" className={holo.primaryBtn}>
                     前往 10 选 5 行动台 →
                   </Link>
                   <button
