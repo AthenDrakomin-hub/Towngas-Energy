@@ -390,7 +390,7 @@ export default function AdminUsersPage() {
                     <th className="py-2 pr-3">实名</th>
                     <th className="py-2 pr-3">状态</th>
                     <th className="py-2 pr-3">注册时间</th>
-                    <th className="py-2">操作</th>
+                    <th className="sticky right-0 z-10 w-[148px] bg-white py-2 pl-2 text-right shadow-[-10px_0_12px_-8px_rgba(15,23,42,0.16)]">操作</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -420,8 +420,8 @@ export default function AdminUsersPage() {
                           <Badge tone={STATUS_TONE[u.status] ?? "mute"}>{labelOf(USER_STATUS_LABEL, u.status)}</Badge>
                         </td>
                         <td className="whitespace-nowrap py-2 pr-3 text-[11px] text-gray-400">{fmtTime(u.createdAt)}</td>
-                        <td className="py-2">
-                          <div className="flex flex-wrap gap-1">
+                        <td className="sticky right-0 z-10 bg-white py-2 pl-2 align-top shadow-[-10px_0_12px_-8px_rgba(15,23,42,0.16)]">
+                          <div className="ml-auto flex w-[148px] flex-wrap justify-end gap-1">
                             <button type="button" className="rounded bg-gray-100 px-2 py-1 text-[11px] text-gray-600 hover:bg-gray-200" onClick={() => setDetailId(u.id)}>
                               详情
                             </button>
