@@ -56,7 +56,7 @@ export function HoloPageShell({
           <span className={holo.brandText}>
             <span className={`${holo.brandTitle} ${sub.brandTitle}`}>港华能源 · 零碳智慧园区全息运营舱</span>
             <span className={`${holo.brandSub} ${sub.brandSub}`}>
-              TOWNGAS ENERGY · ZERO-CARBON INDUSTRIAL PARK HOLO-DECK
+              TOWNGAS ENERGY · ZERO-CARBON PARK HOLO-DECK
             </span>
           </span>
         </Link>

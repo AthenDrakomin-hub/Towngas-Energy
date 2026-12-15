@@ -53,7 +53,7 @@ export function TopBar({
         <span className={s.brandDivider} aria-hidden />
         <span className={s.brandText}>
           <span className={s.brandTitle}>港华能源 · 零碳智慧园区全息运营舱</span>
-          <span className={s.brandSub}>TOWNGAS ENERGY · ZERO-CARBON INDUSTRIAL PARK HOLO-DECK</span>
+          <span className={s.brandSub}>TOWNGAS ENERGY · ZERO-CARBON PARK HOLO-DECK</span>
         </span>
       </Link>
 

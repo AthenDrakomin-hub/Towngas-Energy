@@ -67,7 +67,7 @@ export function SectorRankingPanel({
   return (
     <HoloPanel
       id="holo-ranking"
-      title="能源板块竞标榜 · 10 选 5"
+      title="能源板块竞标 · 10 选 5"
       en="SECTORS"
       className="panelRanking"
       right={
@@ -154,7 +154,7 @@ export function SectorRankingPanel({
 
       <div className={s.rankFoot}>
         <span>
-          每期从 10 个能源业务板块中开出 1 个中标板块 · 选 1–5 个 · 倍数 ×1.95–×9.75 · 封盘前 30s 停止提交
+          每期 1 个中标板块 · 选 1–5 个 · 倍数 ×1.95–9.75 · 封盘前 30s 截止
         </span>
         {error && snap ? (
           <button type="button" className={`${s.textLinkBtn} ${s.txtWarn}`} onClick={onRetry}>
