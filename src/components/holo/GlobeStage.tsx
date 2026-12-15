@@ -77,9 +77,9 @@ export function GlobeStage({
   const drawLeft = useServerCountdown(drawTarget, snap?.serverTime);
   const remaining = phase === "betting" ? lockLeft : phase === "locked" || phase === "drawing" ? drawLeft : null;
   const countdownLabel =
-    phase === "betting" ? "距封盘" : phase === "locked" || phase === "drawing" ? "距出清" : "本期状态";
+    phase === "betting" ? "距封盘" : phase === "locked" || phase === "drawing" ? "距结算" : "本期状态";
   const phaseText =
-    phase === "betting" ? "竞标中" : phase === "locked" ? "已封盘" : phase === "drawing" ? "出清中" : phase === "settled" ? "已出清" : "等待开盘";
+    phase === "betting" ? "竞标中" : phase === "locked" ? "已封盘" : phase === "drawing" ? "结算中" : phase === "settled" ? "已结算" : "等待开盘";
 
   const hostingStats = useMemo(() => {
     const raised = hosting.reduce((sum, p) => sum + (Number(p.raised) || 0), 0);

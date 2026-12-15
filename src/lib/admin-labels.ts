@@ -22,15 +22,15 @@ export const USER_STATUS_LABEL: Record<string, string> = {
 export const ROUND_STATUS_LABEL: Record<string, string> = {
   betting: "竞标中",
   locked: "已封盘",
-  drawing: "开奖中",
-  settled: "已开奖",
+  drawing: "结算中",
+  settled: "已公布",
   cancelled: "已取消",
 };
 
 export const ROUND_PHASE_LABEL: Record<string, string> = {
   betting: "竞标中",
   locked: "已封盘",
-  drawing: "开奖中",
+  drawing: "结算中",
   settled: "已结算",
 };
 
@@ -50,11 +50,11 @@ export const LOG_LEVEL_LABEL: Record<string, string> = {
 };
 
 export const RESULT_SOURCE_LABEL: Record<string, string> = {
-  sector_random: "随机开奖",
-  admin_preset: "后台预设",
+  sector_random: "随机抽取",
+  admin_preset: "预设中标",
   rule_a: "规则结算",
   rule_ab: "规则结算",
-  manual: "人工开奖",
+  manual: "人工公布",
   static: "静态数据",
 };
 

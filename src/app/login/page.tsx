@@ -394,7 +394,7 @@ export default function LoginPage() {
         <section className={styles.cardWrap} aria-label="登入">
           <form className={styles.card} onSubmit={submit}>
             <h2 className={styles.cardTitle}>歡迎登入</h2>
-            <p className={styles.cardSub}>手機號驗證後即可接入能源交易平台，未註冊的手機會自動建立帳號</p>
+            <p className={styles.cardSub}>手機號驗證後即可接入港華能源零碳園區能源運營平台，未註冊的手機會自動建立帳號</p>
 
             <label className={styles.field}>
               <span className={styles.fieldIcon}>

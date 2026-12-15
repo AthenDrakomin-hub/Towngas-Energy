@@ -130,7 +130,7 @@ export default function AdminDashboardPage() {
                         <td className="whitespace-nowrap py-2 pr-3 font-mono text-[11px]">{r.code}</td>
                         <td className="whitespace-nowrap py-2 pr-3">{labelOf(ROUND_STATUS_LABEL, r.status)}</td>
                         <td className="py-2">
-                          {r.sectorWinners?.length ? r.sectorWinners.map(sectorLabel).join(" / ") : "等待开奖"}
+                          {r.sectorWinners?.length ? r.sectorWinners.map(sectorLabel).join(" / ") : "等待公布"}
                         </td>
                       </tr>
                     ))}

@@ -95,8 +95,8 @@ function WorldContent() {
           <span className={sub.eyebrow}>WORLD INTELLIGENCE · HOLOGRAPHIC DESK</span>
           <h1 className={sub.pageTitle}>全球情报</h1>
           <p className={sub.pageDesc}>
-            全球航运、地缘、能源与政策情报叠加全息地球；点击情报或节点查看详情。
-            情报仅作展示与背景参考，不参与 10 选 5 开奖，也不改变节能托管结算。
+            港华能源全球运营情报：航运、地缘、能源与政策信息叠加全息地球；点击情报或节点查看详情。
+            情报仅作园区运营与投资背景参考，不参与 10 选 5 竞标结果判定，也不改变节能托管考核结算。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -114,7 +114,7 @@ function WorldContent() {
         <div className={sub.statCard}>
           <div className={sub.statLabel}>有效情报</div>
           <div className={`${sub.statValue} num`}>{stats.total}</div>
-          <div className={sub.statSub}>运营情报池实时快照</div>
+          <div className={sub.statSub}>运营情报实时快照</div>
         </div>
         <div className={sub.statCard}>
           <div className={sub.statLabel}>利好情报</div>
@@ -264,7 +264,7 @@ function WorldContent() {
                 </div>
 
                 <div className={sub.detailBlock}>
-                  <div className={sub.detailBlockTitle}>关联板块（仅展示，不影响开奖）</div>
+                  <div className={sub.detailBlockTitle}>关联板块（仅展示，不影响竞标结果）</div>
                   <div className={sub.chipRow}>
                     {HOLO_SECTORS.filter(
                       (item) =>
@@ -342,7 +342,7 @@ function WorldContent() {
                       </span>
                     </div>
                     <div className={sub.detailRow}>
-                      <span className={sub.detailLabel}>目标节能率 / 分成</span>
+                      <span className={sub.detailLabel}>目标节能率 / 分享比例</span>
                       <span className={`${sub.detailValue} num`}>
                         {focusedPark.product.targetRatePct}% / {focusedPark.product.investorSharePct}%
                       </span>

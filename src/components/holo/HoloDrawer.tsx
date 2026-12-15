@@ -129,7 +129,7 @@ function HostingContent({ product: p, onLocate }: { product: HostingCard; onLoca
           <b className="num">{p.targetRatePct}%</b>
         </div>
         <div>
-          <span>投资人分成</span>
+          <span>效益分享</span>
           <b className="num">{p.investorSharePct}%</b>
         </div>
         <div>
@@ -141,7 +141,7 @@ function HostingContent({ product: p, onLocate }: { product: HostingCard; onLoca
           <b className="num">{fmtInt(p.minAmount)}</b>
         </div>
         <div>
-          <span>理论年化</span>
+          <span>测算年化</span>
           <b className={`num ${s.txtGreen}`}>{p.estimatedAnnualPct}%</b>
         </div>
         <div>
@@ -163,9 +163,9 @@ function HostingContent({ product: p, onLocate }: { product: HostingCard; onLoca
       </div>
 
       <section className={s.simBlock}>
-        <h3 className={s.simBlockTitle}>情报参考提示（仅展示，不影响开奖与结算）</h3>
+        <h3 className={s.simBlockTitle}>情报背景提示（仅展示，不参与竞标结果与托管结算）</h3>
         {related.length === 0 ? (
-          <p className={s.calloutMuted}>该项目暂无关联情报；KPI 情景按平台考核口径为准。</p>
+          <p className={s.calloutMuted}>该项目暂无关联情报；节能考核以项目月度考核口径为准。</p>
         ) : (
           <ul className={s.simIntelList}>
             {related.map((sg) => (
@@ -184,14 +184,13 @@ function HostingContent({ product: p, onLocate }: { product: HostingCard; onLoca
           </ul>
         )}
         {scenario.scenario !== "met" ? (
-          <p className={s.calloutWarn}>KPI 情景建议：100% 达标 → 接近达标（仅参考，实际以月度考核为准）</p>
+          <p className={s.calloutWarn}>节能考核参考：100% 达标 → 接近达标（仅参考，实际以月度考核为准）</p>
         ) : null}
         {downNotes.length > 0 ? <p className={s.calloutMuted}>{scenario.costNote}</p> : null}
       </section>
 
       <p className={s.simNote}>
-        预计年化为按目标节能率、投资人分成与期限的理论测算，不构成收益承诺；分红来自真实节约电费与月度 KPI
-        考核，本金到期返还。
+        测算年化按目标节能率、约定分享比例与托管期限测算，不构成收益承诺；节能效益分配来自真实节约电费与月度考核，认购本金到期按规则返还。
       </p>
 
       <div className={s.drawerActions}>

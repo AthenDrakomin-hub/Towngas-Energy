@@ -86,7 +86,7 @@ export default function AdminSectorControl() {
     try {
       const res = await fetch("/api/admin/rounds/current/force-settle", { method: "POST" });
       const json = (await res.json()) as { ok: boolean; message?: string };
-      flash(json.ok ? "已强制封盘并开奖" : json.message ?? "操作失败");
+      flash(json.ok ? "已强制封盘并公布结果" : json.message ?? "操作失败");
       await query.refetch();
     } finally {
       setSaving(false);

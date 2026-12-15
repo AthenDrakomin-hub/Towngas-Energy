@@ -108,7 +108,7 @@ export function NodeCallout({
         {sg.impact !== "flat" ? (
           <div className={s.calloutBlock}>
             <div className={s.calloutBlockTitle}>
-              关联板块（仅展示，不影响开奖；强度 {sg.strength}/3 · 来源 {SOURCE_LABEL[sg.source]} · 观测{" "}
+              关联板块（仅展示，不影响竞标结果；强度 {sg.strength}/3 · 来源 {SOURCE_LABEL[sg.source]} · 观测{" "}
               {formatClock(sg.observedAt)}）
             </div>
             {relatedKeys.length > 0 ? (
@@ -197,7 +197,7 @@ export function NodeCallout({
                   <b className="num">{product.targetRatePct}%</b>
                 </div>
                 <div>
-                  <span>投资人分成</span>
+                  <span>效益分享</span>
                   <b className="num">{product.investorSharePct}%</b>
                 </div>
                 <div>
@@ -205,7 +205,7 @@ export function NodeCallout({
                   <b className="num">{product.termDays} 天</b>
                 </div>
                 <div>
-                  <span>理论年化</span>
+                  <span>测算年化</span>
                   <b className="num">{product.estimatedAnnualPct}%</b>
                 </div>
               </div>
@@ -235,7 +235,7 @@ export function NodeCallout({
                   ))}
                 </div>
               ) : null}
-              <p className={s.calloutNote}>预计年化为理论测算，不构成收益承诺；实际分成以月度考核为准。</p>
+              <p className={s.calloutNote}>测算年化为理论测算，不构成收益承诺；节能效益分享以月度考核为准。</p>
               <div className={s.calloutActions}>
                 <Link href={`/invest/hosting/${product.code}`} className={s.primaryBtn}>
                   查看并认购 →
@@ -247,7 +247,7 @@ export function NodeCallout({
             </>
           ) : (
             <>
-              <p className={s.calloutMuted}>香港总部为全球能源投资与交易结算节点，可前往完整交易台查看全部托管项目。</p>
+              <p className={s.calloutMuted}>香港总部为港华能源全球投资与结算节点，可前往全息舱查看全部节能托管项目。</p>
               <div className={s.calloutActions}>
                 <Link href="/signal?view=hosting" className={s.primaryBtn}>
                   查看全部托管 →

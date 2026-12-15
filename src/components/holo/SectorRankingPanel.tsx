@@ -44,7 +44,7 @@ export function SectorRankingPanel({
   const remaining =
     phase === "betting" ? lockLeft : phase === "locked" || phase === "drawing" ? drawLeft : null;
   const countdownLabel =
-    phase === "betting" ? "距封盘" : phase === "locked" || phase === "drawing" ? "距出清" : "本期已出清";
+    phase === "betting" ? "距封盘" : phase === "locked" || phase === "drawing" ? "距结算" : "本期已结算";
 
   const ranking = snap?.ranking ?? [];
   const maxAbs = Math.max(1, ...ranking.map((r) => Math.abs(r.delta)));
@@ -154,7 +154,7 @@ export function SectorRankingPanel({
 
       <div className={s.rankFoot}>
         <span>
-          开奖随机抽 5 个中标 · 命中返还 ×{snap ? snap.odds.toFixed(2) : "1.95"} · 封盘前 30s 停止提交
+          每期公开抽取 5 个中标 · 中标激励 ×{snap ? snap.odds.toFixed(2) : "1.95"} · 封盘前 30s 停止提交
         </span>
         {error && snap ? (
           <button type="button" className={`${s.textLinkBtn} ${s.txtWarn}`} onClick={onRetry}>
@@ -162,7 +162,7 @@ export function SectorRankingPanel({
           </button>
         ) : snap && snap.myBets.length > 0 ? (
           <span className={s.textLinkBtn}>
-            已投 {snap.myBets.length} 笔 / {fmtInt(snap.myBets.reduce((a, b) => a + b.stake, 0))} 积分
+            已参与 {snap.myBets.length} 笔 / {fmtInt(snap.myBets.reduce((a, b) => a + b.stake, 0))} 积分
           </span>
         ) : null}
       </div>

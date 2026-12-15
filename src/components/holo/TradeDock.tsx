@@ -202,7 +202,7 @@ export function TradeDock({
     if (!snapshot) return { label: loading ? "读取本期快照…" : "本期暂未开盘", mode: "disabled" as const };
     if (!betting) {
       return {
-        label: phase === "settled" ? "本期已出清 · 等待下一期" : "本期已封盘 · 等待开奖",
+        label: phase === "settled" ? "本期已结算 · 等待下一期" : "本期已封盘 · 等待结果公布",
         mode: "disabled" as const,
       };
     }
@@ -219,7 +219,7 @@ export function TradeDock({
   return (
     <HoloPanel
       id="holo-tradedock"
-      title="本期投资行动台"
+      title="本期板块竞标台"
       en="TRADE DOCK"
       className="panelTrade"
       right={
@@ -258,7 +258,7 @@ export function TradeDock({
       </div>
 
       <p className={s.tradeNote}>
-        10 选 5 · 每 5 分钟一期：开奖随机抽取 5 个中标板块，后台可预设本期结果；命中按 ×{odds.toFixed(2)} 返还。
+        10 选 5 · 每 5 分钟一期：每期从 10 个零碳能源板块中公开抽取 5 个中标板块，中标份额按 ×{odds.toFixed(2)} 激励倍数结算。
       </p>
 
       <div className={s.stakeBlock}>
@@ -326,11 +326,11 @@ export function TradeDock({
 
       <div className={s.tradeSummary}>
         <div className={s.tradeSummaryRow}>
-          <span>合计保证金</span>
+          <span>合计参与份额</span>
           <b className="num">{fmtInt(totalStake)} 积分</b>
         </div>
         <div className={s.tradeSummaryRow}>
-          <span>全部命中可回</span>
+          <span>全部中标预计激励</span>
           <b className={`num ${s.txtUp}`}>
             {fmtInt(winReturn)} 积分（×{odds.toFixed(2)}）
           </b>
@@ -397,7 +397,7 @@ export function TradeDock({
                 </div>
                 <p className={s.modalSub}>
                   期号 <span className="num">{snapshot?.round.code ?? "—"}</span> · 每份{" "}
-                  <span className="num">{fmtInt(effectiveStake)}</span> 积分 · 命中返还 ×{odds.toFixed(2)}
+                  <span className="num">{fmtInt(effectiveStake)}</span> 积分 · 中标激励 ×{odds.toFixed(2)}
                 </p>
                 <ul className={s.modalList}>
                   {selectedSectorsMeta.map((item) =>
@@ -411,16 +411,16 @@ export function TradeDock({
                 </ul>
                 <div className={s.modalTotals}>
                   <div>
-                    <span>合计保证金</span>
+                    <span>合计参与份额</span>
                     <b className="num">{fmtInt(totalStake)} 积分</b>
                   </div>
                   <div>
-                    <span>全部命中可回</span>
+                    <span>全部中标预计激励</span>
                     <b className={`num ${s.txtUp}`}>{fmtInt(winReturn)} 积分</b>
                   </div>
                 </div>
                 <p className={s.modalNote}>
-                  未中标板块的保证金将没收；提交后本期截止前不可撤销。实际结算按平台开奖结果执行。
+                  未中标板块的参与份额不予返还；提交后本期截止前不可撤销。实际结算按平台公布结果执行。
                 </p>
                 <div className={s.modalActions}>
                   <button

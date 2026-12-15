@@ -29,7 +29,7 @@ const STATUS_TONE: Record<KycStatus, "green" | "amber" | "red" | "cyan"> = {
 
 const STEPS: { key: KycStatus; label: string }[] = [
   { key: "unverified", label: "填写资料" },
-  { key: "pending", label: "后台审核" },
+  { key: "pending", label: "平台审核" },
   { key: "verified", label: "认证通过" },
 ];
 
@@ -71,7 +71,7 @@ export default function KycPage() {
         setMsg({ tone: "err", text: json.message ?? "提交失败，请检查填写内容" });
         return;
       }
-      setMsg({ tone: "ok", text: "资料已提交，等待后台审核" });
+      setMsg({ tone: "ok", text: "资料已提交，等待平台审核" });
       setIdCard("");
       await kycQ.refetch();
     } catch {
@@ -100,7 +100,7 @@ export default function KycPage() {
           <span className={sub.eyebrow}>IDENTITY VERIFICATION · BACKEND REVIEW</span>
           <h1 className={sub.pageTitle}>实名认证</h1>
           <p className={sub.pageDesc}>
-            提交真实姓名与身份证号后进入后台人工审核；审核结果与原因会在本页同步展示，未通过可修改后重新提交。
+            提交真实姓名与身份证号后进入平台人工审核；审核结果与原因会在本页同步展示，未通过可修改后重新提交。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -146,7 +146,7 @@ export default function KycPage() {
               <div className={`${sub.statValue}`} style={{ fontSize: 20 }}>
                 {KYC_STATUS_TEXT[status]}
               </div>
-              <div className={sub.statSub}>后台审核闭环</div>
+              <div className={sub.statSub}>平台审核流程</div>
             </div>
             <div className={sub.statCard}>
               <div className={sub.statLabel}>真实姓名</div>
@@ -197,12 +197,12 @@ export default function KycPage() {
                 })}
                 {status === "pending" ? (
                   <div className={sub.summaryBox} style={{ marginTop: 8 }}>
-                    资料已提交，后台管理员会在审核列表处理；审核结果与备注会自动同步到本页。
+                    资料已提交，平台运营会在审核列表处理；审核结果与备注会自动同步到本页。
                   </div>
                 ) : null}
                 {status === "verified" ? (
                   <div className={sub.summaryBox} style={{ marginTop: 8 }}>
-                    已通过后台审核，无需重复提交。
+                    已通过平台审核，无需重复提交。
                   </div>
                 ) : null}
                 {status === "rejected" ? (
@@ -266,7 +266,7 @@ export default function KycPage() {
                     {busy ? "提交中…" : status === "rejected" ? "重新提交实名认证" : "提交实名认证"}
                   </button>
                   <p className={sub.note}>
-                    后端会校验姓名格式、身份证出生日期与校验位；提交后进入待审核状态，由后台管理员审核通过或驳回。
+                    平台会校验姓名格式、身份证出生日期与校验位；提交后进入待审核状态，由平台运营审核通过或驳回。
                   </p>
                 </div>
               )}

@@ -71,7 +71,7 @@ export const HOLO_PARKS: HoloNode[] = [
     shortName: "香港总部",
     kind: "hq",
     coords: [114.17, 22.28],
-    description: "全球能源投资与交易结算节点",
+    description: "港华能源全球投资与结算节点",
     region: "香港",
   },
 ];
@@ -92,7 +92,7 @@ export const HOLO_HUBS: HoloNode[] = [
     shortName: "新加坡",
     kind: "hub",
     coords: [103.8, 1.35],
-    description: "东南亚 LNG 与绿电交易节点",
+    description: "东南亚 LNG 与绿电运营节点",
     region: "航运枢纽",
   },
   {

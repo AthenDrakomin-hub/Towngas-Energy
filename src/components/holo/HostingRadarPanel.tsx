@@ -76,7 +76,7 @@ export function HostingRadarPanel({
                 role="listitem"
                 onClick={() => open(p)}
                 className={`${s.hostingRow} ${active ? s.hostingRowActive : ""}`}
-                title={`${p.name} · 点击查看详情与认购入口`}
+                title={`${p.name} · 查看详情与参与入口`}
               >
                 <span className={`${s.hostingThumb} ${s.hostingThumbBadge}`} aria-hidden>
                   {hostingBadge(p.code, p.name)}
@@ -94,7 +94,7 @@ export function HostingRadarPanel({
                   </span>
                   <span className={s.hostingMeta}>
                     <span>目标 {p.targetRatePct}%</span>
-                    <span>分成 {p.investorSharePct}%</span>
+                    <span>分享 {p.investorSharePct}%</span>
                     <span>{p.termDays} 天</span>
                     <span className={s.hostingStatus}>{HOSTING_STATUS_TEXT[p.status] ?? p.status}</span>
                     {hasDown ? <span className={s.hostRisk}>情报风险</span> : null}
@@ -109,10 +109,10 @@ export function HostingRadarPanel({
       <div className={s.hostingFoot}>
         {error && hosting.length > 0 ? (
           <button type="button" className={`${s.textLinkBtn} ${s.txtWarn}`} onClick={onRetry}>
-            托管数据可能过期 · 重试
+            项目数据刷新失败 · 重试
           </button>
         ) : (
-          <span>点击项目查看详情 / 认购入口</span>
+          <span>点击项目查看详情 / 参与入口</span>
         )}
         <Link href="/me" className={s.textLink}>
           我的账户 →

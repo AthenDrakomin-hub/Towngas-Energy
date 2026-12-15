@@ -164,8 +164,8 @@ export function formatCompact(n: number): string {
 export const PHASE_TEXT: Record<string, string> = {
   betting: "竞标中",
   locked: "已封盘",
-  drawing: "出清中",
-  settled: "已出清",
+  drawing: "结算中",
+  settled: "已结算",
 };
 
 export const PHASE_TONE: Record<string, PillTone> = {

@@ -92,7 +92,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
           <span className={sub.eyebrow}>ENERGY HOSTING · HOLOGRAPHIC DESK</span>
           <h1 className={sub.pageTitle}>节能托管</h1>
           <p className={sub.pageDesc}>
-            园区节能改造项目份额认购：项目募集进度由后台每日种子进度计划自动推进，真实用户认购叠加；到期返还本金，分成按月度 KPI 考核结算。
+            合同能源管理（EMC）节能改造项目份额认购：项目按发行计划逐日推进募集，真实认购同步叠加；到期按规则返还认购本金，节能效益按月度考核分享。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -149,19 +149,19 @@ export function HoloHostingDetail({ code }: { code: string }) {
                   <div className={sub.statSub}>月度考核基准</div>
                 </div>
                 <div className={sub.statCard}>
-                  <div className={sub.statLabel}>投资人分成</div>
+                  <div className={sub.statLabel}>效益分享</div>
                   <div className={`${sub.statValue} num`}>{product.investorSharePct}%</div>
-                  <div className={sub.statSub}>节约电费分成比例</div>
+                  <div className={sub.statSub}>节约电费分享比例</div>
                 </div>
                 <div className={sub.statCard}>
                   <div className={sub.statLabel}>托管期限</div>
                   <div className={`${sub.statValue} num`}>{product.termDays} 天</div>
-                  <div className={sub.statSub}>到期返还本金</div>
+                  <div className={sub.statSub}>到期按规则返还认购本金</div>
                 </div>
                 <div className={sub.statCard}>
-                  <div className={sub.statLabel}>理论年化</div>
+                  <div className={sub.statLabel}>测算年化</div>
                   <div className={`${sub.statValue} num ${sub.up}`}>{product.estimatedAnnualPct}%</div>
-                  <div className={sub.statSub}>理论测算 · 非收益承诺</div>
+                  <div className={sub.statSub}>按目标满额达成测算 · 非收益承诺</div>
                 </div>
               </div>
             </div>
@@ -186,25 +186,25 @@ export function HoloHostingDetail({ code }: { code: string }) {
                   </div>
                   <div className={sub.progressMeta}>
                     <div className={sub.progressMetaItem}>
-                      <div className={sub.progressMetaLabel}>起投金额</div>
+                      <div className={sub.progressMetaLabel}>起投份额</div>
                       <div className={`${sub.progressMetaValue} num`}>{fmtInt(minAmount)}</div>
                     </div>
                     <div className={sub.progressMetaItem}>
-                      <div className={sub.progressMetaLabel}>累计已分红</div>
+                      <div className={sub.progressMetaLabel}>累计已分享效益</div>
                       <div className={`${sub.progressMetaValue} num ${sub.up}`}>{fmtInt(detail?.totalYield ?? 0)}</div>
                     </div>
                     <div className={sub.progressMetaItem}>
-                      <div className={sub.progressMetaLabel}>获分投资人</div>
+                      <div className={sub.progressMetaLabel}>参与人数</div>
                       <div className={`${sub.progressMetaValue} num`}>{detail?.subscriberCount ?? 0}</div>
                     </div>
                   </div>
                   <p className={sub.note}>
-                    项目创建时后台已写入从当前进度到满员的每日种子进度计划，每天自动推进；真实认购会叠加在计划之上并可能提前满员。
+                    项目募集按发行计划逐日推进，真实认购同步叠加，募集满额后自动转入运行；实际进度以项目页公示为准。
                   </p>
                 </div>
               </HoloPanel>
 
-              <HoloPanel title="KPI 考核与分成" en="KPI TIERS">
+              <HoloPanel title="节能考核与效益分配" en="KPI TIERS">
                 <div className={sub.kpiGrid}>
                   {KPI_TIERS.map((tier) => (
                     <div key={tier.key} className={`${sub.kpiCard} ${tier.cls}`}>
@@ -213,13 +213,13 @@ export function HoloHostingDetail({ code }: { code: string }) {
                       <div className={sub.kpiCardSub}>
                         {tier.rule}
                         <br />
-                        计算分成比例 = 投资人分成比例 × {tier.factor}
+                        效益分配比例 = 约定分享比例 × {tier.factor}
                       </div>
                     </div>
                   ))}
                 </div>
                 <p className={sub.note} style={{ marginTop: 10 }}>
-                  分红仅来自项目实际节约电费，按月度 KPI 档位计提；页面所有金额单位为碳积分，不构成固定收益承诺。
+                  节能效益分享来自项目实际节约电费，按月度考核档位计提；页面所有金额单位为碳积分，不构成固定收益承诺。
                 </p>
               </HoloPanel>
 
@@ -229,7 +229,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                 right={<Pill tone="cyan">{periods.length} 期</Pill>}
               >
                 {periods.length === 0 ? (
-                  <div className={sub.emptyState}>项目尚未产生月度考核与分红记录。</div>
+                  <div className={sub.emptyState}>项目尚未产生月度考核与效益分享记录。</div>
                 ) : (
                   <div className={sub.scrollArea} style={{ maxHeight: 280 }}>
                     <table className={sub.dataTable}>
@@ -238,7 +238,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                           <th>考核期</th>
                           <th className={sub.r}>实际节能率</th>
                           <th>KPI 档位</th>
-                          <th className={sub.r}>投资人池</th>
+                          <th className={sub.r}>节能效益池</th>
                           <th>状态</th>
                         </tr>
                       </thead>
@@ -306,7 +306,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                     <div>
                       <div className={sub.fieldLabel}>
                         <span>认购份额（积分）</span>
-                        <span>可投 {fmtInt(minAmount)} – {fmtInt(remaining)}</span>
+                        <span>可认购 {fmtInt(minAmount)} – {fmtInt(remaining)}</span>
                       </div>
                       <input
                         className={sub.amountInput}
@@ -334,7 +334,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                         <span className={`${sub.mono}`}>{validAmount ? `${fmtInt(amountNum)} 积分` : "金额无效"}</span>
                       </div>
                       <div className={sub.summaryRow}>
-                        <span>目标节能率 / 分成</span>
+                        <span>目标节能率 / 分享比例</span>
                         <span className={`${sub.mono}`}>
                           {product.targetRatePct}% / {product.investorSharePct}%
                         </span>
@@ -365,7 +365,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                       {subscribe.isPending ? "提交中…" : `确认认购${validAmount ? ` ${fmtInt(amountNum)} 积分` : ""}`}
                     </button>
                     <p className={sub.note}>
-                      提交前请确认金额与期限；认购后份额按项目规则锁定至到期，分成按月度 KPI 考核发放。碳积分不可提现、不可转让。
+                      提交前请确认份额与期限；认购后份额按项目规则锁定至到期，节能效益按月度考核分享。碳积分不可提现、不可转让。
                     </p>
                   </div>
                 )}
@@ -384,7 +384,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                     </span>
                   </div>
                   <div className={sub.profileRow}>
-                    <span>备案电价</span>
+                    <span>基准电价</span>
                     <span className={`${sub.mono}`}>
                       {typeof product.unitPriceFen === "number" ? `${(product.unitPriceFen / 100).toFixed(2)} 元/kWh` : "—"}
                     </span>

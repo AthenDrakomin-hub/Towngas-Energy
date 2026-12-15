@@ -45,7 +45,7 @@ export function PortfolioPanel({
   return (
     <HoloPanel
       id="holo-portfolio"
-      title="我的投资组合"
+      title="我的持仓概览"
       en="PORTFOLIO"
       className="panelPortfolio"
       bodyClassName={s.portfolioBody}
@@ -79,11 +79,11 @@ export function PortfolioPanel({
               <b className="num">{usedText}</b>
             </div>
             <div className={s.portfolioTile}>
-              <span>托管持仓本金</span>
+              <span>托管认购本金</span>
               <b className="num">{principalText}</b>
             </div>
             <div className={s.portfolioTile}>
-              <span>累计分成</span>
+              <span>累计效益分享</span>
               <b className={`num ${s.txtUp}`}>{yieldText}</b>
             </div>
           </div>
@@ -115,7 +115,7 @@ export function PortfolioPanel({
 
           <div className={s.portfolioFoot}>
             <span>
-              活跃竞标 <b className="num">{activeBetsText}</b> 笔 · 托管持仓 <b className="num">{activeHostingText}</b> 个
+              进行中竞标 <b className="num">{activeBetsText}</b> 笔 · 托管持仓 <b className="num">{activeHostingText}</b> 个
             </span>
             <Link href="/me" className={s.textLink}>
               我的账户 →

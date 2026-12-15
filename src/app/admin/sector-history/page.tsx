@@ -167,7 +167,7 @@ export default function AdminSectorHistoryPage() {
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
             {[
-              { label: "统计期数", value: fmtInt(data.summary.totalRounds), sub: `预设开奖 ${data.summary.presetCount} 期` },
+              { label: "统计期数", value: fmtInt(data.summary.totalRounds), sub: `预设中标 ${data.summary.presetCount} 期` },
               { label: "最热板块", value: data.summary.hot?.label ?? "—", sub: data.summary.hot ? `${data.summary.hot.count} 次 / 出现率 ${(data.summary.hot.rate * 100).toFixed(1)}%` : "暂无" },
               { label: "最冷板块", value: data.summary.cold?.label ?? "—", sub: data.summary.cold ? `${data.summary.cold.count} 次 / 当前遗漏 ${data.summary.cold.missStreak} 期` : "暂无" },
               { label: "平均参与人数", value: fmtInt(data.summary.avgParticipants), sub: "每期竞标人数" },
@@ -220,13 +220,13 @@ export default function AdminSectorHistoryPage() {
               </table>
             </Card>
 
-            <Card title="历史开奖记录" status="live" stamp={`最近 ${data.history.length} 期`}>
+            <Card title="历史中标记录" status="live" stamp={`最近 ${data.history.length} 期`}>
               <div className="max-h-[420px] overflow-auto">
                 <table className="w-full text-left text-xs">
                   <thead className="sticky top-0 bg-white text-gray-400">
                     <tr>
                       <th className="py-2 pr-3">期号</th>
-                      <th className="py-2 pr-3">开奖时间</th>
+                      <th className="py-2 pr-3">公布时间</th>
                       <th className="py-2 pr-3">来源</th>
                       <th className="py-2 pr-3">中标板块</th>
                       <th className="py-2 pr-3">参与</th>

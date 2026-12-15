@@ -71,24 +71,24 @@ const KYC_TONE: Record<KycStatus, "cyan" | "amber" | "green" | "red"> = {
 
 const LEDGER_TYPE_TEXT: Record<string, string> = {
   bet: "竞标参与",
-  payout: "开奖返还",
+  payout: "竞标激励",
   refund: "份额退回",
   rake: "服务费",
-  deposit: "充值",
-  withdraw: "提现",
+  deposit: "积分入账",
+  withdraw: "积分转出",
   hosting_subscribe: "托管认购",
-  hosting_yield: "托管分红",
-  hosting_principal: "托管还本",
+  hosting_yield: "节能效益分享",
+  hosting_principal: "托管本金返还",
   signin: "签到奖励",
   task: "任务奖励",
   invite: "邀请奖励",
-  adjust: "后台调整",
+  adjust: "平台调整",
 };
 
 const BET_STATUS: Record<string, { label: string; cls: string }> = {
-  open: { label: "待开奖", cls: sub.tagGold },
-  won: { label: "命中", cls: sub.tagGreen },
-  lost: { label: "未中", cls: sub.tagRed },
+  open: { label: "待公布", cls: sub.tagGold },
+  won: { label: "中标", cls: sub.tagGreen },
+  lost: { label: "未中标", cls: sub.tagRed },
 };
 
 const HOSTING_STATUS: Record<string, { label: string; cls: string }> = {
@@ -171,7 +171,7 @@ export function HoloPortfolioPage() {
           <span className={sub.eyebrow}>MY PORTFOLIO · HOLOGRAPHIC DESK</span>
           <h1 className={sub.pageTitle}>我的持仓</h1>
           <p className={sub.pageDesc}>
-            10 选 5 板块竞标持仓、节能托管份额与积分流水集中展示；数据均来自平台实时接口。
+            港华能源 10 选 5 板块竞标记录、节能托管项目权益与积分流水集中展示；数据随账户实时更新。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -191,7 +191,7 @@ export function HoloPortfolioPage() {
       ) : !loggedIn ? (
         <HoloPanel title="登录后查看持仓" en="LOGIN REQUIRED">
           <div className={sub.emptyState}>
-            <div style={{ fontSize: 13, color: "var(--text1)", marginBottom: 6 }}>尚未登录，登录后可查看积分、竞标持仓与节能托管份额</div>
+            <div style={{ fontSize: 13, color: "var(--text1)", marginBottom: 6 }}>尚未登录，登录后可查看积分、竞标记录与节能托管权益</div>
             <div style={{ marginBottom: 14 }}>未登录也可浏览全息舱与全球情报</div>
             <Link href="/login?next=%2Fme" className={holo.primaryBtn}>
               登录 / 注册
@@ -221,23 +221,23 @@ export function HoloPortfolioPage() {
               ) : null}
             </div>
             <div className={sub.statCard}>
-              <div className={sub.statLabel}>托管持仓本金</div>
+              <div className={sub.statLabel}>托管认购本金</div>
               <div className={`${sub.statValue} num`}>
                 {overview ? fmtInt(overview.hosting.principalLocked) : "—"}
               </div>
               <div className={sub.statSub}>持有中 {overview?.hosting.activeCount ?? 0} 笔</div>
             </div>
             <div className={sub.statCard}>
-              <div className={sub.statLabel}>累计分成</div>
+              <div className={sub.statLabel}>累计效益分享</div>
               <div className={`${sub.statValue} num ${sub.up}`}>
                 {overview ? fmtInt(overview.hosting.totalYield) : "—"}
               </div>
               <div className={sub.statSub}>来自节能托管月度考核</div>
             </div>
             <div className={sub.statCard}>
-              <div className={sub.statLabel}>待开奖竞标</div>
+              <div className={sub.statLabel}>待公布竞标</div>
               <div className={`${sub.statValue} num ${sub.amber}`}>{openBets.length}</div>
-              <div className={sub.statSub}>占用保证金 {fmtInt(openStake)} 积分</div>
+              <div className={sub.statSub}>参与份额 {fmtInt(openStake)} 积分</div>
             </div>
           </div>
 
@@ -257,15 +257,15 @@ export function HoloPortfolioPage() {
 
           <div className={sub.twoCol}>
             <HoloPanel
-              title="10 选 5 竞标持仓"
+              title="10 选 5 竞标记录"
               en="SECTOR BETS"
-              right={<Pill tone={openBets.length > 0 ? "amber" : "cyan"}>待开奖 {openBets.length} 笔</Pill>}
+              right={<Pill tone={openBets.length > 0 ? "amber" : "cyan"}>待公布 {openBets.length} 笔</Pill>}
             >
               {sectorBetsQ.isLoading ? (
-                <div className={sub.emptyState}>正在读取竞标持仓…</div>
+                <div className={sub.emptyState}>正在读取竞标记录…</div>
               ) : sectorBets.length === 0 ? (
                 <div className={sub.emptyState}>
-                  暂无 10 选 5 竞标持仓。
+                  暂无 10 选 5 竞标记录。
                   <br />
                   <Link href="/signal?view=sector" className={holo.textLinkBtn}>
                     前往板块竞标参与本期 →
@@ -280,7 +280,7 @@ export function HoloPortfolioPage() {
                         <th>板块</th>
                         <th className={sub.r}>份额</th>
                         <th>状态</th>
-                        <th className={sub.r}>返还</th>
+                        <th className={sub.r}>激励</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -335,13 +335,13 @@ export function HoloPortfolioPage() {
                         <div className={sub.holdingMeta}>
                           <span>{item.siteName}</span>
                           <span>
-                            目标 {item.targetRateBp / 100}% · 分成 {item.investorShareBp / 100}%
+                            目标 {item.targetRateBp / 100}% · 分享 {item.investorShareBp / 100}%
                           </span>
                           <span>{item.termDays} 天</span>
                         </div>
                         <div className={sub.holdingFoot}>
                           <span className={sub.mono}>
-                            本金 {fmtInt(item.amount)} 积分 · 到期 {formatTime(item.lockedUntil)}
+                            认购本金 {fmtInt(item.amount)} 积分 · 到期 {formatTime(item.lockedUntil)}
                           </span>
                           <Link href={`/invest/hosting/${item.productId}`} className={sub.hostingMiniLink}>
                             查看项目 →
@@ -356,7 +356,7 @@ export function HoloPortfolioPage() {
           </div>
 
           <div className={sub.twoColEven}>
-            <HoloPanel title="10 选 5 历史战绩" en="SECTOR STATS">
+            <HoloPanel title="10 选 5 历史表现" en="SECTOR STATS">
               {overview ? (
                 <div className={sub.profileList}>
                   <div className={sub.profileRow}>
@@ -366,11 +366,11 @@ export function HoloPortfolioPage() {
                     </span>
                   </div>
                   <div className={sub.profileRow}>
-                    <span>命中笔数</span>
+                    <span>中标笔数</span>
                     <span className={`${sub.mono} ${sub.up}`}>{overview.sector.hits} 笔</span>
                   </div>
                   <div className={sub.profileRow}>
-                    <span>历史命中率</span>
+                    <span>历史中标率</span>
                     <span className={`${sub.mono}`}>
                       {overview.sector.settledBets > 0
                         ? `${(overview.sector.hitRate * 100).toFixed(1)}%`
@@ -378,15 +378,15 @@ export function HoloPortfolioPage() {
                     </span>
                   </div>
                   <div className={sub.profileRow}>
-                    <span>累计投入保证金</span>
+                    <span>累计参与份额</span>
                     <span className={`${sub.mono}`}>{fmtInt(overview.sector.staked)} 积分</span>
                   </div>
                   <div className={sub.profileRow}>
-                    <span>累计开奖返还</span>
+                    <span>累计激励发放</span>
                     <span className={`${sub.mono}`}>{fmtInt(overview.sector.payout)} 积分</span>
                   </div>
                   <div className={sub.profileRow}>
-                    <span>净收益</span>
+                    <span>净激励</span>
                     <span className={`${sub.mono} ${overview.sector.net >= 0 ? sub.up : sub.down}`}>
                       {overview.sector.net >= 0 ? "+" : ""}
                       {fmtInt(overview.sector.net)} 积分
@@ -394,7 +394,7 @@ export function HoloPortfolioPage() {
                   </div>
                 </div>
               ) : (
-                <div className={sub.emptyState}>暂无竞标统计，开奖后自动更新。</div>
+                <div className={sub.emptyState}>暂无竞标统计，结果公布后自动更新。</div>
               )}
             </HoloPanel>
 
@@ -518,7 +518,7 @@ export function HoloPortfolioPage() {
                     ))}
                   </div>
                   <p className={sub.note} style={{ marginTop: 8 }}>
-                    充值通道由后台配置展示；按通道信息完成转账后，由后台人工核对并入账积分。
+                    充值通道由平台运营配置展示；按通道信息完成转账后，由平台运营核对并入账积分。
                   </p>
                 </>
               )}
@@ -528,7 +528,7 @@ export function HoloPortfolioPage() {
           <div className={sub.quickGrid}>
             <Link href="/signal?view=sector" className={sub.quickCard}>
               10 选 5 行动台
-              <span className={sub.quickCardSub}>5 分钟一期 · 随机开奖 · 后台可预设</span>
+              <span className={sub.quickCardSub}>5 分钟一期 · 公开抽取 5 个中标板块</span>
             </Link>
             <Link href="/world" className={sub.quickCard}>
               全球情报
@@ -536,11 +536,11 @@ export function HoloPortfolioPage() {
             </Link>
             <Link href="/signal?view=hosting" className={sub.quickCard}>
               节能托管项目
-              <span className={sub.quickCardSub}>每日种子进度 · 点击查看认购详情</span>
+              <span className={sub.quickCardSub}>按发行计划逐日推进 · 查看项目详情</span>
             </Link>
             <Link href="/kyc" className={sub.quickCard}>
               实名认证
-              <span className={sub.quickCardSub}>{KYC_STATUS_TEXT[kycStatus]} · 后台审核闭环</span>
+              <span className={sub.quickCardSub}>{KYC_STATUS_TEXT[kycStatus]} · 平台审核</span>
             </Link>
           </div>
         </>
