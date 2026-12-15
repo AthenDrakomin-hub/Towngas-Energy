@@ -9,6 +9,10 @@ import { useToast } from "@/components/ui/feedback/Toast";
 import { fmtInt } from "@/lib/format";
 import { EChart, type EChartsOption } from "@/components/EChart";
 import { Note, Panel, SectionHeading, LoginGate } from "./shared";
+import { IntelImpactBadge } from "./IntelImpact";
+import { DecisionSandbox } from "./DecisionSandbox";
+import { useDecisionLog } from "./decision-log-context";
+import { useIntel } from "./world-intel-context";
 import { roundPeriodNo } from "./labels";
 import { COPY } from "@/lib/copy";
 import { fmtCountdown, useServerCountdown } from "./useCountdown";
@@ -70,6 +74,8 @@ export function SectorBoard({
   const { toast } = useToast();
   const [picked, setPicked] = useState<string[]>([]);
   const [stake, setStake] = useState(1000);
+  const { log: logDecision } = useDecisionLog();
+  const { signals } = useIntel();
 
   const query = useQuery({
     queryKey: ["sector", period],
@@ -99,6 +105,21 @@ export function SectorBoard({
       return results.length;
     },
     onSuccess: (n) => {
+      const intelText = signals.length
+        ? signals
+            .slice(0, 2)
+            .map((s) => `${s.region} ${s.summary}`)
+            .join("；")
+        : "无情报信号";
+      const suggested = picked.length
+        ? `建议选择 ${picked.length} 个板块：${picked.join("、")}`
+        : "未选择板块";
+      logDecision({
+        type: "sector",
+        summary: `提交 ${n} 个板块竞标，每份 ${fmtInt(stake)} 积分`,
+        intel: intelText,
+        systemSuggestion: suggested,
+      });
       toast(`已提交 ${n} 个板块，每份 ${fmtInt(stake)} 积分`, "success");
       setPicked([]);
       void queryClient.invalidateQueries({ queryKey: ["sector"] });
@@ -304,7 +325,10 @@ export function SectorBoard({
                   {isPicked ? <span className="text-[9px] text-primary">已选</span> : null}
                   {!isPicked && isWinner ? <span className="text-[9px] text-success">中标</span> : null}
                 </div>
-                <div className="mt-1 truncate text-[12px] font-medium text-text-1">{s.short}</div>
+                <div className="mt-1 truncate text-[12px] font-medium text-text-1">
+                  {s.short}
+                  <IntelImpactBadge sectorKey={s.key} className="ml-1.5 inline-flex" />
+                </div>
                 <div className="num mt-0.5 flex items-baseline gap-1 text-[10px]">
                   <span className="text-text-2">{s.value.toFixed(1)}</span>
                   <span className={s.delta >= 0 ? "text-success" : "text-danger"}>
@@ -389,6 +413,17 @@ export function SectorBoard({
           </div>
         ) : null}
       </Panel>
+
+      {/* 推演画布：提交前预览中标概率 / 预期净收益 / 资金流 */}
+      <DecisionSandbox
+        picked={picked}
+        stake={stake}
+        onStakeChange={setStake}
+        onToggle={toggle}
+        disabled={!betting || unauthorized}
+        hitRate={pWin}
+        bets={sectorBets ?? 0}
+      />
 
       {/* 我的选择 */}
       <Panel>

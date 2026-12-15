@@ -280,6 +280,8 @@ export type PlayStat = {
 
 export type SectorStats = {
   bets: number;
+  /** 已结算（won/lost）注单数，历史命中率的分母 */
+  settledBets: number;
   hits: number;
   hitRate: number;
   staked: number;

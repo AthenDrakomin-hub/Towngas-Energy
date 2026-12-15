@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -10,7 +10,7 @@ import { ThemeToggle } from "../ThemeToggle";
 const NAV_ITEMS = [
   { href: "/", label: "主页" },
   { href: "/invest", label: "节能托管" },
-  { href: "/signal", label: "负荷竞标" },
+  { href: "/signal", label: "投资全息舱" },
   { href: "/history", label: "参与记录" },
   { href: "/leaderboard", label: "能效榜" },
   { href: "/world", label: "全球情报" },

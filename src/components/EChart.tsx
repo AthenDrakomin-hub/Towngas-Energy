@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import * as echarts from "echarts/core";
-import { BarChart, CandlestickChart, LineChart, PieChart, GaugeChart, SankeyChart } from "echarts/charts";
+import { BarChart, CandlestickChart, LineChart, PieChart, GaugeChart, SankeyChart, EffectScatterChart, LinesChart, ScatterChart } from "echarts/charts";
 import {
   GridComponent,
   TooltipComponent,
@@ -10,6 +10,7 @@ import {
   TitleComponent,
   MarkLineComponent,
   MarkAreaComponent,
+  GeoComponent,
 } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 
@@ -22,12 +23,16 @@ echarts.use([
   PieChart,
   GaugeChart,
   SankeyChart,
+  EffectScatterChart,
+  LinesChart,
+  ScatterChart,
   GridComponent,
   TooltipComponent,
   LegendComponent,
   TitleComponent,
   MarkLineComponent,
   MarkAreaComponent,
+  GeoComponent,
 ]);
 
 export type EChartsOption = echarts.EChartsCoreOption;

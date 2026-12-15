@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { COPY } from "@/lib/copy";
 import { countdown } from "@/lib/format";
@@ -16,6 +16,56 @@ import { MyAccount } from "./MyAccount";
 import { ModeStrip } from "./ModeStrip";
 import { OperationsStrip } from "./OperationsStrip";
 import { Resources } from "./Resources";
+import { IntelProvider, useIntel } from "./world-intel-context";
+import { DecisionLogProvider, useDecisionLog } from "./decision-log-context";
+import { HoloSandbox } from "./HoloSandbox";
+import { DecisionLogPanel, type DecisionLogEntry } from "./DecisionLogPanel";
+
+/** 沙盘摘要卡：在 /invest 首屏展示当前情报 + CTA，点击展开完整沙盘 */
+function SandboxSummaryCard() {
+  const { signals, source } = useIntel();
+  const [expanded, setExpanded] = useState(false);
+
+  if (!expanded) {
+    const top = signals.find((s) => s.impact !== "flat") ?? signals[0];
+    return (
+      <div className="rounded-[14px] border border-line bg-bg-1 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="min-w-0">
+            <div className="text-[10px] font-medium tracking-[0.08em] text-text-3">
+              {source !== "static" ? "全球情报 · 在线" : "全球情报 · 静态兜底"}
+            </div>
+            <div className="mt-1 truncate text-[12px] font-medium text-text-1">
+              {top ? `${top.region}：${top.summary}` : "暂无情报信号"}
+            </div>
+          </div>
+          <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setExpanded(true)}
+              className="rounded-md bg-primary px-3 py-1.5 text-[11px] font-medium text-white transition hover:opacity-90"
+            >
+              进入全息沙盘 →
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2">
+      <button
+        type="button"
+        onClick={() => setExpanded(false)}
+        className="rounded-md border border-line px-3 py-1.5 text-[11px] text-text-2 transition hover:bg-bg-2"
+      >
+        收起沙盘
+      </button>
+      <HoloSandbox />
+    </div>
+  );
+}
 
 const TABS = [
   { key: "judge", label: "板块竞标" },
@@ -35,8 +85,29 @@ type TabKey = (typeof TABS)[number]["key"];
  * 401 只影响第二项，所以未登录时页面是「可浏览 + 登录引导」，不是白屏。
  */
 export function InvestClient() {
+  return (
+    <IntelProvider>
+      <DecisionLogProvider>
+        <InvestClientInner />
+      </DecisionLogProvider>
+    </IntelProvider>
+  );
+}
+
+function InvestClientInner() {
   const [tab, setTab] = useState<TabKey>("judge");
   const [period, setPeriod] = useState("5m");
+  const { entries: decisionLogEntries } = useDecisionLog();
+
+  // 支持从全息舱等入口带 tab 参数直达：/invest?tab=hosting 或 /invest?tab=account
+  useEffect(() => {
+    try {
+      const tabParam = new URLSearchParams(window.location.search).get("tab");
+      if (tabParam === "hosting" || tabParam === "account" || tabParam === "judge") setTab(tabParam);
+    } catch {
+      /* 忽略参数读取异常 */
+    }
+  }, []);
 
   const catalog = useCatalog();
   const overview = useOverview(period);
@@ -91,6 +162,9 @@ export function InvestClient() {
           hosting={catalog.data?.hosting ?? []}
           rakeRate={rakeRate}
         />
+
+        {/* 沙盘摘要卡：全球情报 → 投资决策联动入口 */}
+        <SandboxSummaryCard />
 
         {/* 三层期限导览：快频 / 追号 / 托管，与 docs/投资模式重构-v2.md 对齐 */}
         <ModeStrip />
@@ -147,15 +221,21 @@ export function InvestClient() {
                 />
               </div>
             ) : tab === "hosting" ? (
-              <HostingList hosting={catalog.data.hosting} />
-            ) : (
-              <MyAccount
-                overview={overview.data}
-                unauthorized={unauthorized}
-                loading={overview.isLoading}
-                plays={catalog.data.plays}
-                onGoJudge={() => setTab("judge")}
+              <HostingList
+                hosting={catalog.data.hosting}
+                catalogProducts={catalog.data.hosting}
               />
+            ) : (
+              <>
+                <MyAccount
+                  overview={overview.data}
+                  unauthorized={unauthorized}
+                  loading={overview.isLoading}
+                  plays={catalog.data.plays}
+                  onGoJudge={() => setTab("judge")}
+                />
+                <DecisionLogPanel entries={decisionLogEntries} />
+              </>
             )}
 
             <OperationsStrip />

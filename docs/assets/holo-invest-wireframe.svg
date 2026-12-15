@@ -1,0 +1,519 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080" role="img" aria-label="全息能源投资舱 1920×1080 布局线框">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="42%" r="75%">
+      <stop offset="0" stop-color="#0A1B33"/>
+      <stop offset="0.55" stop-color="#050D1A"/>
+      <stop offset="1" stop-color="#02050B"/>
+    </radialGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#38BDF8" stroke-opacity="0.055" stroke-width="1"/>
+    </pattern>
+    <linearGradient id="titleGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#7DD3FC"/>
+      <stop offset="0.5" stop-color="#E0F2FE"/>
+      <stop offset="1" stop-color="#34D399"/>
+    </linearGradient>
+    <radialGradient id="globeBody" cx="42%" cy="34%" r="72%">
+      <stop offset="0" stop-color="#1B5E86"/>
+      <stop offset="0.42" stop-color="#0C2F52"/>
+      <stop offset="1" stop-color="#030C18"/>
+    </radialGradient>
+    <radialGradient id="globeHalo" cx="50%" cy="50%" r="50%">
+      <stop offset="0.55" stop-color="#38BDF8" stop-opacity="0"/>
+      <stop offset="0.82" stop-color="#38BDF8" stop-opacity="0.26"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="arcGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#34D399"/>
+      <stop offset="1" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="panelTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.10"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="areaFill" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#38BDF8" stop-opacity="0.32"/>
+      <stop offset="1" stop-color="#38BDF8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="ctaGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#0EA5E9"/>
+      <stop offset="1" stop-color="#22C55E"/>
+    </linearGradient>
+    <linearGradient id="barGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#34D399"/>
+    </linearGradient>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
+      <feGaussianBlur stdDeviation="12" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <clipPath id="globeClip"><circle cx="960" cy="486" r="238"/></clipPath>
+    <style>
+      .sans { font-family: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif; }
+      .mono { font-family: "JetBrains Mono", "IBM Plex Mono", Consolas, monospace; }
+      .p-title { font-size: 14px; font-weight: 600; fill: #E6F4FF; letter-spacing: 0.5px; }
+      .p-cap { font-size: 9px; fill: #5E7FA5; letter-spacing: 2.2px; }
+      .label { font-size: 10.5px; fill: #9EB8D6; }
+      .muted { font-size: 10px; fill: #62809F; }
+      .val { font-size: 22px; font-weight: 700; fill: #E6F4FF; }
+      .chip { font-size: 10px; fill: #C9DDF2; }
+      .tiny { font-size: 9px; fill: #6C8EB0; }
+      .panel { fill: rgba(7, 19, 36, 0.78); stroke: rgba(56, 189, 248, 0.26); stroke-width: 1; }
+      .panel-accent { fill: none; stroke: rgba(56, 189, 248, 0.65); stroke-width: 2; }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect width="1920" height="1080" fill="url(#bg)"/>
+  <rect width="1920" height="1080" fill="url(#grid)"/>
+  <rect x="0" y="0" width="1920" height="72" fill="#040B16" opacity="0.86"/>
+  <line x1="0" y1="72" x2="1920" y2="72" stroke="#38BDF8" stroke-opacity="0.28"/>
+
+  <!-- Top bar -->
+  <g>
+    <rect x="28" y="18" width="36" height="36" rx="9" fill="none" stroke="#38BDF8" stroke-opacity="0.7"/>
+    <path d="M46 23l11 6.3v12.4L46 48l-11-6.3V29.3z" fill="none" stroke="#34D399" stroke-width="1.5"/>
+    <path d="M46 29l6 3.4v7L46 43l-6-3.6v-7z" fill="#38BDF8" opacity="0.65"/>
+    <text x="78" y="34" class="sans" font-size="19" font-weight="700" fill="url(#titleGrad)" letter-spacing="2">港华智慧能源 · 全球能源投资全息舱</text>
+    <text x="79" y="53" class="sans p-cap" letter-spacing="3.2">TOWNGAS SMART ENERGY · GLOBAL ENERGY INVESTMENT HOLO-DECK</text>
+
+    <!-- Center nav -->
+    <g class="sans">
+      <text x="742" y="42" font-size="13" font-weight="600" fill="#E6F4FF">投资总览</text>
+      <rect x="736" y="55" width="58" height="2" rx="1" fill="#38BDF8"/>
+      <text x="822" y="42" font-size="13" fill="#7C99B8">板块竞标</text>
+      <text x="908" y="42" font-size="13" fill="#7C99B8">节能托管</text>
+      <text x="994" y="42" font-size="13" fill="#7C99B8">全球情报</text>
+      <text x="1080" y="42" font-size="13" fill="#7C99B8">我的持仓</text>
+    </g>
+
+    <!-- Right status -->
+    <g class="sans">
+      <circle cx="1358" cy="36" r="4" fill="#34D399" filter="url(#glow)"/>
+      <text x="1370" y="40" class="muted" fill="#9EB8D6">ES-77 在线</text>
+      <circle cx="1456" cy="36" r="4" fill="#38BDF8" filter="url(#glow)"/>
+      <text x="1468" y="40" class="muted" fill="#9EB8D6">WORLD INTEL · 在线</text>
+      <text x="1620" y="40" class="mono" font-size="12" fill="#C9DDF2">2026-12-15 03:55:00</text>
+      <rect x="1770" y="24" width="86" height="26" rx="13" fill="#0B233F" stroke="#38BDF8" stroke-opacity="0.4"/>
+      <text x="1780" y="41" class="mono" font-size="10.5" fill="#7DD3FC">128,460 P</text>
+      <circle cx="1882" cy="37" r="14" fill="#10304F" stroke="#38BDF8" stroke-opacity="0.5"/>
+      <text x="1876" y="42" class="sans" font-size="12" fill="#C9DDF2">港</text>
+    </g>
+  </g>
+
+  <!-- ============ LEFT COLUMN ============ -->
+  <!-- P1 全球情报流 -->
+  <g>
+    <rect x="28" y="92" width="328" height="252" rx="8" class="panel"/>
+    <rect x="28" y="92" width="328" height="34" rx="8" fill="url(#panelTop)"/>
+    <path d="M28 100 L28 92 L36 92 M348 92 L356 92 L356 100" class="panel-accent" fill="none"/>
+    <path d="M42 101l4-3 4 3-4 3z" fill="#38BDF8"/>
+    <text x="56" y="114" class="sans p-title">全球情报流</text>
+    <text x="342" y="113" text-anchor="end" class="sans p-cap">WORLD INTEL</text>
+    <g class="sans">
+      <rect x="42" y="136" width="300" height="40" rx="5" fill="#0B1E35" stroke="#F43F5E" stroke-opacity="0.4"/>
+      <rect x="50" y="144" width="42" height="16" rx="3" fill="#F43F5E" fill-opacity="0.18"/>
+      <text x="56" y="156" fill="#FDA4AF" font-size="9.5">航运风险</text>
+      <text x="98" y="156" fill="#E6F4FF" font-size="10.5">红海航线中断 · 强度 ●●●</text>
+      <text x="98" y="170" class="muted">影响：多能联供 / 绿电　参考修正 −4.0%</text>
+
+      <rect x="42" y="182" width="300" height="40" rx="5" fill="#0B1E35" stroke="#34D399" stroke-opacity="0.35"/>
+      <rect x="50" y="190" width="42" height="16" rx="3" fill="#34D399" fill-opacity="0.16"/>
+      <text x="56" y="202" fill="#6EE7B7" font-size="9.5">碳市场</text>
+      <text x="98" y="202" fill="#E6F4FF" font-size="10.5">全国碳价上行 · 强度 ●●</text>
+      <text x="98" y="216" class="muted">影响：碳资产 / 绿电 / 光伏　参考修正 +4.0%</text>
+
+      <rect x="42" y="228" width="300" height="40" rx="5" fill="#0B1E35" stroke="#F59E0B" stroke-opacity="0.35"/>
+      <rect x="50" y="236" width="42" height="16" rx="3" fill="#F59E0B" fill-opacity="0.16"/>
+      <text x="56" y="248" fill="#FCD34D" font-size="9.5">能源价格</text>
+      <text x="98" y="248" fill="#E6F4FF" font-size="10.5">LNG 现货波动 · 强度 ●</text>
+      <text x="98" y="262" class="muted">影响：多能联供 / 供热　参考修正 −2.0%</text>
+
+      <rect x="42" y="274" width="300" height="40" rx="5" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.28"/>
+      <rect x="50" y="282" width="42" height="16" rx="3" fill="#38BDF8" fill-opacity="0.14"/>
+      <text x="56" y="294" fill="#7DD3FC" font-size="9.5">电力市场</text>
+      <text x="98" y="294" fill="#E6F4FF" font-size="10.5">峰谷价差扩大 · 强度 ●●</text>
+      <text x="98" y="308" class="muted">影响：储能 / 虚拟电厂　参考修正 +4.0%</text>
+    </g>
+    <text x="42" y="334" class="sans tiny">来源：运营情报 3 · 市场适配 1 · 静态兜底 0　更新 03:54</text>
+  </g>
+
+  <!-- P2 本期竞标榜 -->
+  <g>
+    <rect x="28" y="360" width="328" height="300" rx="8" class="panel"/>
+    <rect x="28" y="360" width="328" height="34" rx="8" fill="url(#panelTop)"/>
+    <path d="M28 368 L28 360 L36 360 M348 360 L356 360 L356 368" class="panel-accent" fill="none"/>
+    <path d="M42 369l4-3 4 3-4 3z" fill="#38BDF8"/>
+    <text x="56" y="382" class="sans p-title">本期竞标榜 · 10 选 5</text>
+    <text x="342" y="381" text-anchor="end" class="sans p-cap">SECTORS</text>
+    <g class="sans">
+      <text x="42" y="414" class="mono" font-size="10.5" fill="#7DD3FC">5m-20261215-0355</text>
+      <rect x="190" y="402" width="66" height="18" rx="9" fill="#22C55E" fill-opacity="0.16" stroke="#34D399" stroke-opacity="0.5"/>
+      <text x="199" y="415" font-size="9.5" fill="#6EE7B7">竞标中</text>
+      <text x="342" y="415" text-anchor="end" class="mono" font-size="12" fill="#FCD34D">封盘 02:47</text>
+
+      <!-- ranking rows -->
+      <g>
+        <text x="42" y="444" class="mono" font-size="10" fill="#FCD34D">01</text><text x="66" y="444" font-size="11" fill="#E6F4FF">光伏发电</text>
+        <rect x="150" y="435" width="144" height="5" rx="2.5" fill="#0E2742"/><rect x="150" y="435" width="132" height="5" rx="2.5" fill="url(#barGrad)"/>
+        <text x="342" y="445" text-anchor="end" class="mono" font-size="10.5" fill="#34D399">+3.4</text>
+
+        <text x="42" y="472" class="mono" font-size="10" fill="#9EB8D6">02</text><text x="66" y="472" font-size="11" fill="#C9DDF2">储能调峰</text>
+        <rect x="150" y="463" width="144" height="5" rx="2.5" fill="#0E2742"/><rect x="150" y="463" width="118" height="5" rx="2.5" fill="url(#barGrad)"/>
+        <text x="342" y="473" text-anchor="end" class="mono" font-size="10.5" fill="#34D399">+2.9</text>
+
+        <text x="42" y="500" class="mono" font-size="10" fill="#9EB8D6">03</text><text x="66" y="500" font-size="11" fill="#C9DDF2">绿电交易</text>
+        <rect x="150" y="491" width="144" height="5" rx="2.5" fill="#0E2742"/><rect x="150" y="491" width="104" height="5" rx="2.5" fill="url(#barGrad)"/>
+        <text x="342" y="501" text-anchor="end" class="mono" font-size="10.5" fill="#34D399">+2.4</text>
+
+        <text x="42" y="528" class="mono" font-size="10" fill="#9EB8D6">04</text><text x="66" y="528" font-size="11" fill="#C9DDF2">虚拟电厂</text>
+        <rect x="150" y="519" width="144" height="5" rx="2.5" fill="#0E2742"/><rect x="150" y="519" width="92" height="5" rx="2.5" fill="url(#barGrad)"/>
+        <text x="342" y="529" text-anchor="end" class="mono" font-size="10.5" fill="#34D399">+2.1</text>
+
+        <text x="42" y="556" class="mono" font-size="10" fill="#9EB8D6">05</text><text x="66" y="556" font-size="11" fill="#C9DDF2">碳资产</text>
+        <rect x="150" y="547" width="144" height="5" rx="2.5" fill="#0E2742"/><rect x="150" y="547" width="80" height="5" rx="2.5" fill="url(#barGrad)"/>
+        <text x="342" y="557" text-anchor="end" class="mono" font-size="10.5" fill="#34D399">+1.8</text>
+
+        <text x="42" y="584" class="mono" font-size="10" fill="#5E7FA5">06</text><text x="66" y="584" font-size="11" fill="#7C99B8">柔性负荷</text>
+        <rect x="150" y="575" width="144" height="5" rx="2.5" fill="#0E2742"/><rect x="150" y="575" width="64" height="5" rx="2.5" fill="#2B5B82"/>
+        <text x="342" y="585" text-anchor="end" class="mono" font-size="10.5" fill="#9EB8D6">+1.2</text>
+
+        <text x="42" y="612" class="mono" font-size="10" fill="#5E7FA5">07</text><text x="66" y="612" font-size="11" fill="#7C99B8">多能联供</text>
+        <rect x="150" y="603" width="144" height="5" rx="2.5" fill="#0E2742"/><rect x="150" y="603" width="48" height="5" rx="2.5" fill="#2B5B82"/>
+        <text x="342" y="613" text-anchor="end" class="mono" font-size="10.5" fill="#9EB8D6">+0.7</text>
+
+        <text x="42" y="640" class="mono" font-size="10" fill="#5E7FA5">08</text><text x="66" y="640" font-size="11" fill="#7C99B8">综合能源指数</text>
+        <rect x="150" y="631" width="144" height="5" rx="2.5" fill="#0E2742"/><rect x="150" y="631" width="36" height="5" rx="2.5" fill="#2B5B82"/>
+        <text x="342" y="641" text-anchor="end" class="mono" font-size="10.5" fill="#9EB8D6">+0.4</text>
+      </g>
+      <text x="42" y="654" class="sans tiny">前 5 名中标 · 命中返还 ×1.95 · 封盘前 30s 停止提交</text>
+    </g>
+  </g>
+
+  <!-- P3 综合能源指数 -->
+  <g>
+    <rect x="28" y="676" width="328" height="332" rx="8" class="panel"/>
+    <rect x="28" y="676" width="328" height="34" rx="8" fill="url(#panelTop)"/>
+    <path d="M28 684 L28 676 L36 676 M348 676 L356 676 L356 684" class="panel-accent" fill="none"/>
+    <path d="M42 685l4-3 4 3-4 3z" fill="#38BDF8"/>
+    <text x="56" y="698" class="sans p-title">综合能源指数 · 全球市场信号</text>
+    <text x="342" y="697" text-anchor="end" class="sans p-cap">EEI · MACRO</text>
+    <text x="42" y="740" class="mono" font-size="30" font-weight="700" fill="#E6F4FF">6.8</text>
+    <text x="118" y="738" class="sans label">点</text>
+    <text x="146" y="738" class="mono" font-size="12" fill="#34D399">+1.2 较上期</text>
+    <text x="342" y="738" text-anchor="end" class="sans tiny">近 60 期</text>
+
+    <!-- line chart -->
+    <g>
+      <rect x="42" y="756" width="300" height="112" rx="4" fill="#071A30" stroke="#1C4B72" stroke-opacity="0.5"/>
+      <path d="M42 852 L42 830 L66 822 L90 834 L114 812 L138 818 L162 798 L186 806 L210 784 L234 792 L258 772 L282 782 L306 760 L330 768 L342 756 L342 868 L42 868 Z" fill="url(#areaFill)"/>
+      <polyline points="42,830 66,822 90,834 114,812 138,818 162,798 186,806 210,784 234,792 258,772 282,782 306,760 330,768 342,756" fill="none" stroke="#38BDF8" stroke-width="2" filter="url(#glow)"/>
+      <circle cx="342" cy="756" r="4" fill="#34D399" filter="url(#glow)"/>
+      <line x1="42" y1="790" x2="342" y2="790" stroke="#38BDF8" stroke-opacity="0.16" stroke-dasharray="3 4"/>
+      <line x1="42" y1="830" x2="342" y2="830" stroke="#38BDF8" stroke-opacity="0.16" stroke-dasharray="3 4"/>
+      <line x1="42" y1="866" x2="342" y2="866" stroke="#38BDF8" stroke-opacity="0.25"/>
+    </g>
+
+    <!-- mini market tiles -->
+    <g class="sans">
+      <rect x="42" y="880" width="70" height="56" rx="5" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <text x="50" y="896" class="muted">原油</text><text x="50" y="914" class="mono" font-size="12" fill="#E6F4FF">78.4</text><text x="50" y="929" class="mono" font-size="9" fill="#34D399">+0.8%</text>
+      <rect x="119" y="880" width="70" height="56" rx="5" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <text x="127" y="896" class="muted">天然气</text><text x="127" y="914" class="mono" font-size="12" fill="#E6F4FF">3.12</text><text x="127" y="929" class="mono" font-size="9" fill="#F43F5E">−1.4%</text>
+      <rect x="196" y="880" width="70" height="56" rx="5" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <text x="204" y="896" class="muted">碳价</text><text x="204" y="914" class="mono" font-size="12" fill="#E6F4FF">104.6</text><text x="204" y="929" class="mono" font-size="9" fill="#34D399">+2.1%</text>
+      <rect x="273" y="880" width="70" height="56" rx="5" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <text x="281" y="896" class="muted">绿电溢价</text><text x="281" y="914" class="mono" font-size="12" fill="#E6F4FF">62.0</text><text x="281" y="929" class="mono" font-size="9" fill="#34D399">+0.6%</text>
+    </g>
+    <text x="42" y="962" class="sans tiny">口径：EEI 来自 car_results · 市场信号来自情报服务 · 缺失显示“—”</text>
+    <text x="42" y="990" class="sans tiny" fill="#5E7FA5">数据源：/api/car/history · /api/rounds/current · /api/world-intel</text>
+  </g>
+
+  <!-- ============ CENTER STAGE ============ -->
+  <g>
+    <rect x="372" y="92" width="1176" height="916" rx="10" fill="#040C18" fill-opacity="0.55" stroke="#38BDF8" stroke-opacity="0.18"/>
+    <!-- stage corner brackets -->
+    <path d="M372 116 L372 92 L396 92 M1524 92 L1548 92 L1548 116 M372 984 L372 1008 L396 1008 M1524 1008 L1548 1008 L1548 984" fill="none" stroke="#38BDF8" stroke-opacity="0.6" stroke-width="2"/>
+
+    <!-- stage header -->
+    <text x="960" y="124" text-anchor="middle" class="sans" font-size="17" font-weight="600" fill="#E6F4FF" letter-spacing="4">全 球 能 源 流 全 息 沙 盘</text>
+    <text x="960" y="142" text-anchor="middle" class="sans p-cap" letter-spacing="3.2">HOLOGRAPHIC ENERGY FLOW · GLOBAL INTELLIGENCE · PROJECT NODES</text>
+
+    <!-- layer toggles -->
+    <g class="sans">
+      <rect x="396" y="120" width="220" height="28" rx="14" fill="#07172B" stroke="#38BDF8" stroke-opacity="0.28"/>
+      <rect x="399" y="123" width="52" height="22" rx="11" fill="#0E3A5C" stroke="#38BDF8" stroke-opacity="0.5"/>
+      <text x="413" y="138" class="chip" fill="#7DD3FC">能源流</text>
+      <text x="465" y="138" class="chip">资金流</text>
+      <text x="517" y="138" class="chip">风险热力</text>
+      <text x="572" y="138" class="chip">园区</text>
+    </g>
+    <g class="sans">
+      <rect x="1396" y="120" width="128" height="28" rx="14" fill="#07172B" stroke="#38BDF8" stroke-opacity="0.28"/>
+      <circle cx="1414" cy="134" r="3.5" fill="#34D399"/>
+      <text x="1424" y="138" class="tiny" fill="#9EB8D6">实时轮播 · 自动旋转</text>
+    </g>
+
+    <!-- Halo & globe -->
+    <circle cx="960" cy="486" r="330" fill="url(#globeHalo)"/>
+    <circle cx="960" cy="486" r="238" fill="url(#globeBody)" stroke="#38BDF8" stroke-opacity="0.55" stroke-width="1.4" filter="url(#glow)"/>
+    <circle cx="960" cy="486" r="254" fill="none" stroke="#38BDF8" stroke-opacity="0.28" stroke-dasharray="2 8"/>
+    <circle cx="960" cy="486" r="286" fill="none" stroke="#38BDF8" stroke-opacity="0.16"/>
+    <path d="M700 348 A286 286 0 0 1 1220 348" fill="none" stroke="#34D399" stroke-opacity="0.35" stroke-width="1.5"/>
+
+    <!-- Earth stylized landmasses -->
+    <g clip-path="url(#globeClip)" opacity="0.85">
+      <!-- Eurasia -->
+      <path d="M820 372 Q880 320 990 332 Q1080 330 1132 388 Q1150 430 1100 462 Q1060 480 1012 468 Q974 498 928 478 Q884 492 850 452 Q808 420 820 372 Z" fill="#1B5B7A" fill-opacity="0.5" stroke="#56C5F0" stroke-opacity="0.42" stroke-width="1"/>
+      <!-- Africa -->
+      <path d="M890 474 Q930 462 966 494 Q980 548 950 606 Q920 636 896 602 Q862 552 874 508 Z" fill="#1B5B7A" fill-opacity="0.42" stroke="#56C5F0" stroke-opacity="0.34" stroke-width="1"/>
+      <!-- Australia -->
+      <path d="M1036 572 Q1084 560 1112 592 Q1116 630 1080 650 Q1038 646 1024 612 Z" fill="#1B5B7A" fill-opacity="0.42" stroke="#56C5F0" stroke-opacity="0.34" stroke-width="1"/>
+      <!-- Americas -->
+      <path d="M720 322 Q764 282 812 306 Q840 348 804 388 Q774 410 742 388 Q700 362 720 322 Z" fill="#1B5B7A" fill-opacity="0.36" stroke="#56C5F0" stroke-opacity="0.3" stroke-width="1"/>
+      <path d="M760 420 Q804 420 812 470 Q808 546 770 602 Q740 574 734 506 Q728 452 760 420 Z" fill="#1B5B7A" fill-opacity="0.36" stroke="#56C5F0" stroke-opacity="0.3" stroke-width="1"/>
+      <!-- China highlight -->
+      <path d="M1012 430 Q1044 410 1082 424 Q1114 444 1108 480 Q1080 504 1042 492 Q1010 476 1012 430 Z" fill="#D9A45B" fill-opacity="0.62" stroke="#FCD34D" stroke-opacity="0.9" stroke-width="1.4" filter="url(#glow)"/>
+      <!-- graticule -->
+      <ellipse cx="960" cy="486" rx="238" ry="238" fill="none" stroke="#7DD3FC" stroke-opacity="0.16"/>
+      <ellipse cx="960" cy="486" rx="180" ry="238" fill="none" stroke="#7DD3FC" stroke-opacity="0.14"/>
+      <ellipse cx="960" cy="486" rx="110" ry="238" fill="none" stroke="#7DD3FC" stroke-opacity="0.12"/>
+      <ellipse cx="960" cy="486" rx="42" ry="238" fill="none" stroke="#7DD3FC" stroke-opacity="0.1"/>
+      <ellipse cx="960" cy="486" rx="238" ry="62" fill="none" stroke="#7DD3FC" stroke-opacity="0.14"/>
+      <ellipse cx="960" cy="486" rx="238" ry="132" fill="none" stroke="#7DD3FC" stroke-opacity="0.12"/>
+      <ellipse cx="960" cy="486" rx="238" ry="196" fill="none" stroke="#7DD3FC" stroke-opacity="0.12"/>
+    </g>
+
+    <!-- Flow arcs -->
+    <g fill="none" stroke-linecap="round">
+      <path d="M1052 446 Q1110 380 1196 392" stroke="url(#arcGrad)" stroke-width="2" filter="url(#glow)"/>
+      <path d="M1060 470 Q1150 470 1216 512" stroke="url(#arcGrad)" stroke-width="1.8" filter="url(#glow)"/>
+      <path d="M1030 448 Q940 350 842 398" stroke="url(#arcGrad)" stroke-width="1.8" filter="url(#glow)"/>
+      <path d="M1062 492 Q1096 552 1032 606" stroke="url(#arcGrad)" stroke-width="1.6" filter="url(#glow)"/>
+      <path d="M1024 456 Q900 430 800 470" stroke="#38BDF8" stroke-opacity="0.75" stroke-width="1.5" stroke-dasharray="5 6"/>
+    </g>
+
+    <!-- Nodes and labels -->
+    <g class="sans">
+      <circle cx="1052" cy="446" r="7" fill="#FCD34D" filter="url(#softGlow)"/>
+      <circle cx="1052" cy="446" r="15" fill="none" stroke="#FCD34D" stroke-opacity="0.55"/>
+      <rect x="1070" y="426" width="112" height="34" rx="5" fill="#0B233F" fill-opacity="0.92" stroke="#FCD34D" stroke-opacity="0.5"/>
+      <text x="1080" y="441" font-size="10" fill="#E6F4FF">杭州萧山 · 零碳园区</text>
+      <text x="1080" y="454" class="mono" font-size="9" fill="#6EE7B7">运行 · 光伏/储能/群控</text>
+
+      <circle cx="1018" cy="482" r="6" fill="#34D399" filter="url(#softGlow)"/>
+      <rect x="1034" y="490" width="118" height="30" rx="5" fill="#0B233F" fill-opacity="0.92" stroke="#34D399" stroke-opacity="0.45"/>
+      <text x="1043" y="504" font-size="10" fill="#E6F4FF">深圳前海 · 楼宇群</text>
+      <text x="1043" y="516" class="mono" font-size="8.5" fill="#7DD3FC">虚拟电厂 · 运行</text>
+
+      <circle cx="1196" cy="392" r="5" fill="#38BDF8" filter="url(#softGlow)"/>
+      <rect x="1210" y="378" width="106" height="28" rx="5" fill="#0B233F" fill-opacity="0.92" stroke="#38BDF8" stroke-opacity="0.4"/>
+      <text x="1219" y="396" font-size="10" fill="#C9DDF2">欧洲 · 碳市场枢纽</text>
+
+      <circle cx="842" cy="398" r="5" fill="#38BDF8" filter="url(#softGlow)"/>
+      <rect x="690" y="384" width="134" height="28" rx="5" fill="#0B233F" fill-opacity="0.92" stroke="#38BDF8" stroke-opacity="0.4"/>
+      <text x="699" y="402" font-size="10" fill="#C9DDF2">中东 · LNG / 航运风险</text>
+
+      <circle cx="1216" cy="512" r="5" fill="#38BDF8" filter="url(#softGlow)"/>
+      <rect x="1232" y="500" width="120" height="28" rx="5" fill="#0B233F" fill-opacity="0.92" stroke="#38BDF8" stroke-opacity="0.4"/>
+      <text x="1241" y="518" font-size="10" fill="#C9DDF2">上海洋山港 · 航运枢纽</text>
+
+      <!-- risk hotspot -->
+      <circle cx="906" cy="500" r="18" fill="#F43F5E" fill-opacity="0.12" stroke="#F43F5E" stroke-opacity="0.55" stroke-dasharray="3 3"/>
+      <circle cx="906" cy="500" r="5" fill="#F43F5E" filter="url(#softGlow)"/>
+    </g>
+
+    <!-- Floating detail callout card -->
+    <g>
+      <rect x="1178" y="560" width="336" height="172" rx="8" fill="#071528" fill-opacity="0.94" stroke="#38BDF8" stroke-opacity="0.55"/>
+      <rect x="1178" y="560" width="336" height="4" rx="2" fill="url(#ctaGrad)"/>
+      <text x="1194" y="584" class="sans" font-size="12" font-weight="600" fill="#E6F4FF">节点详情 · 红海航运风险</text>
+      <rect x="1440" y="572" width="58" height="18" rx="9" fill="#F43F5E" fill-opacity="0.18" stroke="#F43F5E" stroke-opacity="0.5"/>
+      <text x="1450" y="585" class="sans" font-size="9" fill="#FDA4AF">风险 · 强</text>
+      <text x="1194" y="606" class="sans tiny" fill="#9EB8D6">影响板块：多能联供 / 绿电　　对板块竞标参考修正 −4.0%</text>
+      <text x="1194" y="624" class="sans tiny" fill="#9EB8D6">关联托管：成都天府产业园　KPI 情景建议 met → near</text>
+      <line x1="1194" y1="636" x2="1498" y2="636" stroke="#38BDF8" stroke-opacity="0.18"/>
+      <text x="1194" y="656" class="sans tiny" fill="#6C8EB0">来源：运营情报 · observedAt 03:52 · 参考建议，不影响实际结算</text>
+      <rect x="1194" y="676" width="112" height="34" rx="6" fill="url(#ctaGrad)"/>
+      <text x="1214" y="697" class="sans" font-size="11" font-weight="600" fill="#03111F">在行动台参与竞标</text>
+      <rect x="1318" y="676" width="104" height="34" rx="6" fill="#0B233F" stroke="#38BDF8" stroke-opacity="0.4"/>
+      <text x="1338" y="697" class="sans" font-size="11" fill="#C9DDF2">查看推演画布</text>
+    </g>
+
+    <!-- Bottom KPI strip inside stage -->
+    <g class="sans">
+      <rect x="396" y="868" width="268" height="116" rx="8" fill="#071426" fill-opacity="0.86" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <text x="412" y="890" class="muted">本期期号</text>
+      <text x="412" y="922" class="mono" font-size="20" font-weight="700" fill="#E6F4FF">5m-20261215-0355</text>
+      <text x="412" y="960" class="tiny" fill="#6C8EB0">10 选 5 · 5 分钟一期 · 封盘 30s</text>
+
+      <rect x="674" y="868" width="268" height="116" rx="8" fill="#071426" fill-opacity="0.86" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <text x="690" y="890" class="muted">距封盘</text>
+      <text x="690" y="924" class="mono" font-size="28" font-weight="700" fill="#FCD34D">02:47</text>
+      <text x="690" y="960" class="tiny" fill="#6C8EB0">阶段：竞标中 · 服务器时间同步</text>
+
+      <rect x="952" y="868" width="268" height="116" rx="8" fill="#071426" fill-opacity="0.86" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <text x="968" y="890" class="muted">节能托管募集进度</text>
+      <text x="968" y="922" class="mono" font-size="22" font-weight="700" fill="#34D399">68.4%</text>
+      <rect x="968" y="938" width="236" height="6" rx="3" fill="#0E2742"/>
+      <rect x="968" y="938" width="161" height="6" rx="3" fill="url(#barGrad)"/>
+      <text x="968" y="964" class="tiny" fill="#6C8EB0">3 个托管项目 · 募集 68.4 / 100 万积分</text>
+
+      <rect x="1230" y="868" width="294" height="116" rx="8" fill="#071426" fill-opacity="0.86" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <text x="1246" y="890" class="muted">情报 → 决策 映射</text>
+      <text x="1246" y="916" class="mono" font-size="12" fill="#7DD3FC">4 条有效情报 · 2 个板块受影响</text>
+      <text x="1246" y="938" class="tiny" fill="#9EB8D6">· 红海航运 → 多能联供/绿电 −4.0%</text>
+      <text x="1246" y="954" class="tiny" fill="#9EB8D6">· 碳价上行 → 碳资产/绿电/光伏 +4.0%</text>
+      <text x="1246" y="972" class="tiny" fill="#6C8EB0">来源：/api/world-intel · 60s 刷新</text>
+    </g>
+  </g>
+
+  <!-- ============ RIGHT COLUMN ============ -->
+  <!-- R1 投资行动台 -->
+  <g>
+    <rect x="1564" y="92" width="328" height="404" rx="8" class="panel"/>
+    <rect x="1564" y="92" width="328" height="34" rx="8" fill="url(#panelTop)"/>
+    <path d="M1564 100 L1564 92 L1572 92 M1884 92 L1892 92 L1892 100" class="panel-accent" fill="none"/>
+    <path d="M1578 101l4-3 4 3-4 3z" fill="#38BDF8"/>
+    <text x="1592" y="114" class="sans p-title">本期投资行动台</text>
+    <text x="1878" y="113" text-anchor="end" class="sans p-cap">TRADE DOCK</text>
+
+    <g class="sans">
+      <text x="1578" y="138" class="muted">选择板块（最多 5 个）</text>
+      <text x="1878" y="138" text-anchor="end" class="mono" font-size="10" fill="#7DD3FC">3 / 5 已选</text>
+
+      <!-- 2 x 5 sector chips -->
+      <g font-size="10">
+        <rect x="1578" y="148" width="56" height="30" rx="5" fill="#0E3A5C" stroke="#38BDF8" stroke-opacity="0.75"/>
+        <text x="1589" y="167" fill="#E6F4FF">光伏 ✓</text>
+        <rect x="1640" y="148" width="56" height="30" rx="5" fill="#0E3A5C" stroke="#38BDF8" stroke-opacity="0.75"/>
+        <text x="1651" y="167" fill="#E6F4FF">储能 ✓</text>
+        <rect x="1702" y="148" width="56" height="30" rx="5" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.25"/>
+        <text x="1713" y="167" fill="#9EB8D6">负荷</text>
+        <rect x="1764" y="148" width="56" height="30" rx="5" fill="#0E3A5C" stroke="#38BDF8" stroke-opacity="0.75"/>
+        <text x="1775" y="167" fill="#E6F4FF">绿电 ✓</text>
+        <rect x="1826" y="148" width="52" height="30" rx="5" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.25"/>
+        <text x="1837" y="167" fill="#9EB8D6">碳资产</text>
+
+        <rect x="1578" y="184" width="56" height="30" rx="5" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.25"/>
+        <text x="1586" y="203" fill="#9EB8D6">虚拟电厂</text>
+        <rect x="1640" y="184" width="56" height="30" rx="5" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.25"/>
+        <text x="1651" y="203" fill="#9EB8D6">能效</text>
+        <rect x="1702" y="184" width="56" height="30" rx="5" fill="#0B1E35" stroke="#F59E0B" stroke-opacity="0.5"/>
+        <text x="1713" y="203" fill="#FCD34D">多能联供</text>
+        <rect x="1764" y="184" width="56" height="30" rx="5" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.25"/>
+        <text x="1775" y="203" fill="#9EB8D6">供热</text>
+        <rect x="1826" y="184" width="52" height="30" rx="5" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.25"/>
+        <text x="1837" y="203" fill="#9EB8D6">综合</text>
+      </g>
+      <text x="1578" y="232" class="tiny" fill="#FCD34D">⚠ 多能联供受红海航运情报影响：参考修正 −4.0%（仅参考）</text>
+
+      <text x="1578" y="258" class="muted">每份份额（积分）</text>
+      <rect x="1578" y="266" width="154" height="36" rx="6" fill="#071A30" stroke="#38BDF8" stroke-opacity="0.35"/>
+      <text x="1590" y="289" class="mono" font-size="15" fill="#E6F4FF">1,000</text>
+      <text x="1700" y="288" class="tiny" fill="#6C8EB0">− 100 +</text>
+
+      <rect x="1578" y="316" width="300" height="58" rx="6" fill="#071A30" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <text x="1590" y="335" class="muted">合计保证金</text>
+      <text x="1866" y="335" text-anchor="end" class="mono" font-size="13" fill="#E6F4FF">3,000 积分</text>
+      <text x="1590" y="355" class="muted">全部命中可回</text>
+      <text x="1866" y="355" text-anchor="end" class="mono" font-size="13" fill="#34D399">5,850 积分（×1.95）</text>
+
+      <rect x="1578" y="388" width="300" height="44" rx="7" fill="url(#ctaGrad)" filter="url(#glow)"/>
+      <text x="1728" y="415" text-anchor="middle" font-size="13" font-weight="700" fill="#03111F">提交本期竞标 · 3 个板块 × 1,000</text>
+
+      <rect x="1578" y="442" width="144" height="34" rx="6" fill="#0B233F" stroke="#38BDF8" stroke-opacity="0.4"/>
+      <text x="1596" y="463" font-size="11" fill="#C9DDF2">打开推演画布</text>
+      <rect x="1734" y="442" width="144" height="34" rx="6" fill="#0B233F" stroke="#38BDF8" stroke-opacity="0.3"/>
+      <text x="1762" y="463" font-size="11" fill="#9EB8D6">前往完整交易台 →</text>
+      <text x="1578" y="488" class="tiny" fill="#6C8EB0">提交前确认 · 截止后不可修改 · 结算以平台口径为准</text>
+    </g>
+  </g>
+
+  <!-- R2 节能托管雷达 -->
+  <g>
+    <rect x="1564" y="512" width="328" height="228" rx="8" class="panel"/>
+    <rect x="1564" y="512" width="328" height="34" rx="8" fill="url(#panelTop)"/>
+    <path d="M1564 520 L1564 512 L1572 512 M1884 512 L1892 512 L1892 520" class="panel-accent" fill="none"/>
+    <path d="M1578 521l4-3 4 3-4 3z" fill="#38BDF8"/>
+    <text x="1592" y="534" class="sans p-title">节能托管项目雷达</text>
+    <text x="1878" y="533" text-anchor="end" class="sans p-cap">EMC</text>
+    <g class="sans">
+      <text x="1578" y="566" font-size="11" fill="#E6F4FF">杭州萧山 · 3 号厂房中央空调群控</text>
+      <text x="1878" y="566" text-anchor="end" class="mono" font-size="10" fill="#7DD3FC">83%</text>
+      <rect x="1578" y="574" width="300" height="5" rx="2.5" fill="#0E2742"/><rect x="1578" y="574" width="249" height="5" rx="2.5" fill="url(#barGrad)"/>
+      <text x="1578" y="594" class="tiny" fill="#6C8EB0">目标节能率 12% · 分成 70% · 90 天</text>
+
+      <text x="1578" y="622" font-size="11" fill="#E6F4FF">成都天府 · 2 号厂区屋顶光伏+储能</text>
+      <text x="1878" y="622" text-anchor="end" class="mono" font-size="10" fill="#7DD3FC">61%</text>
+      <rect x="1578" y="630" width="300" height="5" rx="2.5" fill="#0E2742"/><rect x="1578" y="630" width="183" height="5" rx="2.5" fill="url(#barGrad)"/>
+      <text x="1578" y="650" class="tiny" fill="#FCD34D">⚠ 关联情报：航运风险 → KPI 情景建议降档</text>
+
+      <text x="1578" y="678" font-size="11" fill="#E6F4FF">深圳前海 · 能源站冷冻站变频</text>
+      <text x="1878" y="678" text-anchor="end" class="mono" font-size="10" fill="#7DD3FC">47%</text>
+      <rect x="1578" y="686" width="300" height="5" rx="2.5" fill="#0E2742"/><rect x="1578" y="686" width="141" height="5" rx="2.5" fill="url(#barGrad)"/>
+      <text x="1578" y="706" class="tiny" fill="#6C8EB0">点击项目 → 沙盘定位 → 查看详情/认购深链</text>
+      <text x="1578" y="728" class="tiny" fill="#5E7FA5">数据：/api/invest/products · 60s 刷新</text>
+    </g>
+  </g>
+
+  <!-- R3 我的投资组合 -->
+  <g>
+    <rect x="1564" y="756" width="328" height="252" rx="8" class="panel"/>
+    <rect x="1564" y="756" width="328" height="34" rx="8" fill="url(#panelTop)"/>
+    <path d="M1564 764 L1564 756 L1572 756 M1884 756 L1892 756 L1892 764" class="panel-accent" fill="none"/>
+    <path d="M1578 765l4-3 4 3-4 3z" fill="#38BDF8"/>
+    <text x="1592" y="778" class="sans p-title">我的投资组合</text>
+    <text x="1878" y="777" text-anchor="end" class="sans p-cap">PORTFOLIO</text>
+    <g class="sans">
+      <rect x="1578" y="796" width="142" height="58" rx="6" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <text x="1588" y="813" class="muted">可用积分</text>
+      <text x="1588" y="838" class="mono" font-size="17" fill="#E6F4FF">128,460</text>
+      <rect x="1732" y="796" width="146" height="58" rx="6" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <text x="1742" y="813" class="muted">今日已用额度</text>
+      <text x="1742" y="838" class="mono" font-size="17" fill="#E6F4FF">3,000</text>
+
+      <rect x="1578" y="864" width="142" height="58" rx="6" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <text x="1588" y="881" class="muted">托管持仓本金</text>
+      <text x="1588" y="906" class="mono" font-size="17" fill="#E6F4FF">50,000</text>
+      <rect x="1732" y="864" width="146" height="58" rx="6" fill="#0B1E35" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <text x="1742" y="881" class="muted">累计分成</text>
+      <text x="1742" y="906" class="mono" font-size="17" fill="#34D399">3,280</text>
+
+      <text x="1578" y="946" class="muted">今日参与额度</text>
+      <text x="1878" y="946" text-anchor="end" class="mono" font-size="10" fill="#7DD3FC">3,000 / 50,000</text>
+      <rect x="1578" y="954" width="300" height="6" rx="3" fill="#0E2742"/><rect x="1578" y="954" width="32" height="6" rx="3" fill="url(#barGrad)"/>
+      <text x="1578" y="982" class="tiny" fill="#6C8EB0">未登录：显示登录引导，不显示账户数字</text>
+      <text x="1578" y="998" class="tiny" fill="#5E7FA5">数据：/api/invest/overview?period=5m · 5s 刷新</text>
+    </g>
+  </g>
+
+  <!-- Bottom dock -->
+  <g>
+    <rect x="0" y="1024" width="1920" height="56" fill="#040B16" opacity="0.92"/>
+    <line x1="0" y1="1024" x2="1920" y2="1024" stroke="#38BDF8" stroke-opacity="0.24"/>
+    <g class="sans">
+      <rect x="28" y="1036" width="52" height="30" rx="15" fill="#0E3A5C" stroke="#38BDF8" stroke-opacity="0.6"/>
+      <text x="43" y="1056" class="chip" fill="#7DD3FC">总览</text>
+      <text x="98" y="1056" class="chip">板块竞标</text>
+      <text x="166" y="1056" class="chip">节能托管</text>
+      <text x="234" y="1056" class="chip">全球情报</text>
+      <text x="302" y="1056" class="chip">我的持仓</text>
+
+      <rect x="392" y="1036" width="984" height="30" rx="15" fill="#07172B" stroke="#38BDF8" stroke-opacity="0.22"/>
+      <circle cx="412" cy="1051" r="4" fill="#F43F5E"/>
+      <text x="424" y="1056" class="sans" font-size="11" fill="#C9DDF2">情报 → 决策｜红海航运风险 → 多能联供 / 绿电 参考修正 −4.0%　·　碳价上行 → 碳资产 / 绿电 / 光伏 +4.0%　·　点击查看详情</text>
+
+      <text x="1892" y="1052" text-anchor="end" class="tiny" fill="#5E7FA5">情报建议值不构成收益承诺 · 结算以平台口径为准 · 03:55:00 更新</text>
+    </g>
+  </g>
+
+  <!-- Dimension notes -->
+  <g class="sans" opacity="0.9">
+    <text x="1904" y="88" text-anchor="end" class="tiny" fill="#4B6B8C">设计基准 1920×1080 · 左右栏 328px · 中栏 1176px · 栅格间距 16px · 安全边距 28px</text>
+  </g>
+</svg>

@@ -114,6 +114,7 @@ export async function investorOverview(userId: number) {
   const [sectorRow] = await db
     .select({
       bets: sql<number>`count(*)::int`,
+      settled: sql<number>`count(*) filter (where ${sectorBets.status} in ('won','lost'))::int`,
       hits: sql<number>`count(*) filter (where ${sectorBets.status} = 'won')::int`,
       staked: sql<number>`coalesce(sum(${sectorBets.stake}), 0)::int`,
       payout: sql<number>`coalesce(sum(${sectorBets.payout}), 0)::int`,
@@ -153,8 +154,12 @@ export async function investorOverview(userId: number) {
     },
     sector: {
       bets: Number(sectorRow?.bets ?? 0),
+      settledBets: Number(sectorRow?.settled ?? 0),
       hits: Number(sectorRow?.hits ?? 0),
-      hitRate: Number(sectorRow?.bets ?? 0) > 0 ? Number(sectorRow?.hits ?? 0) / Number(sectorRow?.bets ?? 1) : 0,
+      hitRate:
+        Number(sectorRow?.settled ?? 0) > 0
+          ? Number(sectorRow?.hits ?? 0) / Number(sectorRow?.settled ?? 1)
+          : 0,
       staked: Number(sectorRow?.staked ?? 0),
       payout: Number(sectorRow?.payout ?? 0),
       net: Number(sectorRow?.payout ?? 0) - Number(sectorRow?.staked ?? 0),

@@ -8,7 +8,9 @@ import { fmtInt } from "@/lib/format";
 import { Meter, Note, Panel, Pill, SectionHeading } from "./shared";
 import { HOSTING_STATUS_LABEL, RISK_LABEL, hostingStatusTone, riskTone } from "./labels";
 import { ProjectCover } from "./ProjectCover";
-import type { HostingCard } from "./types";
+import { IntelImpactBadge } from "./IntelImpact";
+import { HostingSimulator } from "./HostingSimulator";
+import type { HostingCard, HostingDetailProduct } from "./types";
 
 const FILTERS = [
   { key: "all", label: "全部" },
@@ -26,8 +28,39 @@ type FilterKey = (typeof FILTERS)[number]["key"];
  * 托管期限（锁多久）、募集进度（还差多少）、预计年化（满额达成的理论上限）。
  * 收益只来自真实节约电费，所以卡上不出现「保本保息 / 固定利息」这类说法。
  */
-export function HostingList({ hosting }: { hosting: HostingCard[] }) {
+export function HostingList({
+  hosting,
+  catalogProducts,
+}: {
+  hosting: HostingCard[];
+  catalogProducts?: HostingCard[];
+}) {
   const [filter, setFilter] = useState<FilterKey>("all");
+  const [selectedCodes, setSelectedCodes] = useState<string[]>([]);
+
+  const detailProducts: HostingDetailProduct[] = (catalogProducts ?? hosting).map((p) => ({
+    ...p,
+    baselineKwhMonth: 100_000,
+    unitPriceFen: 60,
+    targetRateBp: Math.round((p.targetRatePct * 100)),
+    investorShareBp: Math.round((p.investorSharePct * 100)),
+    hddRef: 0,
+    cddRef: 0,
+    alpha: 0.55,
+    beta: 0.35,
+    startAt: null,
+    endAt: null,
+    createdAt: new Date().toISOString(),
+  }));
+
+  const toggleCode = (code: string) => {
+    setSelectedCodes((prev) => {
+      if (prev.includes(code)) return prev.filter((c) => c !== code);
+      if (prev.length >= 3) return prev;
+      return [...prev, code];
+    });
+  };
+
 
   const rows = filter === "all" ? hosting : hosting.filter((item) => item.status === filter);
   const funding = hosting.filter((item) => item.status === "funding").length;
@@ -118,7 +151,10 @@ export function HostingList({ hosting }: { hosting: HostingCard[] }) {
                 </div>
 
                 <div className="flex flex-1 flex-col p-4">
-                  <h3 className="truncate text-[13px] font-semibold text-text-1">{item.name}</h3>
+                  <h3 className="truncate text-[13px] font-semibold text-text-1">
+                    {item.name}
+                    <IntelImpactBadge hostingCode={item.code} className="ml-1.5 inline-flex" />
+                  </h3>
                   <div className="mt-0.5 truncate text-[10px] text-text-3">{item.siteName}</div>
                   <p className="mt-2 line-clamp-2 min-h-[28px] text-[11px] leading-relaxed text-text-3">
                     {item.tagline || "园区节能改造项目，按真实节约电费分成。"}
@@ -186,6 +222,17 @@ export function HostingList({ hosting }: { hosting: HostingCard[] }) {
         预计年化 = 目标节能率 × 投资人分成 × 12 / 托管期限，是按「满额达成且节能考核达标」推算的理论上限，
         不含 80% / 50% 计提折扣，也不构成收益承诺。{COPY.platform.disclaimer}
       </Note>
+
+      {detailProducts.length >= 2 ? (
+        <HostingSimulator
+          products={detailProducts}
+          currentProduct={detailProducts[0]}
+          amount={0}
+          onAmountChange={() => {}}
+          selectedCodes={selectedCodes}
+          onToggleCode={toggleCode}
+        />
+      ) : null}
     </div>
   );
 }

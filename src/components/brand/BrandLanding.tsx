@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "@/components/Shell";
@@ -75,8 +75,8 @@ function StatValue({ value }: { value: string }) {
 export function BrandLanding() {
   const { data } = useSession();
   const me = data?.data ?? null;
-  const platformHref = me ? "/signal" : "/login";
-  const platformLabel = me ? "進入交易平台" : "登入 / 註冊";
+  const platformHref = me ? "/signal" : "/login?next=%2Fsignal";
+  const platformLabel = me ? "進入投資全息艙" : "登入 / 註冊";
 
   const reduce = useReducedMotion();
   const [solid, setSolid] = useState(false);

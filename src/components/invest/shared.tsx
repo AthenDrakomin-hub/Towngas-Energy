@@ -46,29 +46,50 @@ const TONE_FILL: Record<Tone, string> = {
   mute: "bg-text-4",
 };
 
-/** 卡片容器：企业报告里的「白纸方块」 */
+/**
+ * 卡片容器：企业报告里的「白纸方块」
+ * variant="holographic" 时切换成深色沙盘面板（半透明毛玻璃 + 四角 L 形装饰）
+ */
 export function Panel({
   children,
   className,
   padded = true,
   as = "section",
+  variant = "default",
 }: {
   children: ReactNode;
   className?: string;
   padded?: boolean;
   as?: "section" | "div" | "article";
+  variant?: "default" | "holographic";
 }) {
   const Tag = as;
+  const isHolo = variant === "holographic";
   return (
     <Tag
       className={clsx(
-        "rounded-[14px] border border-line bg-bg-1",
-        "shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
+        isHolo
+          ? "relative overflow-hidden rounded-[16px] border border-primary/30 bg-[#05070d]/85 shadow-[0_0_32px_rgba(26,111,180,0.12)] backdrop-blur-[12px]"
+          : "rounded-[14px] border border-line bg-bg-1",
+        !isHolo && "shadow-[0_1px_2px_rgba(16,24,40,0.04)]",
         padded && "p-4 sm:p-5",
         className,
       )}
     >
-      {children}
+      {isHolo ? (
+        <>
+          {/* 四角 L 形装饰 */}
+          <span className="pointer-events-none absolute left-0 top-0 h-4 w-4 border-l-2 border-t-2 border-primary/50" aria-hidden />
+          <span className="pointer-events-none absolute right-0 top-0 h-4 w-4 border-r-2 border-t-2 border-primary/50" aria-hidden />
+          <span className="pointer-events-none absolute bottom-0 left-0 h-4 w-4 border-b-2 border-l-2 border-primary/50" aria-hidden />
+          <span className="pointer-events-none absolute bottom-0 right-0 h-4 w-4 border-b-2 border-r-2 border-primary/50" aria-hidden />
+          {/* 扫描线 */}
+          <span className="holo-scan-line pointer-events-none absolute inset-x-0 h-px bg-gradient-to-r from-transparent via-primary/40 to-transparent" aria-hidden />
+          {children}
+        </>
+      ) : (
+        children
+      )}
     </Tag>
   );
 }

@@ -16,6 +16,17 @@ tsconfig.tsbuildinfo
 .env.local
 .env.*.local
 
+# 密钥与证书
+*.key
+*.pem
+*.p12
+*.pfx
+*.jks
+id_rsa*
+*.cer
+*.crt
+Thumbs.db
+
 # 数据库
 drizzle/
 *.db
@@ -55,6 +66,7 @@ config-agent.js
 
 # 品牌页自检产物
 .taste-skill/
+.perfection/
 brand_dev.log
 
 # 竞品公众号抓取素材（53MB，不随仓库分发）

@@ -1,4 +1,4 @@
-﻿import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { accounts, carResults, rounds, sectorBets } from "@/db/schema";
 import { getConfig } from "./config";
@@ -261,6 +261,9 @@ export async function sectorSnapshot(roundId: number, userId?: number) {
   const now = Date.now();
   const bettingEnd = round.startTime.getTime() + BETTING_SEC * 1000;
   const drawAt = round.settleTime.getTime();
+  /** 绝对时间戳：前端用 serverTime 校准本地时钟后自行倒计时，避免 3s 轮询造成读数停滞 */
+  const lockAtIso = new Date(bettingEnd).toISOString();
+  const drawAtIso = new Date(drawAt).toISOString();
 
   const myBets = userId
     ? await db
@@ -282,6 +285,8 @@ export async function sectorSnapshot(roundId: number, userId?: number) {
     phase,
     secondsToLock: Math.max(0, Math.ceil((bettingEnd - now) / 1000)),
     secondsToDraw: Math.max(0, Math.ceil((drawAt - now) / 1000)),
+    lockAt: lockAtIso,
+    drawAt: drawAtIso,
     drawMs: round.drawMs ?? null,
     ranking,
     winners,

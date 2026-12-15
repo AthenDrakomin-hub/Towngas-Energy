@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { LoginSequence } from "@/components/login/LoginSequence";
+import { safeNextPath } from "@/lib/safe-next";
 import styles from "./login.module.css";
 
 const COPY = {
@@ -232,7 +233,13 @@ export default function LoginPage() {
         }
         const role = json.data.role ?? "user";
         const staff = ["super", "admin", "ops", "finance"].includes(role);
-        router.push(staff ? "/admin" : "/signal");
+        let nextPath = "/signal";
+        try {
+          nextPath = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+        } catch {
+          nextPath = "/signal";
+        }
+        router.push(staff ? "/admin" : nextPath);
         router.refresh();
         return;
       }
