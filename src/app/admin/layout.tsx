@@ -10,12 +10,14 @@ import { hasScope } from "@/lib/constants";
 const NAV = [
   { href: "/admin", label: "数据看板", scope: "dashboard", icon: "📊", exact: true },
   { href: "/admin/sector", label: "10选5 控盘", scope: "rounds", icon: "🎲" },
-  { href: "/admin/hosting", label: "托管控盘", scope: "hosting", icon: "🏗️" },
+  { href: "/admin/sector-history", label: "历史中标", scope: "rounds", icon: "📈" },
+  { href: "/admin/hosting", label: "项目管理", scope: "hosting", icon: "🏗️" },
   { href: "/admin/kyc", label: "实名审核", scope: "users", icon: "🪪" },
-  { href: "/admin/users", label: "用户控制台", scope: "users", icon: "👥" },
+  { href: "/admin/users", label: "用户管理", scope: "users", icon: "👥" },
   { href: "/admin/points", label: "积分控制台", scope: "points", icon: "💰" },
   { href: "/admin/payment-config", label: "充值通道", scope: "finance", icon: "🏦" },
   { href: "/admin/sms-config", label: "短信配置", scope: "content", icon: "📱" },
+  { href: "/admin/system-config", label: "系统配置", scope: "content", icon: "⚙️" },
   { href: "/admin/logs", label: "管理日志", scope: "logs", icon: "📜" },
   { href: "/admin/errors", label: "错误日志", scope: "logs", icon: "🐛" },
 ];
@@ -25,12 +27,14 @@ const ADMIN_ROLES = ["admin", "super", "ops", "finance", "observer", "support"];
 const PAGE_TITLES: Record<string, string> = {
   "/admin": "数据看板",
   "/admin/sector": "10选5 控盘",
-  "/admin/hosting": "节能托管控盘",
+  "/admin/sector-history": "历史中标与趋势",
+  "/admin/hosting": "节能托管项目管理",
   "/admin/kyc": "实名认证审核",
-  "/admin/users": "用户控制台",
+  "/admin/users": "用户管理",
   "/admin/points": "积分控制台",
   "/admin/payment-config": "充值通道配置",
   "/admin/sms-config": "短信配置",
+  "/admin/system-config": "系统配置",
   "/admin/logs": "管理日志",
   "/admin/errors": "错误日志",
 };
@@ -80,7 +84,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto p-2">
           {items.map((item) => {
-            const active = item.exact ? pathname === item.href : pathname.startsWith(item.href);
+            const active = item.exact
+              ? pathname === item.href
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
             return (
               <Link
                 key={item.href}

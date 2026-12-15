@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/display/Card";
 import { Badge } from "@/components/ui/display/Badge";
 import { Button } from "@/components/ui/form/Button";
+import { LOG_LEVEL_LABEL, labelOf } from "@/lib/admin-labels";
 
 type LogRow = { id: number; ts: string; level: string; module: string; message: string };
 const LEVELS = ["all", "info", "data", "debug", "warn", "error"] as const;
@@ -41,7 +42,7 @@ export default function AdminLogsPage() {
           >
             {LEVELS.map((l) => (
               <option key={l} value={l}>
-                {l === "all" ? "全部级别" : l.toUpperCase()}
+                {l === "all" ? "全部级别" : labelOf(LOG_LEVEL_LABEL, l)}
               </option>
             ))}
           </select>
@@ -87,7 +88,7 @@ export default function AdminLogsPage() {
                     </td>
                     <td className="whitespace-nowrap py-1.5 pr-3">
                       <Badge tone={row.level === "error" ? "danger" : row.level === "warn" ? "warning" : "success"}>
-                        {row.level}
+                        {labelOf(LOG_LEVEL_LABEL, row.level)}
                       </Badge>
                     </td>
                     <td className="whitespace-nowrap py-1.5 pr-3">{row.module}</td>

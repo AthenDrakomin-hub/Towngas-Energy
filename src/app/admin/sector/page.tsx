@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
+import { ROUND_PHASE_LABEL, ROUND_STATUS_LABEL, labelOf } from "@/lib/admin-labels";
 import { Card } from "@/components/ui/display/Card";
 import { Badge } from "@/components/ui/display/Badge";
 import { Button } from "@/components/ui/form/Button";
@@ -100,13 +102,16 @@ export default function AdminSectorControl() {
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-bold text-gray-800">10 选 5 控盘</h1>
         <Badge tone={snap?.phase === "betting" ? "success" : "warning"} dot>
-          {snap?.phase ?? data?.round.status ?? "--"}
+          {snap?.phase ? labelOf(ROUND_PHASE_LABEL, snap.phase) : labelOf(ROUND_STATUS_LABEL, data?.round.status)}
         </Badge>
         <span className="text-xs text-gray-400">
           当前期 {data?.round.code ?? "--"}
           {snap ? ` · 封盘 ${snap.secondsToLock}s · 开奖 ${snap.secondsToDraw}s` : ""}
         </span>
         {msg && <Badge tone="warning">{msg}</Badge>}
+        <Link href="/admin/sector-history" className="ml-auto rounded-md border border-gray-300 px-3 py-1.5 text-xs text-gray-600 hover:border-[#1a6fb4] hover:text-[#1a6fb4]">
+          历史中标与趋势 →
+        </Link>
       </div>
 
       <Card title="本期中标预设" status="live" stamp="3s 刷新">

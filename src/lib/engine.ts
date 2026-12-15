@@ -293,7 +293,9 @@ export async function settleRound(
   // 当前主线：5 分钟一期的 10 选 5 板块竞标。
   // 开奖只认「后台预设的 5 个板块」或「随机抽 5 个」，不再依赖采集指数、旧玩法清算、追号或返佣。
   if (round.periodType === "5m") {
+    const hadPreset = Array.isArray(round.sectorWinners) && round.sectorWinners.length === 5;
     const draw = await settleSectorRound(round.id);
+    const source = hadPreset ? "admin_preset" : "sector_random";
     const [participantsRow] = await db
       .select({ n: sql<number>`count(distinct ${sectorBets.userId})::int` })
       .from(sectorBets)
@@ -303,7 +305,7 @@ export async function settleRound(
       .set({
         status: "settled",
         result: "draw",
-        resultSource: "sector_random",
+        resultSource: source,
         rakeAmount: 0,
         participants: Number(participantsRow?.n ?? 0),
       })
@@ -311,9 +313,9 @@ export async function settleRound(
     await logTerminal(
       "info",
       "结算",
-      `周期 ${round.code} 10选5 开奖完成 | 中标 ${draw.winners.length} 个 | 命中 ${draw.won} 笔 / 未中 ${draw.lost} 笔 | 派彩 ${draw.payout.toLocaleString("en-US")}`,
+      `周期 ${round.code} 10选5 开奖完成（${hadPreset ? "后台预设" : "随机"}） | 中标 ${draw.winners.length} 个 | 命中 ${draw.won} 笔 / 未中 ${draw.lost} 笔 | 激励 ${draw.payout.toLocaleString("en-US")}`,
     );
-    return { result: "draw", source: "sector_random", note: "10选5 已开奖" };
+    return { result: "draw", source, note: "10选5 已开奖" };
   }
 
   const windowStart = round.startTime;

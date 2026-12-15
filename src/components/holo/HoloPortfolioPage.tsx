@@ -70,7 +70,7 @@ const KYC_TONE: Record<KycStatus, "cyan" | "amber" | "green" | "red"> = {
 };
 
 const LEDGER_TYPE_TEXT: Record<string, string> = {
-  bet: "竞标下注",
+  bet: "竞标参与",
   payout: "开奖返还",
   refund: "份额退回",
   rake: "服务费",

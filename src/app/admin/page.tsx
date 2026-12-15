@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/display/Badge";
 import { Button } from "@/components/ui/form/Button";
 import { fmtInt } from "@/lib/format";
 import { sectorLabel } from "@/components/holo/scene-data";
+import { HOSTING_STATUS_LABEL, ROUND_STATUS_LABEL, labelOf } from "@/lib/admin-labels";
 
 type Overview = {
   round: { id: number; code: string; status: string; startTime: string; settleTime: string; sectorWinners: string[] | null } | null;
@@ -24,8 +25,6 @@ type Overview = {
   users: { total: number; active: number; users: number; pendingKyc: number; todayNew: number };
 };
 
-const ROUND_STATUS: Record<string, string> = { betting: "竞标中", locked: "已封盘", drawing: "开奖中", settled: "已开奖" };
-const HOSTING_STATUS: Record<string, string> = { funding: "募集中", running: "运行中", matured: "已到期", terminated: "已终止" };
 
 export default function AdminDashboardPage() {
   const query = useQuery({
@@ -65,8 +64,8 @@ export default function AdminDashboardPage() {
         <>
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
-              { label: "当前期号", value: data.round?.code ?? "—", sub: data.round ? ROUND_STATUS[data.round.status] ?? data.round.status : "暂无期次" },
-              { label: "本期参与人数", value: fmtInt(data.sectorStats.participants), sub: `下注 ${data.sectorStats.bets} 笔 / 份额 ${fmtInt(data.sectorStats.stake)}` },
+              { label: "当前期号", value: data.round?.code ?? "—", sub: data.round ? labelOf(ROUND_STATUS_LABEL, data.round.status) : "暂无期次" },
+              { label: "本期参与人数", value: fmtInt(data.sectorStats.participants), sub: `参与 ${data.sectorStats.bets} 笔 / 份额 ${fmtInt(data.sectorStats.stake)}` },
               { label: "本期预设中标", value: data.round?.sectorWinners?.length ? `${data.round.sectorWinners.length} 个已预设` : "随机开奖", sub: data.round?.sectorWinners?.length ? data.round.sectorWinners.slice(0, 3).map(sectorLabel).join(" / ") : "未设置后台预设" },
               { label: "待审核实名", value: fmtInt(data.users.pendingKyc), sub: `注册用户 ${fmtInt(data.users.users)} / 今日新增 ${fmtInt(data.users.todayNew)}` },
             ].map((item) => (
@@ -98,7 +97,7 @@ export default function AdminDashboardPage() {
                         {p.name} <span className="font-mono text-[10px] text-gray-400">{p.code}</span>
                       </div>
                       <Badge tone={p.status === "funding" ? "success" : p.status === "running" ? "primary" : "mute"}>
-                        {HOSTING_STATUS[p.status] ?? p.status}
+                        {labelOf(HOSTING_STATUS_LABEL, p.status)}
                       </Badge>
                     </div>
                     <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
@@ -129,7 +128,7 @@ export default function AdminDashboardPage() {
                     {data.recentRounds.map((r) => (
                       <tr key={r.id} className="border-t border-gray-100 text-gray-600">
                         <td className="whitespace-nowrap py-2 pr-3 font-mono text-[11px]">{r.code}</td>
-                        <td className="whitespace-nowrap py-2 pr-3">{ROUND_STATUS[r.status] ?? r.status}</td>
+                        <td className="whitespace-nowrap py-2 pr-3">{labelOf(ROUND_STATUS_LABEL, r.status)}</td>
                         <td className="py-2">
                           {r.sectorWinners?.length ? r.sectorWinners.map(sectorLabel).join(" / ") : "等待开奖"}
                         </td>
@@ -145,12 +144,14 @@ export default function AdminDashboardPage() {
             <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-4">
               {[
                 ["/admin/sector", "10选5 控盘"],
-                ["/admin/hosting", "节能托管控盘"],
+                ["/admin/sector-history", "历史中标与趋势"],
+                ["/admin/hosting", "项目管理"],
                 ["/admin/kyc", "实名认证审核"],
+                ["/admin/users", "用户管理"],
+                ["/admin/points", "积分控制台"],
                 ["/admin/payment-config", "充值通道配置"],
                 ["/admin/sms-config", "短信配置"],
-                ["/admin/points", "积分控制台"],
-                ["/admin/users", "用户控制台"],
+                ["/admin/system-config", "系统配置"],
                 ["/admin/logs", "管理日志"],
               ].map(([href, label]) => (
                 <Link key={href} href={href} className="rounded-lg border border-gray-200 px-3 py-2 text-gray-600 hover:border-[#1a6fb4] hover:text-[#1a6fb4]">

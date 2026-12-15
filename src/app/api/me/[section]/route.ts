@@ -2,6 +2,7 @@ import { desc, eq } from "drizzle-orm";
 import { db } from "@/db";
 import { ledgerEntries, rounds, sectorBets } from "@/db/schema";
 import { errorResponse, ok, requireUser } from "@/lib/auth";
+import { getSensitiveReplacementRules, replaceSensitiveWords } from "@/lib/ui-text";
 
 export const dynamic = "force-dynamic";
 
@@ -47,7 +48,13 @@ export async function GET(req: Request, ctx: Ctx) {
         .where(eq(ledgerEntries.userId, user.id))
         .orderBy(desc(ledgerEntries.id))
         .limit(limit);
-      return ok(rows);
+      const rules = await getSensitiveReplacementRules();
+      return ok(
+        rows.map((row) => ({
+          ...row,
+          remark: row.remark ? replaceSensitiveWords(row.remark, rules) : row.remark,
+        })),
+      );
     }
 
     return Response.json({ ok: false, message: "未知分区" }, { status: 404 });

@@ -146,7 +146,7 @@ export async function placeSectorBet(input: { userId: number; roundId: number; s
     .onConflictDoNothing({ target: sectorBets.idemKey })
     .returning({ id: sectorBets.id });
 
-  if (!inserted.length) throw new Error("该板块已下注，请勿重复提交");
+  if (!inserted.length) throw new Error("该板块已参与，请勿重复提交");
 
   await logTerminal("info", "板块竞标", `账号 #${input.userId} 投「${sector.label}」${stake.toLocaleString("en-US")} | 周期 ${round.code}`);
   return { betId: inserted[0].id, sectorKey: sector.key, stake, odds: PAYOUT_ODDS };
