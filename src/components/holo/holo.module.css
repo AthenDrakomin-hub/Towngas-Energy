@@ -3827,11 +3827,37 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .mainFlow .bottomDock,
+  .stageFlow .bottomDock {
+    gap: 0;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .mainFlow .dockNav,
+  .stageFlow .dockNav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 2px;
+  }
+
   .mainFlow .dockBtn,
   .stageFlow .dockBtn {
+    flex: 1 1 0;
+    min-width: 0;
+    justify-content: center;
     height: 44px;
-    padding: 0 9px;
-    font-size: 10.5px;
+    padding: 0 3px;
+    gap: 3px;
+    font-size: 10px;
+    letter-spacing: 0;
+  }
+
+  .mainFlow .dockBtn svg,
+  .stageFlow .dockBtn svg {
+    width: 13px;
+    height: 13px;
+    flex: none;
   }
 
   .drawer {
