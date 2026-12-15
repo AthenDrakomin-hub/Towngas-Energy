@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { db } from "@/db";
+import { PLATFORM } from "@/lib/constants";
 
 export const dynamic = "force-dynamic";
 
@@ -12,6 +13,8 @@ export async function GET() {
       {
         ok: true,
         service: "towngas-holo",
+        platform: PLATFORM.fullName,
+        node: PLATFORM.node,
         db: "up",
         time: new Date().toISOString(),
         latencyMs: Date.now() - startedAt,
@@ -23,6 +26,8 @@ export async function GET() {
       {
         ok: false,
         service: "towngas-holo",
+        platform: PLATFORM.fullName,
+        node: PLATFORM.node,
         db: "down",
         time: new Date().toISOString(),
         latencyMs: Date.now() - startedAt,
