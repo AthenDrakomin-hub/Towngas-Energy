@@ -48,7 +48,7 @@ export function HostingListPage() {
           <span className={sub.eyebrow}>ENERGY HOSTING · EMC PROJECTS</span>
           <h1 className={sub.pageTitle}>节能托管</h1>
           <p className={sub.pageDesc}>
-            港华能源零碳园区合同能源管理（EMC）项目：按发行计划逐日推进募集，真实认购同步叠加；到期按规则返还认购本金，节能效益按月度考核分享。
+            港华能源面向零碳智慧工业园区与低碳工厂的合同能源管理（EMC）及能源费用托管项目：按发行计划逐日推进募集，真实认购同步叠加；到期按规则返还认购本金，节能效益按月度考核分享。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -63,7 +63,7 @@ export function HostingListPage() {
         <div className={sub.statCard}>
           <div className={sub.statLabel}><AppIcon name="hosting" size={13} />托管项目</div>
           <div className={`${sub.statValue} num`}>{catalog.isLoading ? "—" : products.length}</div>
-          <div className={sub.statSub}>零碳园区节能改造项目</div>
+          <div className={sub.statSub}>零碳智慧工业园区与低碳工厂节能改造项目</div>
         </div>
         <div className={sub.statCard}>
           <div className={sub.statLabel}><AppIcon name="leaf" size={13} />募集中</div>
@@ -174,7 +174,7 @@ export function HostingListPage() {
         <div className={styles.rules}>
           <div className={styles.ruleItem}>
             <div className={styles.ruleTitle}>合同能源管理（EMC）</div>
-            <p className={styles.ruleDesc}>面向零碳园区节能改造项目，按项目份额参与，募集满额后转入运行。</p>
+            <p className={styles.ruleDesc}>面向零碳智慧工业园区与低碳工厂的节能改造、能源费用托管项目，按项目份额参与，募集满额后转入运行。</p>
           </div>
           <div className={styles.ruleItem}>
             <div className={styles.ruleTitle}>月度节能考核</div>
@@ -182,7 +182,7 @@ export function HostingListPage() {
           </div>
           <div className={styles.ruleItem}>
             <div className={styles.ruleTitle}>到期与积分说明</div>
-            <p className={styles.ruleDesc}>认购本金到期按项目规则返还；平台内碳积分不可提现、不可转让、不具货币属性。</p>
+            <p className={styles.ruleDesc}>认购本金到期按项目规则返还；平台内积分不可提现、不可转让、不具货币属性。</p>
           </div>
         </div>
         <p className={styles.note}>

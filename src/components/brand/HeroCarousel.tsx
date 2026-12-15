@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { CSSProperties, KeyboardEvent, TouchEvent } from "react";
@@ -83,7 +83,7 @@ export function HeroCarousel({ ctaHref }: { ctaHref: string }) {
     <section
       id="hero"
       className={styles.hero}
-      aria-label="港華智慧能源業務場景"
+      aria-label="港華能源零碳智慧工業園區業務場景"
       tabIndex={0}
       onKeyDown={onKeyDown}
       onMouseEnter={() => setPaused(true)}

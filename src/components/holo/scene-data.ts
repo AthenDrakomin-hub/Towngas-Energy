@@ -37,7 +37,7 @@ export type ParkLive = HoloNode & {
 export const HOLO_PARKS: HoloNode[] = [
   {
     id: "park-hz",
-    name: "杭州萧山 · 零碳园区",
+    name: "杭州萧山 · 零碳智慧工业园区",
     shortName: "杭州萧山",
     kind: "park",
     coords: [120.26, 30.19],
@@ -57,7 +57,7 @@ export const HOLO_PARKS: HoloNode[] = [
   },
   {
     id: "park-cd",
-    name: "成都天府 · 产业园",
+    name: "成都天府 · 低碳工厂产业园",
     shortName: "成都天府",
     kind: "park",
     coords: [104.07, 30.57],
@@ -136,15 +136,15 @@ export const HOLO_ARCS: HoloArc[] = [
 ];
 
 export const HOLO_SECTORS: { key: string; label: string; short: string }[] = [
-  { key: "pv", label: "光伏发电", short: "光伏" },
-  { key: "storage", label: "储能调峰", short: "储能" },
-  { key: "load", label: "柔性负荷", short: "负荷" },
+  { key: "pv", label: "分布式光伏", short: "光伏" },
+  { key: "storage", label: "新型储能", short: "储能" },
+  { key: "load", label: "充换电与柔性负荷", short: "充换电" },
   { key: "green", label: "绿电交易", short: "绿电" },
-  { key: "carbon", label: "碳资产", short: "碳资产" },
+  { key: "carbon", label: "碳资产管理", short: "碳资产" },
   { key: "vpp", label: "虚拟电厂", short: "虚拟电厂" },
-  { key: "efficiency", label: "能效服务", short: "能效" },
+  { key: "efficiency", label: "能效管理", short: "能效" },
   { key: "multi", label: "多能联供", short: "多能联供" },
-  { key: "heat", label: "集中供热", short: "供热" },
+  { key: "heat", label: "区域供热", short: "供热" },
   { key: "index", label: "综合能源指数", short: "综合" },
 ];
 

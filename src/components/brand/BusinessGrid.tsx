@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useMemo, useState } from "react";
 import { CARDS } from "./content";
@@ -53,8 +53,8 @@ function PlatformPanel({ card }: { card: Card }) {
   return (
     <span className={styles.panelDash}>
       <span className={styles.panelDashHead}>
-        <span>典型園區 · 今日</span>
-        <span>預測引擎運行中</span>
+        <span>零碳智慧園區 · 今日</span>
+        <span>碳汭星雲 · 預測運行中</span>
       </span>
       <Spark curve="grid" />
       <span className={styles.panelRows}>
@@ -63,7 +63,7 @@ function PlatformPanel({ card }: { card: Card }) {
           <b>{fmt(now.load, 2)} MW</b>
         </span>
         <span className={styles.panelRow}>
-          <span>分時電價</span>
+          <span>電力現貨價</span>
           <b>{fmt(now.price, 2)} 元</b>
         </span>
         <span className={styles.panelRow}>

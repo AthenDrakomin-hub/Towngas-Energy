@@ -97,7 +97,7 @@ function WorldContent() {
           <h1 className={sub.pageTitle}>全球情报</h1>
           <p className={sub.pageDesc}>
             港华能源全球运营情报：航运、地缘、能源与政策信息叠加全息地球；点击情报或节点查看详情。
-            情报仅作园区运营与投资背景参考，不参与 10 选 5 竞标结果判定，也不改变节能托管考核结算。
+            情报仅作零碳智慧园区能源运营与行业研究背景参考，不参与 10 选 5 竞标结果判定，也不改变节能托管考核结算。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -360,7 +360,7 @@ function WorldContent() {
                     <p className={sub.note}>
                       {focusedNode.kind === "hub"
                         ? "能源与资本流动枢纽节点，用于展示全球能源贸易与资金流向。"
-                        : "园区 / 总部节点，用于展示港华零碳园区布局。"}
+                        : "零碳智慧工业园区 / 区域节点，用于展示港华能源零碳智慧工业园区与低碳工厂布局。"}
                     </p>
                   </div>
                 )}

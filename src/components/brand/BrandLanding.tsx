@@ -11,7 +11,7 @@ import { ArrowUpRight } from "./icons";
 import { useReducedMotion } from "./useReducedMotion";
 import styles from "./brand.module.css";
 
-const LOGO = "/brand/tse/Towngas-Smart-Energy-Logo-TC.png";
+const LOGO = "/brand/tse/towngas-energy-color.png";
 
 function StatValue({ value }: { value: string }) {
   const ref = useRef<HTMLSpanElement>(null);
@@ -76,7 +76,7 @@ export function BrandLanding() {
   const { data } = useSession();
   const me = data?.data ?? null;
   const platformHref = me ? "/signal" : "/login?next=%2Fsignal";
-  const platformLabel = me ? "進入投資全息艙" : "登入 / 註冊";
+  const platformLabel = me ? "進入能源運營艙" : "登入 / 註冊";
 
   const reduce = useReducedMotion();
   const [solid, setSolid] = useState(false);
@@ -187,10 +187,10 @@ export function BrandLanding() {
         <div className={styles.wrap}>
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle} id="business-title">
-              六件事，把一座園區變成零碳園區
+              六大業務，把一座園區變成零碳智慧工業園區
             </h2>
             <p className={styles.sectionIntro}>
-              園區是零碳的最小單元。從供能側重構到用能側提效，港華智慧能源把六件事做成一條可以複製的鏈路；懸停或點擊卡片，看它們各自的讀數。
+              園區是零碳的最小單元。港華能源以「零碳智慧工業園區」為核心場景，從能源基礎設施投資建設運營到能效、碳管理、綠電交易與資產托管，把六件事做成一條可以複製的鏈路；懸停或點擊卡片，看它們各自的讀數。
             </p>
           </div>
 
@@ -207,7 +207,7 @@ export function BrandLanding() {
               從一座園區，到一座城市
             </h2>
             <p className={styles.sectionIntro}>
-              同一套源網荷儲的方法，落在不同的地方解決不同的問題：深圳把它做成可調度的虛擬電廠，馬鞍山把它做成 100.5 MWh 的用戶側儲能，蘇州把它做成可複製的園區樣板。
+              同一套源網荷儲的方法，落在不同的地方解決不同的問題：深圳把它做成城市級智能微網與虛擬電廠，馬鞍山把它做成 100.5 MWh 的用戶側儲能，銅陵把它做成源網荷儲一體化的零碳製造標杆。
             </p>
           </div>
         </div>
@@ -278,17 +278,17 @@ export function BrandLanding() {
                   className={styles.footLogo}
                   src={LOGO}
                   alt={`${BRAND.name} ${BRAND.en}`}
-                  width={717}
-                  height={128}
+                  width={196}
+                  height={52}
                 />
                 <span className={styles.footLogoDivider} aria-hidden="true" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   className={styles.footPartnerLogo}
-                  src="/brand/tse/towngas-energy.png"
-                  alt="港華能源 Towngas Energy"
-                  width={650}
-                  height={110}
+                  src="/brand/tse/Towngas-Smart-Energy-Logo-TC.png"
+                  alt="港華智慧能源 Towngas Smart Energy"
+                  width={717}
+                  height={128}
                 />
               </div>
               <p className={styles.footTagline}>{BRAND.tagline}</p>
@@ -303,7 +303,7 @@ export function BrandLanding() {
 
           <div className={styles.footGrid}>
             <div>
-              <h3 className={styles.footH}>零碳業務</h3>
+              <h3 className={styles.footH}>業務矩陣</h3>
               <ul className={styles.footList}>
                 {CARDS.map((card) => (
                   <li key={card.id}>
@@ -317,7 +317,7 @@ export function BrandLanding() {
               <h3 className={styles.footH}>聯絡</h3>
               <ul className={styles.footList}>
                 <li>
-                  零碳業務查詢：
+                  零碳業務與園區合作查詢：
                   <a href={mailHref}>{CONTACT.email}</a>
                 </li>
 
@@ -328,12 +328,9 @@ export function BrandLanding() {
             <div>
               <h3 className={styles.footH}>關於</h3>
               <ul className={styles.footList}>
-                <li>
-                  {BRAND.legalName}（{BRAND.ticker}）
-                </li>
-                <li>
-                  {BRAND.group} · {BRAND.since}
-                </li>
+                <li>{BRAND.legalName}</li>
+                <li>{BRAND.group}</li>
+                <li>{BRAND.since}</li>
                 <li>{BRAND.positioning}</li>
                 <li>
                   <a href={platformHref}>{platformLabel}</a>
@@ -345,7 +342,7 @@ export function BrandLanding() {
 
           <div className={styles.legal}>
             <span>© 2026 {BRAND.legalName} 版權所有。</span>
-            <span>香港交易所股份代號 {BRAND.ticker} · 免責聲明及使用條款</span>
+            <span>港華智慧能源股份代號 {BRAND.ticker} · 免責聲明及使用條款</span>
           </div>
         </div>
       </footer>

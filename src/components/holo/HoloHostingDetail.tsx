@@ -93,7 +93,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
           <span className={sub.eyebrow}>ENERGY HOSTING · HOLOGRAPHIC DESK</span>
           <h1 className={sub.pageTitle}>节能托管</h1>
           <p className={sub.pageDesc}>
-            合同能源管理（EMC）节能改造项目份额认购：项目按发行计划逐日推进募集，真实认购同步叠加；到期按规则返还认购本金，节能效益按月度考核分享。
+            面向零碳智慧工业园区与低碳工厂的合同能源管理（EMC）及能源费用托管项目：按发行计划逐日推进募集，真实认购同步叠加；到期按规则返还认购本金，节能效益按月度考核分享。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -223,7 +223,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                   ))}
                 </div>
                 <p className={sub.note} style={{ marginTop: 10 }}>
-                  节能效益分享来自项目实际节约电费，按月度考核档位计提；页面所有金额单位为碳积分，不构成固定收益承诺。
+                  节能效益分享来自项目实际节约电费，按月度考核档位计提；页面所有金额单位为平台积分，不构成固定收益承诺。
                 </p>
               </HoloPanel>
 
@@ -369,7 +369,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                       {subscribe.isPending ? "提交中…" : `确认认购${validAmount ? ` ${fmtInt(amountNum)} 积分` : ""}`}
                     </button>
                     <p className={sub.note}>
-                      提交前请确认份额与期限；认购后份额按项目规则锁定至到期，节能效益按月度考核分享。碳积分不可提现、不可转让。
+                      提交前请确认份额与期限；认购后份额按项目规则锁定至到期，节能效益按月度考核分享。平台积分不可提现、不可转让。
                     </p>
                   </div>
                 )}

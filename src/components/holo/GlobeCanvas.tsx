@@ -858,7 +858,7 @@ export function GlobeCanvas({
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label="全球能源流全息沙盘：可拖拽旋转，点击节点或情报热点查看详情"
+        aria-label="零碳智慧园区能源流全息沙盘：可拖拽旋转，点击节点或情报热点查看详情"
         style={{
           width: "100%",
           height: "100%",

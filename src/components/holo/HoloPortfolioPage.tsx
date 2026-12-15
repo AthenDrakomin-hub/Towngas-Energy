@@ -175,7 +175,7 @@ export function HoloPortfolioPage() {
           <span className={sub.eyebrow}>MY PORTFOLIO · HOLOGRAPHIC DESK</span>
           <h1 className={sub.pageTitle}>我的持仓</h1>
           <p className={sub.pageDesc}>
-            港华能源 10 选 5 板块竞标记录（每期 1 个中标结果，可选 1–5 个板块）、节能托管项目权益与积分流水集中展示。
+            港华能源 10 选 5 能源板块竞标记录（每期 1 个中标结果，可选 1–5 个板块）、零碳智慧工业园区节能托管项目权益与积分流水集中展示。
           </p>
         </div>
         <div className={sub.headActions}>

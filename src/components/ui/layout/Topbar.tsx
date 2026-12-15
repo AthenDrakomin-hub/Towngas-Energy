@@ -25,7 +25,7 @@ export function Topbar() {
       <div className="flex h-full items-center gap-4 px-6">
         {/* 移动端Logo */}
         <Link href="/" className="flex md:hidden items-center gap-2">
-          <img src="/logo/towngas-logo.png" alt="港华智慧能源" className="towngas-logo h-6 w-auto" />
+          <img src="/logo/towngas-logo.png" alt="港华能源" className="towngas-logo h-6 w-auto" />
         </Link>
 
         {/* 系统状态（桌面端） */}

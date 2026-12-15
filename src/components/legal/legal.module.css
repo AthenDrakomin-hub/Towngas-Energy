@@ -33,12 +33,15 @@
 }
 
 .logo {
-  height: 34px;
+  height: 38px;
   width: auto;
   display: block;
 }
 
 .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: var(--blue);
   font-size: 14px;
   font-weight: 600;

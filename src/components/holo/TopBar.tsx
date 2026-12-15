@@ -47,13 +47,13 @@ export function TopBar({
 
   return (
     <header className={s.topbar}>
-      <Link href="/" className={s.brand} aria-label="港华智慧能源 首页">
+      <Link href="/" className={s.brand} aria-label="港华能源 首页">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/tse/logo-white.png" alt="港华智慧能源" className={s.logo} />
+        <img src="/brand/tse/towngas-energy-white.png" alt="港华能源 Towngas Energy" className={s.logo} />
         <span className={s.brandDivider} aria-hidden />
         <span className={s.brandText}>
-          <span className={s.brandTitle}>港华智慧能源 · 全球能源投资全息舱</span>
-          <span className={s.brandSub}>TOWNGAS SMART ENERGY · GLOBAL ENERGY INVESTMENT HOLO-DECK</span>
+          <span className={s.brandTitle}>港华能源 · 零碳智慧园区全息运营舱</span>
+          <span className={s.brandSub}>TOWNGAS ENERGY · ZERO-CARBON INDUSTRIAL PARK HOLO-DECK</span>
         </span>
       </Link>
 

@@ -2,7 +2,7 @@
 export function BrandAvatar({
   size = 28,
   className = "",
-  alt = "港华智慧能源默认头像",
+  alt = "港华能源默认头像",
 }: {
   size?: number;
   className?: string;

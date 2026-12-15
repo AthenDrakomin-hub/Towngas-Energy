@@ -98,7 +98,7 @@ export function GlobeStage({
   const countdownCritical = remaining !== null && remaining <= 30;
 
   return (
-    <section id="holo-stage" className={s.globeStage} aria-label="全球能源流全息沙盘">
+    <section id="holo-stage" className={s.globeStage} aria-label="零碳智慧园区能源流全息沙盘">
       <span className={`${s.corner} ${s.tl}`} aria-hidden />
       <span className={`${s.corner} ${s.tr}`} aria-hidden />
       <span className={`${s.corner} ${s.bl}`} aria-hidden />
@@ -120,8 +120,8 @@ export function GlobeStage({
         />
 
         <div className={s.stageHead}>
-          <h2 className={s.stageTitle}>全球能源流全息沙盘</h2>
-          <p className={s.stageSub}>HOLOGRAPHIC ENERGY FLOW · GLOBAL INTELLIGENCE · PROJECT NODES</p>
+          <h2 className={s.stageTitle}>零碳智慧园区能源流全息沙盘</h2>
+          <p className={s.stageSub}>HOLOGRAPHIC ENERGY FLOW · CARBON PARK OPERATIONS · PROJECT NODES</p>
         </div>
 
         <div className={s.layerBar} role="group" aria-label="沙盘图层">

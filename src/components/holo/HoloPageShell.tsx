@@ -49,14 +49,14 @@ export function HoloPageShell({
   return (
     <div className={`${holo.root} ${sub.subRoot}`}>
       <header className={`${holo.topbar} ${sub.topbar}`}>
-        <Link href="/" className={`${holo.brand} ${sub.brand}`} aria-label="港华智慧能源 首页">
+        <Link href="/" className={`${holo.brand} ${sub.brand}`} aria-label="港华能源 首页">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/tse/logo-white.png" alt="港华智慧能源" className={`${holo.logo} ${sub.logo}`} />
+          <img src="/brand/tse/towngas-energy-white.png" alt="港华能源 Towngas Energy" className={`${holo.logo} ${sub.logo}`} />
           <span className={`${holo.brandDivider} ${sub.brandDivider}`} aria-hidden />
           <span className={holo.brandText}>
-            <span className={`${holo.brandTitle} ${sub.brandTitle}`}>港华智慧能源 · 全球能源投资全息舱</span>
+            <span className={`${holo.brandTitle} ${sub.brandTitle}`}>港华能源 · 零碳智慧园区全息运营舱</span>
             <span className={`${holo.brandSub} ${sub.brandSub}`}>
-              TOWNGAS SMART ENERGY · GLOBAL ENERGY INVESTMENT HOLO-DECK
+              TOWNGAS ENERGY · ZERO-CARBON INDUSTRIAL PARK HOLO-DECK
             </span>
           </span>
         </Link>
@@ -120,7 +120,7 @@ export function HoloPageShell({
 
       <footer className={sub.subFooter}>
         <span>{PLATFORM.disclaimer}</span>
-        <span>港华智慧能源 · 全球能源投资全息舱</span>
+        <span>港华能源 · 零碳智慧园区全息运营舱</span>
       </footer>
     </div>
   );

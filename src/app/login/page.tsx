@@ -9,17 +9,17 @@ import { safeNextPath } from "@/lib/safe-next";
 import styles from "./login.module.css";
 
 const COPY = {
-  eyebrow: "TOWNGAS SMART ENERGY",
-  title: ["一站式", "智慧能源系統"],
-  subtitle: "讓每一度能量更智慧、更高效、更低「碳」。",
+  eyebrow: "TOWNGAS ENERGY",
+  title: ["零碳智慧園區", "能源運營平台"],
+  subtitle: "港華能源以綜能化、去碳化、數智化為戰略核心，讓每一度能量更智慧、更高效、更低「碳」。",
   features: [
-    { title: "實時監測", desc: "全景掌握能源運行狀態" },
-    { title: "智能分析", desc: "數據驅動，決策更快" },
-    { title: "在線服務", desc: "數據跑通，協同更順" },
+    { title: "源網荷儲協同", desc: "分佈式光伏 · 儲能 · 充換電 · 多能聯供" },
+    { title: "智慧能碳管理", desc: "能效管理 · 碳管理 · 綠電交易 · 資產托管" },
+    { title: "數智化運營", desc: "碳汭星雲平台 · 負荷預測 · 智能調度" },
   ],
   stats: [
-    { value: "25+", label: "覆蓋省級地區" },
-    { value: "3,000+", label: "工業客戶" },
+    { value: "24", label: "省 · 自治區 · 直轄市" },
+    { value: "3,500+", label: "智慧能源項目" },
     { value: "128", label: "零碳智慧工業園區" },
   ],
 };
@@ -311,10 +311,10 @@ export default function LoginPage() {
 
       <header className={styles.topbar}>
         <div className={styles.brand}>
-          <img className={styles.mark} src="/brand/tse/mark.png" alt="" width={80} height={80} />
+          <img className={styles.mark} src="/brand/tse/mark-energy.png" alt="" width={62} height={52} />
           <span className={styles.brandText}>
-            <b>港華智慧能源</b>
-            <i>Towngas Smart Energy</i>
+            <b>港華能源</b>
+            <i>Towngas Energy</i>
           </span>
         </div>
         <div className={styles.topMeta}>
@@ -333,7 +333,7 @@ export default function LoginPage() {
           <div className={styles.smsBody}>
             <p className={styles.smsTitle}>新短信 · 驗證碼通知</p>
             <p className={styles.smsText}>
-              【港華智慧能源】您的驗證碼是 <b>{devCode}</b>，5 分鐘內有效，請勿泄露。
+              【港華能源】您的驗證碼是 <b>{devCode}</b>，5 分鐘內有效，請勿泄露。
             </p>
             <p className={styles.smsMeta}>{maskedPhone || phone} · 剛剛</p>
           </div>
@@ -356,8 +356,8 @@ export default function LoginPage() {
           <img className={styles.orb} src="/login/globe.png" alt="" width={900} height={900} />
           {intro === "done" ? <LoginSequence className={styles.sequence} /> : null}
           <div className={styles.beats}>
-            <span className={styles.beatA}>覆蓋全國 25+ 省級地區</span>
-            <span className={styles.beatB}>服務超 3,000+ 工業客戶</span>
+            <span className={styles.beatA}>佈局全國 24 個省 · 自治區 · 直轄市</span>
+            <span className={styles.beatB}>超過 3,500 個智慧能源項目</span>
             <span className={styles.beatC}>落實發展 128 個零碳智慧工業園區</span>
           </div>
         </div>
@@ -395,7 +395,7 @@ export default function LoginPage() {
         <section className={styles.cardWrap} aria-label="登入">
           <form className={styles.card} onSubmit={submit}>
             <h2 className={styles.cardTitle}>歡迎登入</h2>
-            <p className={styles.cardSub}>手機號驗證後即可接入港華能源零碳園區能源運營平台，未註冊的手機會自動建立帳號</p>
+            <p className={styles.cardSub}>手機號驗證後即可接入港華能源零碳智慧工業園區能源運營平台，未註冊的手機會自動建立帳號</p>
 
             <label className={styles.field}>
               <span className={styles.fieldIcon}>
@@ -465,7 +465,7 @@ export default function LoginPage() {
       </div>
 
       <footer className={styles.foot}>
-        © 2026 Towngas Smart Energy. All Rights Reserved. 港華智慧能源有限公司
+        © 2026 Towngas Energy. All Rights Reserved. 港華能源投資有限公司
       </footer>
     </div>
   );

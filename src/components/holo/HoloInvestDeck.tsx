@@ -22,7 +22,7 @@ import { HoloToast } from "./HoloToast";
 import { formatClock } from "./ui";
 
 /**
- * 港华智慧能源 · 全球能源投资全息舱（/signal，进入平台后的默认首页）
+ * 港华能源 · 零碳智慧园区全息运营舱（/signal，进入平台后的默认首页）
  *
  * 数据全部来自既有接口：
  *   /api/sector/current / /api/sector/history / /api/invest/products / /api/invest/overview

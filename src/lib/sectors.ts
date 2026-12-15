@@ -22,15 +22,15 @@ import { logTerminal } from "./logs";
 export type SectorDef = { key: string; label: string; short: string; idx: number };
 
 export const SECTORS: SectorDef[] = [
-  { key: "pv", label: "光伏发电", short: "光伏", idx: 0 },
-  { key: "storage", label: "储能调峰", short: "储能", idx: 1 },
-  { key: "load", label: "柔性负荷", short: "负荷", idx: 2 },
+  { key: "pv", label: "分布式光伏", short: "光伏", idx: 0 },
+  { key: "storage", label: "新型储能", short: "储能", idx: 1 },
+  { key: "load", label: "充换电与柔性负荷", short: "充换电", idx: 2 },
   { key: "green", label: "绿电交易", short: "绿电", idx: 3 },
-  { key: "carbon", label: "碳资产", short: "碳资产", idx: 4 },
+  { key: "carbon", label: "碳资产管理", short: "碳资产", idx: 4 },
   { key: "vpp", label: "虚拟电厂", short: "虚拟电厂", idx: 5 },
-  { key: "efficiency", label: "能效服务", short: "能效", idx: 6 },
+  { key: "efficiency", label: "能效管理", short: "能效", idx: 6 },
   { key: "multi", label: "多能联供", short: "多能联供", idx: 7 },
-  { key: "heat", label: "集中供热", short: "供热", idx: 8 },
+  { key: "heat", label: "区域供热", short: "供热", idx: 8 },
   { key: "index", label: "综合能源指数", short: "综合", idx: 9 },
 ];
 

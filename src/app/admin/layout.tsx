@@ -108,7 +108,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1a6fb4] text-sm font-bold text-white">港</div>
             <div>
               <div className="text-sm font-semibold text-gray-800">管理控制台</div>
-              <div className="text-[10px] text-gray-400">Towngas Admin</div>
+              <div className="text-[10px] text-gray-400">Towngas Energy Admin</div>
             </div>
           </div>
           <button

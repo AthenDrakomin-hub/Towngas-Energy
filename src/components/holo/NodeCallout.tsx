@@ -247,7 +247,7 @@ export function NodeCallout({
             </>
           ) : (
             <>
-              <p className={s.calloutMuted}>香港总部为港华能源全球投资与结算节点，可前往节能托管项目页查看全部项目。</p>
+              <p className={s.calloutMuted}>香港总部为香港中华煤气集团与港华能源的业务协同及结算节点，可前往节能托管项目页查看全部项目。</p>
               <div className={s.calloutActions}>
                 <Link href="/invest/hosting" className={s.primaryBtn}>
                   查看全部托管 →

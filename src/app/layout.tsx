@@ -7,12 +7,12 @@ import { PlatformDisclaimer } from "@/components/PlatformDisclaimer";
 
 export const metadata: Metadata = {
   title: `${PLATFORM.fullName}`,
-  description: `${PLATFORM.fullName} · 港华绿电 / 港华碳资产 / 港华数能 / 港华综能 四位一体`,
-  applicationName: "港华智慧能源",
+  description: `${PLATFORM.fullName} · 港华能源以零碳智慧工业园区为核心场景，提供分布式光伏、新型储能、充换电、多能联供与能效管理、碳管理、绿电交易、资产托管等一站式服务`,
+  applicationName: "港华能源",
   manifest: "/site.webmanifest?v=2",
   appleWebApp: {
     capable: true,
-    title: "港华智慧能源",
+    title: "港华能源",
     statusBarStyle: "black-translucent",
   },
   icons: {

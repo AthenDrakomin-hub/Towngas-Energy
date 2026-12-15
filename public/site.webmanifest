@@ -1,7 +1,7 @@
 {
-  "name": "港华智慧能源",
-  "short_name": "港华智慧能源",
-  "description": "港华智慧能源零碳园区能源运营平台",
+  "name": "港华能源",
+  "short_name": "港华能源",
+  "description": "港华能源·零碳智慧园区能源运营平台",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#04101f",

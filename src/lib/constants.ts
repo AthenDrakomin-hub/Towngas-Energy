@@ -1,11 +1,11 @@
 export const PLATFORM = {
-  name: "港华智慧能源",
-  fullName: "港华智慧能源·零碳园区能源运营平台",
+  name: "港华能源",
+  fullName: "港华能源·零碳智慧园区能源运营平台",
   version: "2.0",
   node: "CN-SZ-07",
   asset: "EEI-CN-SZ",
   dataStream: "综合能源指数（EEI）数据源",
-  disclaimer: "平台内碳积分仅用于记录节能贡献与兑换能效权益，不可提现、不可转让、不具货币属性",
+  disclaimer: "平台内积分仅用于记录园区节能贡献与兑换能效权益，不可提现、不可转让、不具货币属性",
 } as const;
 
 export const WINDOW_MS = 5 * 60 * 1000;
@@ -93,23 +93,27 @@ export const PERIOD_KEYS: PeriodKey[] = ACTIVE_PERIOD_KEYS;
 export const ALL_PERIOD_KEYS = Object.keys(PERIODS) as PeriodKey[];
 
 export const EEI_DIMS = [
-  { index: 0, key: "pv", label: "光伏出力指数", short: "光伏" },
-  { index: 1, key: "ess", label: "储能充放指数", short: "储能" },
-  { index: 2, key: "load", label: "负荷调节指数", short: "负荷" },
+  { index: 0, key: "pv", label: "分布式光伏出力指数", short: "光伏" },
+  { index: 1, key: "ess", label: "新型储能充放指数", short: "储能" },
+  { index: 2, key: "load", label: "充换电与柔性负荷指数", short: "充换电" },
   { index: 3, key: "green", label: "绿电交易指数", short: "绿电" },
-  { index: 4, key: "carbon", label: "碳资产流动指数", short: "碳资产" },
+  { index: 4, key: "carbon", label: "碳资产管理指数", short: "碳资产" },
   { index: 5, key: "vpp", label: "虚拟电厂调度指数", short: "虚拟电厂" },
   { index: 6, key: "eff", label: "能效管理指数", short: "能效" },
   { index: 7, key: "multi", label: "多能联供指数", short: "多能联供" },
   { index: 8, key: "heat", label: "区域供热指数", short: "供热" },
-  { index: 9, key: "composite", label: "生态综合指数", short: "综合" },
+  { index: 9, key: "composite", label: "零碳园区综合指数", short: "综合" },
 ] as const;
 
+/** 港华能源七星服务计划：七个专业能力品牌，覆盖「光储售碳综」核心赛道 */
 export const FOUR_PLATFORMS = [
-  { key: "green", name: "港华绿电", desc: "绿电交易与绿证服务，助力企业实现100%绿电使用", state: "运行中" },
-  { key: "carbon", name: "港华碳资产", desc: "碳资产管理与碳交易，提供ESG咨询与碳信用服务", state: "运行中" },
-  { key: "digital", name: "港华数能", desc: "零碳科技与数码化能源管理，智慧运维平台", state: "运行中" },
-  { key: "vpp", name: "港华综能", desc: "虚拟电厂与综合能源服务，多能互补一站式方案", state: "运行中" },
+  { key: "green", name: "港华绿电", desc: "绿电交易、绿证交易与电力交易服务", state: "运行中" },
+  { key: "carbon", name: "港华碳资产", desc: "碳盘查、碳信用交易及开发、碳中和认证", state: "运行中" },
+  { key: "digital", name: "港华数能", desc: "零碳科技与数智化能源管理", state: "运行中" },
+  { key: "storage", name: "港华储能", desc: "新型储能投资、建设与 AI 运营", state: "运行中" },
+  { key: "vpp", name: "港华综能", desc: "虚拟电厂与综合能源服务", state: "运行中" },
+  { key: "build", name: "港华建能", desc: "工程管理与零碳智慧园区建设", state: "运行中" },
+  { key: "service", name: "港华能科", desc: "智慧运维与能效服务", state: "运行中" },
 ] as const;
 
 export const SIGNAL_MODEL = {
@@ -128,7 +132,7 @@ export const NAMING = {
   pool: "本期激励池",
   settle: "周期结算",
   rake: "平台运营费",
-  points: "碳积分",
+  points: "平台积分",
   leaderboard: "园区能效榜",
   odds: "激励倍数",
   win: "激励获得",
@@ -154,11 +158,11 @@ export function hasScope(role: string, scope: string): boolean {
 export const FAQ = [
   {
     q: "这个平台是做什么的？",
-    a: "港华智慧能源·零碳园区能源运营平台面向园区能源管理者：以综合能源指数（EEI）为标的做运营研判，并把节能改造项目做成可认购的收益权。研判用于表达对下一周期能源形势的判断，节能托管则对接真实的合同能源管理（EMC）业务。",
+    a: "港华能源·零碳智慧园区能源运营平台面向零碳智慧工业园区与低碳工厂的能源管理者：以综合能源指数（EEI）为标的做运营研判，并把节能改造项目做成可认购的收益权。研判用于表达对下一周期能源形势的判断，节能托管则对接真实的合同能源管理（EMC）与能源费用托管业务。",
   },
   {
     q: "综合能源指数（EEI）是什么？",
-    a: "由光伏出力、储能充放、负荷调节、绿电交易、碳资产流动、虚拟电厂调度、能效管理、多能联供、区域供热、综合指数十个维度合成的指数（1–10 点），数据来自公开能源数据源 ES-77，每分钟采集一次。",
+    a: "由分布式光伏出力、新型储能充放、充换电与柔性负荷、绿电交易、碳资产管理、虚拟电厂调度、能效管理、多能联供、区域供热、零碳园区综合指数十个维度合成的指数（1–10 点），数据来自公开能源数据源 ES-77，每分钟采集一次。",
   },
   {
     q: "五个研判维度分别判断什么？",
