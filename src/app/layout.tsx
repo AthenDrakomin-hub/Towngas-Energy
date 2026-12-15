@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
 import { PLATFORM } from "@/lib/constants";
@@ -8,9 +8,29 @@ import { PlatformDisclaimer } from "@/components/PlatformDisclaimer";
 export const metadata: Metadata = {
   title: `${PLATFORM.fullName}`,
   description: `${PLATFORM.fullName} · 港华绿电 / 港华碳资产 / 港华数能 / 港华综能 四位一体`,
-  icons: {
-    icon: [{ url: "/favicon.png", type: "image/png", sizes: "64x64" }, { url: "/favicon.ico", type: "image/x-icon", sizes: "32x32" }],
+  applicationName: "港华智慧能源",
+  manifest: "/site.webmanifest?v=2",
+  appleWebApp: {
+    capable: true,
+    title: "港华智慧能源",
+    statusBarStyle: "black-translucent",
   },
+  icons: {
+    icon: [
+      { url: "/favicon.ico?v=2", type: "image/x-icon", sizes: "any" },
+      { url: "/favicon-32x32.png?v=2", type: "image/png", sizes: "32x32" },
+      { url: "/favicon-16x16.png?v=2", type: "image/png", sizes: "16x16" },
+      { url: "/favicon.svg?v=2", type: "image/svg+xml" },
+      { url: "/icon-192.png?v=2", type: "image/png", sizes: "192x192" },
+      { url: "/icon-512.png?v=2", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: "/favicon.ico?v=2",
+    apple: [{ url: "/apple-touch-icon.png?v=2", type: "image/png", sizes: "180x180" }],
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#04101f",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
