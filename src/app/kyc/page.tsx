@@ -97,7 +97,7 @@ export default function KycPage() {
     <HoloPageShell active="portfolio">
       <div className={sub.pageHead}>
         <div>
-          <span className={sub.eyebrow}>IDENTITY VERIFICATION · BACKEND REVIEW</span>
+          <span className={sub.eyebrow}>IDENTITY VERIFICATION · PLATFORM REVIEW</span>
           <h1 className={sub.pageTitle}>实名认证</h1>
           <p className={sub.pageDesc}>
             提交真实姓名与身份证号后进入平台人工审核；审核结果与原因会在本页同步展示，未通过可修改后重新提交。

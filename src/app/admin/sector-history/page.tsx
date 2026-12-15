@@ -192,7 +192,8 @@ export default function AdminSectorHistoryPage() {
 
           <div className="grid gap-4 lg:grid-cols-[1fr_1.3fr]">
             <Card title="板块数据明细" status="idle">
-              <table className="w-full text-left text-xs">
+              <div className="overflow-x-auto">
+              <table className="w-full min-w-[560px] text-left text-xs">
                 <thead className="text-gray-400">
                   <tr>
                     <th className="py-2 pr-3">排名</th>
@@ -218,11 +219,12 @@ export default function AdminSectorHistoryPage() {
                   ))}
                 </tbody>
               </table>
+              </div>
             </Card>
 
             <Card title="历史中标记录" status="live" stamp={`最近 ${data.history.length} 期`}>
               <div className="max-h-[420px] overflow-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full min-w-[640px] text-left text-xs">
                   <thead className="sticky top-0 bg-white text-gray-400">
                     <tr>
                       <th className="py-2 pr-3">期号</th>

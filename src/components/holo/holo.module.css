@@ -3578,6 +3578,18 @@
   }
 }
 
+@media (max-width: 420px) {
+  .stageFlow .brandText {
+    display: none;
+  }
+  .stageFlow .brand {
+    flex: 1;
+  }
+  .stageFlow .logo {
+    height: 19px;
+  }
+}
+
 @media (max-width: 560px) {
   .stageFlow .topbar {
     height: 54px;
@@ -3629,13 +3641,20 @@
     font-size: 10.5px;
   }
 
+  .mainFlow .tradeNote,
+  .mainFlow .panelFoot,
+  .mainFlow .note {
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
   .stageFlow .bottomDock {
-    height: 58px;
-    padding: 5px 8px;
+    height: calc(58px + env(safe-area-inset-bottom, 0px));
+    padding: 5px 8px calc(5px + env(safe-area-inset-bottom, 0px));
   }
 
   .mainFlow {
-    padding: 10px 8px 86px;
+    padding: 10px 8px calc(86px + env(safe-area-inset-bottom, 0px));
     gap: 10px;
   }
 

@@ -116,7 +116,7 @@ export default function AdminDashboardPage() {
 
             <Card title="10选5 最近期次" status="live" stamp="5 分钟一期">
               <div className="overflow-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full min-w-[420px] text-left text-xs">
                   <thead className="text-gray-400">
                     <tr>
                       <th className="py-2 pr-3">期号</th>

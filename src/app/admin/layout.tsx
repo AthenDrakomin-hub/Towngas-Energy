@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import clsx from "clsx";
 import { useSession } from "@/components/Shell";
 import { hasScope } from "@/lib/constants";
+import { ROLE_LABEL, labelOf } from "@/lib/admin-labels";
 
 const NAV = [
   { href: "/admin", label: "数据看板", scope: "dashboard", icon: "📊", exact: true },
@@ -43,6 +44,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const { data, isLoading } = useSession();
+  const [menuOpen, setMenuOpen] = useState(false);
   const me = data?.data ?? null;
   const isLoggedIn = Boolean(me);
   const allowed = Boolean(me && ADMIN_ROLES.includes(me.role));
@@ -55,6 +57,19 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       router.replace("/signal");
     }
   }, [isLoading, isLoggedIn, allowed, pathname, router]);
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   if (isLoading) {
     return (
@@ -70,19 +85,46 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
   return (
     <div className="flex min-h-screen bg-gray-50">
-      <aside className="flex w-56 shrink-0 flex-col border-r border-gray-200 bg-white">
-        <div className="flex items-center gap-2 border-b border-gray-100 px-4 py-4">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1a6fb4] text-sm font-bold text-white">港</div>
-          <div>
-            <div className="text-sm font-semibold text-gray-800">管理控制台</div>
-            <div className="text-[10px] text-gray-400">Towngas Admin</div>
+      {menuOpen ? (
+        <button
+          type="button"
+          aria-label="关闭导航菜单"
+          className="fixed inset-0 z-40 bg-black/40 backdrop-blur-[2px] lg:hidden"
+          onClick={() => setMenuOpen(false)}
+        />
+      ) : null}
+
+      <aside
+        className={clsx(
+          "fixed inset-y-0 left-0 z-50 flex w-64 shrink-0 flex-col border-r border-gray-200 bg-white shadow-xl transition-transform duration-200 ease-out lg:static lg:z-auto lg:w-56 lg:translate-x-0 lg:shadow-none",
+          menuOpen ? "translate-x-0" : "-translate-x-full",
+        )}
+        aria-label="管理后台导航"
+      >
+        <div className="flex items-center justify-between gap-2 border-b border-gray-100 px-4 py-4">
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1a6fb4] text-sm font-bold text-white">港</div>
+            <div>
+              <div className="text-sm font-semibold text-gray-800">管理控制台</div>
+              <div className="text-[10px] text-gray-400">Towngas Admin</div>
+            </div>
           </div>
+          <button
+            type="button"
+            className="rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 lg:hidden"
+            aria-label="关闭导航菜单"
+            onClick={() => setMenuOpen(false)}
+          >
+            ✕
+          </button>
         </div>
         <div className="border-b border-gray-100 px-4 py-3">
           <div className="text-xs font-medium text-gray-700">{me.nickname}</div>
-          <div className="mt-0.5 text-[10px] text-gray-400">权限：{me.role === "super" || me.role === "admin" ? "全部" : me.role}</div>
+          <div className="mt-0.5 text-[10px] text-gray-400">
+            权限：{me.role === "super" || me.role === "admin" ? "全部" : labelOf(ROLE_LABEL, me.role)}
+          </div>
         </div>
-        <nav className="flex-1 space-y-1 overflow-y-auto p-2">
+        <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain p-2">
           {items.map((item) => {
             const active = item.exact
               ? pathname === item.href
@@ -91,39 +133,55 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               <Link
                 key={item.href}
                 href={item.href}
+                onClick={() => setMenuOpen(false)}
                 className={clsx(
-                  "flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
+                  "flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition-colors",
                   active ? "bg-emerald-50 text-emerald-700" : "text-gray-600 hover:bg-gray-50",
                 )}
               >
-                <span>{item.icon}</span>
+                <span className="w-5 text-center text-sm">{item.icon}</span>
                 {item.label}
               </Link>
             );
           })}
         </nav>
         <div className="border-t border-gray-100 p-3">
-          <Link href="/signal" className="block text-center text-[11px] text-gray-400 hover:text-gray-600">
+          <Link
+            href="/signal"
+            onClick={() => setMenuOpen(false)}
+            className="block rounded-lg py-2 text-center text-[11px] text-gray-400 hover:bg-gray-50 hover:text-gray-600"
+          >
             ← 返回全息舱
           </Link>
         </div>
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-12 items-center justify-between border-b border-gray-200 bg-white px-5">
-          <div className="flex items-center gap-2 text-xs text-gray-400">
-            <Link href="/admin" className="hover:text-gray-600">
+        <header className="sticky top-0 z-30 flex h-12 items-center justify-between gap-2 border-b border-gray-200 bg-white/95 px-3 backdrop-blur sm:px-5">
+          <div className="flex min-w-0 items-center gap-1.5 text-xs text-gray-400">
+            <button
+              type="button"
+              className="-ml-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-gray-600 hover:bg-gray-100 lg:hidden"
+              aria-label="打开导航菜单"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
+            <Link href="/admin" className="hidden shrink-0 hover:text-gray-600 sm:inline">
               首页
             </Link>
-            <span>/</span>
-            <span className="font-medium text-gray-700">{title}</span>
+            <span className="hidden sm:inline">/</span>
+            <span className="truncate font-medium text-gray-700">{title}</span>
           </div>
-          <div className="flex items-center gap-2 text-[11px] text-gray-400">
+          <div className="hidden shrink-0 items-center gap-2 text-[11px] text-gray-400 sm:flex">
             <span>CN-SZ-07 节点</span>
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
           </div>
         </header>
-        <main className="min-w-0 flex-1 p-5">{children}</main>
+        <main className="min-w-0 flex-1 p-3 sm:p-5">{children}</main>
       </div>
     </div>
   );

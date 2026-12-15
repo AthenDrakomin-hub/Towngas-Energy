@@ -47,10 +47,10 @@ export function HoloPageShell({
   return (
     <div className={`${holo.root} ${sub.subRoot}`}>
       <header className={`${holo.topbar} ${sub.topbar}`}>
-        <Link href="/" className={holo.brand} aria-label="港华智慧能源 首页">
+        <Link href="/" className={`${holo.brand} ${sub.brand}`} aria-label="港华智慧能源 首页">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/tse/logo-white.png" alt="港华智慧能源" className={holo.logo} />
-          <span className={holo.brandDivider} aria-hidden />
+          <img src="/brand/tse/logo-white.png" alt="港华智慧能源" className={`${holo.logo} ${sub.logo}`} />
+          <span className={`${holo.brandDivider} ${sub.brandDivider}`} aria-hidden />
           <span className={holo.brandText}>
             <span className={`${holo.brandTitle} ${sub.brandTitle}`}>港华智慧能源 · 全球能源投资全息舱</span>
             <span className={`${holo.brandSub} ${sub.brandSub}`}>
@@ -73,7 +73,7 @@ export function HoloPageShell({
         </nav>
 
         <div className={`${holo.topMeta} ${sub.topMeta}`}>
-          <span className={holo.statusItem} title="全息舱服务运行中">
+          <span className={`${holo.statusItem} ${sub.hideSm}`} title="全息舱服务运行中">
             <i className={`${holo.statusDot} ${holo.dotGreen}`} aria-hidden />
             <span className={holo.statusText}>全息舱在线</span>
           </span>
@@ -81,18 +81,18 @@ export function HoloPageShell({
           {authLoading ? (
             <span className={holo.accountSkeleton} aria-hidden />
           ) : me ? (
-            <div className={holo.account}>
-              <span className={holo.balanceChip}>
+            <div className={`${holo.account} ${sub.account}`}>
+              <span className={`${holo.balanceChip} ${sub.balanceChip}`}>
                 <i className={holo.coinDot} aria-hidden />
                 <span className="num">{typeof me.balance === "number" ? fmtInt(me.balance) : "—"}</span>
                 <span className={holo.balanceUnit}>积分</span>
               </span>
-              <Link href="/me" className={holo.avatar} title={`${me.nickname} · 我的持仓`}>
+              <Link href="/me" className={`${holo.avatar} ${sub.avatar}`} title={`${me.nickname} · 我的持仓`}>
                 {me.nickname?.[0]?.toUpperCase() || "港"}
               </Link>
             </div>
           ) : (
-            <Link href={loginNext} className={holo.loginBtn}>
+            <Link href={loginNext} className={`${holo.loginBtn} ${sub.loginBtn}`}>
               登录 / 注册
             </Link>
           )}

@@ -71,7 +71,7 @@ export default function AdminLogsPage() {
           <div className="py-8 text-center text-xs text-gray-400">暂无日志</div>
         ) : (
           <div className="max-h-[620px] overflow-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[560px] text-left text-xs">
               <thead className="sticky top-0 bg-white text-gray-400">
                 <tr>
                   <th className="py-2 pr-3">时间</th>
