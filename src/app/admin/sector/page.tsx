@@ -52,14 +52,7 @@ export default function AdminSectorControl() {
   };
 
   const toggle = (key: string) => {
-    setPicked((prev) => {
-      if (prev.includes(key)) return prev.filter((k) => k !== key);
-      if (prev.length >= 5) {
-        flash("最多选 5 个中标板块");
-        return prev;
-      }
-      return [...prev, key];
-    });
+    setPicked((prev) => (prev.includes(key) ? [] : [key]));
   };
 
   const save = async (winners: string[] | null) => {
@@ -106,7 +99,7 @@ export default function AdminSectorControl() {
         </Badge>
         <span className="text-xs text-gray-400">
           当前期 {data?.round.code ?? "--"}
-          {snap ? ` · 封盘 ${snap.secondsToLock}s · 开奖 ${snap.secondsToDraw}s` : ""}
+          {snap ? ` · 封盘 ${snap.secondsToLock}s · 公布 ${snap.secondsToDraw}s` : ""}
         </span>
         {msg && <Badge tone="warning">{msg}</Badge>}
         <Link href="/admin/sector-history" className="ml-auto rounded-md border border-gray-300 px-3 py-1.5 text-xs text-gray-600 hover:border-[#1a6fb4] hover:text-[#1a6fb4]">
@@ -116,7 +109,7 @@ export default function AdminSectorControl() {
 
       <Card title="本期中标预设" status="live" stamp="3s 刷新">
         <p className="mb-3 text-xs leading-relaxed text-gray-500">
-          选中 5 个板块并保存后，本期开奖将直接以这 5 个板块为中标板块；不设置则从 10 个板块里随机抽 5 个。预设只对当前这一期生效，下一期自动恢复随机。
+          选中 1 个板块并保存后，本期将直接以该板块为唯一中标板块；不设置则从 10 个板块里随机抽 1 个。预设只对当前这一期生效，下一期自动恢复随机。
         </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
           {sectors.map((s) => {
@@ -145,7 +138,7 @@ export default function AdminSectorControl() {
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           <span className="text-xs text-gray-400">
-            已选 {picked.length} / 5
+            已选 {picked.length} / 1
             {data?.presetWinners?.length
               ? ` · 当前预设：${data.presetWinners.map((k) => sectors.find((s) => s.key === k)?.label ?? k).join("、")}`
               : " · 当前未预设（随机抽取）"}
@@ -156,19 +149,19 @@ export default function AdminSectorControl() {
             </Button>
             <Button
               variant="primary"
-              disabled={saving || picked.length !== 5}
+              disabled={saving || picked.length !== 1}
               onClick={() => save(picked)}
             >
-              {saving ? "保存中…" : "保存预设（本期这 5 个中标）"}
+              {saving ? "保存中…" : "保存预设（本期唯一中标）"}
             </Button>
             <Button variant="success" disabled={saving} onClick={forceSettle}>
-              强制封盘并开奖
+              强制封盘并公布结果
             </Button>
           </div>
         </div>
       </Card>
 
-      <Card title="当前展示榜单（不参与开奖）" status="idle">
+      <Card title="当前展示榜单（不参与结果）" status="idle">
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
           {(snap?.ranking ?? []).map((row) => (
             <div key={row.key} className="rounded-lg border border-gray-200 bg-white px-3 py-2">

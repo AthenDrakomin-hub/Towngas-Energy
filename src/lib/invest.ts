@@ -115,17 +115,44 @@ export async function investorOverview(userId: number) {
     .from(bets)
     .where(eq(bets.userId, userId));
 
-  // 板块竞标（10 选 5）统计
-  const [sectorRow] = await db
+  // 板块竞标（10 选 5）统计：按「一期一单」统计，而非按选中板块行数
+  const sectorRows = await db
     .select({
-      bets: sql<number>`count(*)::int`,
-      settled: sql<number>`count(*) filter (where ${sectorBets.status} in ('won','lost'))::int`,
-      hits: sql<number>`count(*) filter (where ${sectorBets.status} = 'won')::int`,
-      staked: sql<number>`coalesce(sum(${sectorBets.stake}), 0)::int`,
-      payout: sql<number>`coalesce(sum(${sectorBets.payout}), 0)::int`,
+      roundId: sectorBets.roundId,
+      status: sectorBets.status,
+      stake: sectorBets.stake,
+      payout: sectorBets.payout,
     })
     .from(sectorBets)
     .where(eq(sectorBets.userId, userId));
+  const sectorTickets = new Map<number, { statuses: string[]; stake: number; payout: number }>();
+  for (const row of sectorRows) {
+    const item = sectorTickets.get(row.roundId) ?? { statuses: [], stake: 0, payout: 0 };
+    item.statuses.push(row.status);
+    item.stake += Number(row.stake);
+    item.payout += Number(row.payout);
+    sectorTickets.set(row.roundId, item);
+  }
+  let sectorSettled = 0;
+  let sectorHits = 0;
+  let sectorStaked = 0;
+  let sectorPayout = 0;
+  for (const ticket of sectorTickets.values()) {
+    sectorStaked += ticket.stake;
+    sectorPayout += ticket.payout;
+    const open = ticket.statuses.some((s) => s === "open");
+    if (!open) {
+      sectorSettled += 1;
+      if (ticket.statuses.some((s) => s === "won")) sectorHits += 1;
+    }
+  }
+  const sectorRow = {
+    bets: sectorTickets.size,
+    settled: sectorSettled,
+    hits: sectorHits,
+    staked: sectorStaked,
+    payout: sectorPayout,
+  };
 
   const openRows = await db
     .select({

@@ -60,7 +60,7 @@ export const RESULT_SOURCE_LABEL: Record<string, string> = {
 
 export const LEDGER_TYPE_LABEL: Record<string, string> = {
   bet: "竞标参与",
-  payout: "开奖激励",
+  payout: "竞标激励",
   refund: "份额退回",
   rake: "服务费",
   deposit: "积分入账",
@@ -133,7 +133,7 @@ export function labelMapPreview(): { key: string; label: string; group: string }
   add("轮次状态", ROUND_STATUS_LABEL);
   add("托管状态", HOSTING_STATUS_LABEL);
   add("日志级别", LOG_LEVEL_LABEL);
-  add("开奖来源", RESULT_SOURCE_LABEL);
+  add("结果来源", RESULT_SOURCE_LABEL);
   add("积分流水", LEDGER_TYPE_LABEL);
   add("后台权限", ADMIN_SCOPE_LABEL);
   add("管理操作", ADMIN_ACTION_LABEL);

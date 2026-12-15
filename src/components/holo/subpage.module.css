@@ -1080,6 +1080,26 @@
   color: #fecdd3;
 }
 
+.ticketSectors {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.ticketSectorTag {
+  height: auto;
+  padding: 1px 5px;
+  font-size: 8.5px;
+  line-height: 1.5;
+}
+
+.ticketSub {
+  margin-top: 3px;
+  font-size: 8.5px;
+  color: var(--text4);
+  white-space: nowrap;
+}
+
 @media (max-width: 640px) {
   .heroContent {
     padding: 14px 12px;

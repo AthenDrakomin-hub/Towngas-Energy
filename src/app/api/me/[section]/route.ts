@@ -36,8 +36,52 @@ export async function GET(req: Request, ctx: Ctx) {
         .innerJoin(rounds, eq(rounds.id, sectorBets.roundId))
         .where(eq(sectorBets.userId, user.id))
         .orderBy(desc(sectorBets.id))
-        .limit(limit);
-      return ok(rows);
+        .limit(Math.min(limit * 5, 1000));
+
+      // 每期每人只有一张竞标单：同一期的多个选中板块聚合为一条记录
+      const groups = new Map<number, typeof rows>();
+      for (const row of rows) {
+        const list = groups.get(row.roundId) ?? [];
+        list.push(row);
+        groups.set(row.roundId, list);
+      }
+      const tickets = [...groups.values()].slice(0, limit).map((bets) => {
+        const ordered = [...bets].reverse();
+        const first = ordered[0];
+        const allWon = ordered.every((b) => b.status === "won");
+        const allLost = ordered.every((b) => b.status === "lost");
+        const status = ordered.some((b) => b.status === "open")
+          ? "open"
+          : allWon
+            ? "won"
+            : allLost
+              ? "lost"
+              : ordered.some((b) => b.status === "won")
+                ? "won"
+                : "lost";
+        const settledAt = ordered
+          .map((b) => b.settledAt)
+          .filter(Boolean)
+          .sort((a, b) => new Date(b as Date).getTime() - new Date(a as Date).getTime())[0] ?? null;
+        return {
+          id: first.id,
+          roundId: first.roundId,
+          roundCode: first.roundCode,
+          sectorKeys: ordered.map((b) => b.sectorKey),
+          count: ordered.length,
+          stakePerSector: first.stake,
+          totalStake: ordered.reduce((sum, b) => sum + Number(b.stake), 0),
+          odds: first.odds,
+          status,
+          payout: ordered.reduce((sum, b) => sum + Number(b.payout), 0),
+          createdAt: first.createdAt,
+          settledAt,
+          settleTime: first.settleTime,
+          winners: (first.winners ?? []).slice(0, 1),
+          leader: first.leader,
+        };
+      });
+      return ok(tickets);
     }
 
     if (section === "ledger") {

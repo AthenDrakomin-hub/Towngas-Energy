@@ -13,12 +13,14 @@ import { fmtInt } from "@/lib/format";
 import { sectorLabel } from "./scene-data";
 import { KYC_STATUS_TEXT, type KycStatus } from "@/lib/kyc";
 
-type SectorBetRow = {
+type SectorTicketRow = {
   id: number;
   roundId: number;
   roundCode: string;
-  sectorKey: string;
-  stake: number;
+  sectorKeys: string[];
+  count: number;
+  stakePerSector: number;
+  totalStake: number;
   odds: number;
   status: string;
   payout: number;
@@ -120,7 +122,7 @@ export function HoloPortfolioPage() {
   const overview = overviewQ.data;
   const overviewUnauthorized = Boolean(overviewQ.error && !overview && loggedIn);
 
-  const sectorBetsQ = useQuery<{ ok: boolean; data?: SectorBetRow[] }>({
+  const sectorBetsQ = useQuery<{ ok: boolean; data?: SectorTicketRow[] }>({
     queryKey: ["holo-me-sector-bets"],
     enabled: loggedIn,
     queryFn: async () => (await fetch("/api/me/sector-bets?limit=80")).json(),
@@ -155,7 +157,7 @@ export function HoloPortfolioPage() {
   const ledger = ledgerQ.data?.data ?? [];
   const subscriptions = overview?.hosting.subscriptions ?? [];
   const openBets = sectorBets.filter((b) => b.status === "open");
-  const openStake = openBets.reduce((sum, b) => sum + b.stake, 0);
+  const openStake = openBets.reduce((sum, b) => sum + b.totalStake, 0);
   const balance = profile?.balance ?? me?.balance;
   const frozen = profile?.frozen ?? 0;
 
@@ -171,7 +173,7 @@ export function HoloPortfolioPage() {
           <span className={sub.eyebrow}>MY PORTFOLIO · HOLOGRAPHIC DESK</span>
           <h1 className={sub.pageTitle}>我的持仓</h1>
           <p className={sub.pageDesc}>
-            港华能源 10 选 5 板块竞标记录、节能托管项目权益与积分流水集中展示；数据随账户实时更新。
+            港华能源 10 选 5 板块竞标记录（每期 1 个中标结果，可选 1–5 个板块）、节能托管项目权益与积分流水集中展示。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -235,7 +237,7 @@ export function HoloPortfolioPage() {
               <div className={sub.statSub}>来自节能托管月度考核</div>
             </div>
             <div className={sub.statCard}>
-              <div className={sub.statLabel}>待公布竞标</div>
+              <div className={sub.statLabel}>待公布竞标单</div>
               <div className={`${sub.statValue} num ${sub.amber}`}>{openBets.length}</div>
               <div className={sub.statSub}>参与份额 {fmtInt(openStake)} 积分</div>
             </div>
@@ -258,8 +260,8 @@ export function HoloPortfolioPage() {
           <div className={sub.twoCol}>
             <HoloPanel
               title="10 选 5 竞标记录"
-              en="SECTOR BETS"
-              right={<Pill tone={openBets.length > 0 ? "amber" : "cyan"}>待公布 {openBets.length} 笔</Pill>}
+              en="SECTOR TICKETS"
+              right={<Pill tone={openBets.length > 0 ? "amber" : "cyan"}>待公布 {openBets.length} 单</Pill>}
             >
               {sectorBetsQ.isLoading ? (
                 <div className={sub.emptyState}>正在读取竞标记录…</div>
@@ -277,26 +279,42 @@ export function HoloPortfolioPage() {
                     <thead>
                       <tr>
                         <th>期号</th>
-                        <th>板块</th>
-                        <th className={sub.r}>份额</th>
+                        <th>选中板块</th>
+                        <th className={sub.r}>参与份额</th>
                         <th>状态</th>
                         <th className={sub.r}>激励</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {sectorBets.slice(0, 40).map((b) => {
-                        const meta = BET_STATUS[b.status] ?? { label: b.status, cls: sub.tag };
-                        const hit = b.status === "won";
+                      {sectorBets.slice(0, 40).map((ticket) => {
+                        const meta = BET_STATUS[ticket.status] ?? { label: ticket.status, cls: sub.tag };
+                        const hit = ticket.status === "won";
                         return (
-                          <tr key={b.id}>
-                            <td className={sub.mono}>{b.roundCode.replace(/^5m-/, "")}</td>
-                            <td>{sectorLabel(b.sectorKey)}</td>
-                            <td className={`${sub.r} ${sub.mono}`}>{fmtInt(b.stake)}</td>
+                          <tr key={`${ticket.roundId}-${ticket.id}`}>
+                            <td className={`${sub.mono} align-top`}>{ticket.roundCode.replace(/^5m-/, "")}</td>
                             <td>
+                              <div className={sub.ticketSectors}>
+                                {ticket.sectorKeys.map((key) => (
+                                  <span key={key} className={`${sub.tag} ${sub.ticketSectorTag}`}>
+                                    {sectorLabel(key)}
+                                  </span>
+                                ))}
+                              </div>
+                              <div className={sub.ticketSub}>
+                                选 {ticket.count} 个 · 倍数 ×{ticket.odds}
+                              </div>
+                            </td>
+                            <td className={`${sub.r} ${sub.mono} align-top`}>
+                              {fmtInt(ticket.totalStake)}
+                              <div className={sub.ticketSub}>
+                                {fmtInt(ticket.stakePerSector)} × {ticket.count}
+                              </div>
+                            </td>
+                            <td className="align-top">
                               <span className={`${sub.tag} ${meta.cls}`}>{meta.label}</span>
                             </td>
-                            <td className={`${sub.r} ${sub.mono} ${hit ? sub.up : b.status === "lost" ? sub.down : sub.muted}`}>
-                              {hit ? `+${fmtInt(b.payout)}` : b.status === "lost" ? "0" : "—"}
+                            <td className={`${sub.r} ${sub.mono} align-top ${hit ? sub.up : ticket.status === "lost" ? sub.down : sub.muted}`}>
+                              {hit ? `+${fmtInt(ticket.payout)}` : ticket.status === "lost" ? "0" : "—"}
                             </td>
                           </tr>
                         );
@@ -362,12 +380,12 @@ export function HoloPortfolioPage() {
                   <div className={sub.profileRow}>
                     <span>累计参与 / 已结算</span>
                     <span className={`${sub.mono}`}>
-                      {overview.sector.bets} 笔 / {overview.sector.settledBets} 笔
+                      {overview.sector.bets} 单 / {overview.sector.settledBets} 单
                     </span>
                   </div>
                   <div className={sub.profileRow}>
-                    <span>中标笔数</span>
-                    <span className={`${sub.mono} ${sub.up}`}>{overview.sector.hits} 笔</span>
+                    <span>中标单数</span>
+                    <span className={`${sub.mono} ${sub.up}`}>{overview.sector.hits} 单</span>
                   </div>
                   <div className={sub.profileRow}>
                     <span>历史中标率</span>
@@ -528,7 +546,7 @@ export function HoloPortfolioPage() {
           <div className={sub.quickGrid}>
             <Link href="/signal?view=sector" className={sub.quickCard}>
               10 选 5 行动台
-              <span className={sub.quickCardSub}>5 分钟一期 · 公开抽取 5 个中标板块</span>
+              <span className={sub.quickCardSub}>5 分钟一期 · 每期开出 1 个中标板块</span>
             </Link>
             <Link href="/world" className={sub.quickCard}>
               全球情报

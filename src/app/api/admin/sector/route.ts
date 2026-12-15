@@ -5,7 +5,7 @@ import { errorResponse, ok, requireScope } from "@/lib/auth";
 import { ensureBootstrap } from "@/lib/bootstrap";
 import { getConfig } from "@/lib/config";
 import { ensureRoundForWindow, windowBounds } from "@/lib/engine";
-import { MAX_PICKS, SECTORS, SECTOR_BY_KEY, sectorSnapshot } from "@/lib/sectors";
+import { SECTORS, SECTOR_BY_KEY, sectorSnapshot } from "@/lib/sectors";
 import { writeAdminLog } from "@/lib/admin";
 import { logTerminal } from "@/lib/logs";
 
@@ -20,7 +20,7 @@ async function currentRound() {
 /**
  * 10 选 5 后台控盘
  * GET  -> 当前期 + 10 个板块 + 已设置的中标预设 + 当前快照
- * POST -> { winners: string[] | null }；5 个合法板块 = 预设本期中标；null = 清除预设，恢复随机抽 5 个
+ * POST -> { winners: string[] | null }；1 个合法板块 = 预设本期唯一中标；null = 清除预设，恢复随机抽 1 个
  */
 export async function GET() {
   try {
@@ -35,7 +35,7 @@ export async function GET() {
         periodType: round.periodType,
       },
       sectors: SECTORS,
-      presetWinners: round.sectorWinners ?? [],
+      presetWinners: (round.sectorWinners ?? []).slice(0, 1),
       snapshot: await sectorSnapshot(round.id),
     });
   } catch (err) {
@@ -56,12 +56,12 @@ export async function POST(req: Request) {
     let winners: string[] | null = null;
 
     if (body.winners !== null && body.winners !== undefined) {
-      if (!Array.isArray(body.winners) || body.winners.length !== MAX_PICKS) {
-        return Response.json({ ok: false, message: `需要恰好选择 ${MAX_PICKS} 个板块` }, { status: 400 });
+      if (!Array.isArray(body.winners) || body.winners.length !== 1) {
+        return Response.json({ ok: false, message: "需要恰好选择 1 个中标板块" }, { status: 400 });
       }
       const keys = body.winners.map((k) => String(k));
-      if (new Set(keys).size !== MAX_PICKS || keys.some((k) => !SECTOR_BY_KEY[k])) {
-        return Response.json({ ok: false, message: "板块不合法或存在重复" }, { status: 400 });
+      if (!SECTOR_BY_KEY[keys[0]]) {
+        return Response.json({ ok: false, message: "板块不合法" }, { status: 400 });
       }
       winners = keys;
     }

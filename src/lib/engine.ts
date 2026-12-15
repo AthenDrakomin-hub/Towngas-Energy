@@ -152,7 +152,7 @@ export async function advancePhases(cfg: PlatformConfig) {
     await logTerminal(
       "info",
       "锁定",
-      `周期 ${round.code} 已封盘 | 等待开奖`,
+      `周期 ${round.code} 已封盘 | 等待结果公布`,
     );
   }
 }
@@ -293,7 +293,7 @@ export async function settleRound(
   // 当前主线：5 分钟一期的 10 选 5 板块竞标。
   // 开奖只认「后台预设的 5 个板块」或「随机抽 5 个」，不再依赖采集指数、旧玩法清算、追号或返佣。
   if (round.periodType === "5m") {
-    const hadPreset = Array.isArray(round.sectorWinners) && round.sectorWinners.length === 5;
+    const hadPreset = Array.isArray(round.sectorWinners) && round.sectorWinners.length >= 1;
     const draw = await settleSectorRound(round.id);
     const source = hadPreset ? "admin_preset" : "sector_random";
     const [participantsRow] = await db
@@ -313,9 +313,9 @@ export async function settleRound(
     await logTerminal(
       "info",
       "结算",
-      `周期 ${round.code} 10选5 开奖完成（${hadPreset ? "后台预设" : "随机"}） | 中标 ${draw.winners.length} 个 | 命中 ${draw.won} 笔 / 未中 ${draw.lost} 笔 | 激励 ${draw.payout.toLocaleString("en-US")}`,
+      `周期 ${round.code} 10选5 结果公布（${hadPreset ? "预设" : "随机"}） | 唯一中标 ${draw.leader ? draw.leader : "-"} | 中标单 ${draw.won} / 未中标单 ${draw.lost} | 激励 ${draw.payout.toLocaleString("en-US")}`,
     );
-    return { result: "draw", source, note: "10选5 已开奖" };
+    return { result: "draw", source, note: "10选5 已公布结果" };
   }
 
   const windowStart = round.startTime;
@@ -428,11 +428,11 @@ export async function settleRound(
       await logTerminal(
         "info",
         "板块竞标",
-        `周期 ${round.code} 开奖 | 龙头 ${draw.leader ?? "-"} | 命中 ${draw.won} / 未中 ${draw.lost} | 派彩 ${draw.payout.toLocaleString("en-US")} | 开奖耗时 ${draw.drawMs}ms`,
+        `周期 ${round.code} 结果公布 | 唯一中标 ${draw.leader ?? "-"} | 中标单 ${draw.won} / 未中标单 ${draw.lost} | 激励 ${draw.payout.toLocaleString("en-US")} | 公布耗时 ${draw.drawMs}ms`,
       );
     }
   } catch (err) {
-    await logTerminal("error", "板块竞标", `开奖异常 | ${err instanceof Error ? err.message : "未知"}`);
+    await logTerminal("error", "板块竞标", `结算异常 | ${err instanceof Error ? err.message : "未知"}`);
   }
 
   // ---- 2) 竞标模式（需求响应竞价）已于 2026-12-14 下线，src/lib/auction.ts 已删除。

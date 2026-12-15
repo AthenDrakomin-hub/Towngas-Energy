@@ -65,7 +65,7 @@ export default function AdminDashboardPage() {
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[
               { label: "当前期号", value: data.round?.code ?? "—", sub: data.round ? labelOf(ROUND_STATUS_LABEL, data.round.status) : "暂无期次" },
-              { label: "本期参与人数", value: fmtInt(data.sectorStats.participants), sub: `参与 ${data.sectorStats.bets} 笔 / 份额 ${fmtInt(data.sectorStats.stake)}` },
+              { label: "本期参与人数", value: fmtInt(data.sectorStats.participants), sub: `选中 ${data.sectorStats.bets} 个板块 / 份额 ${fmtInt(data.sectorStats.stake)}` },
               { label: "本期预设中标", value: data.round?.sectorWinners?.length ? `${data.round.sectorWinners.length} 个已预设` : "随机抽取", sub: data.round?.sectorWinners?.length ? data.round.sectorWinners.slice(0, 3).map(sectorLabel).join(" / ") : "未设置后台预设" },
               { label: "待审核实名", value: fmtInt(data.users.pendingKyc), sub: `注册用户 ${fmtInt(data.users.users)} / 今日新增 ${fmtInt(data.users.todayNew)}` },
             ].map((item) => (

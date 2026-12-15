@@ -154,7 +154,7 @@ export function SectorRankingPanel({
 
       <div className={s.rankFoot}>
         <span>
-          每期公开抽取 5 个中标 · 中标激励 ×{snap ? snap.odds.toFixed(2) : "1.95"} · 封盘前 30s 停止提交
+          每期开出 1 个中标板块 · 选 1–5 个 · 倍数 ×1.95–×9.75 · 封盘前 30s 停止提交
         </span>
         {error && snap ? (
           <button type="button" className={`${s.textLinkBtn} ${s.txtWarn}`} onClick={onRetry}>
@@ -162,7 +162,7 @@ export function SectorRankingPanel({
           </button>
         ) : snap && snap.myBets.length > 0 ? (
           <span className={s.textLinkBtn}>
-            已参与 {snap.myBets.length} 笔 / {fmtInt(snap.myBets.reduce((a, b) => a + b.stake, 0))} 积分
+            已参与 {snap.myBets.length} 个板块 / {fmtInt(snap.myBets.reduce((a, b) => a + b.stake, 0))} 积分
           </span>
         ) : null}
       </div>

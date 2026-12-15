@@ -118,7 +118,7 @@ export default function AdminSystemConfigPage() {
               ["平台名称", data.system.platformName],
               ["节点", data.system.node],
               ["版本", data.system.version],
-              ["开奖周期", data.system.period],
+              ["竞标周期", data.system.period],
               ["托管默认种子天数", `${data.system.hostingSeedDays} 天`],
             ].map(([label, value]) => (
               <div key={String(label)} className="rounded-xl border border-gray-200 bg-white p-4">

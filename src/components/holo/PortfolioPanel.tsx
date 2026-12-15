@@ -39,7 +39,7 @@ export function PortfolioPanel({
   const limitText = overviewReady ? fmtInt(limit) : "—";
   const principalText = overviewReady ? fmtInt(overview?.hosting.principalLocked ?? 0) : "—";
   const yieldText = overviewReady ? fmtInt(overview?.hosting.totalYield ?? 0) : "—";
-  const activeBetsText = snapshot ? String(snapshot.myBets.length) : "—";
+  const activeBetsText = snapshot ? String(snapshot.myBets.length > 0 ? 1 : 0) : "—";
   const activeHostingText = overviewReady ? String(overview?.hosting.activeCount ?? 0) : "—";
 
   return (

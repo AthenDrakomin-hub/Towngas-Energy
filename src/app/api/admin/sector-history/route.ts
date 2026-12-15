@@ -55,7 +55,7 @@ export async function GET(req: Request) {
 
     const history = roundRows
       .map((r) => {
-        const winners = (r.sectorWinners ?? []).filter((k) => SECTOR_KEYS.includes(k));
+        const winners = (r.sectorWinners ?? []).filter((k) => SECTOR_KEYS.includes(k)).slice(0, 1);
         const agg = betAgg.get(r.id);
         return {
           id: r.id,
@@ -69,7 +69,7 @@ export async function GET(req: Request) {
           bets: agg?.bets ?? 0,
           stake: agg?.stake ?? 0,
           participants: agg?.participants ?? r.participants ?? 0,
-          settled: r.status === "settled" && winners.length === 5,
+          settled: r.status === "settled" && winners.length === 1,
         };
       })
       .filter((r) => r.settled);

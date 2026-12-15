@@ -7,7 +7,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import s from "./holo.module.css";
 import { HoloPanel, PHASE_TEXT } from "./ui";
 import { apiPost, errorMessage, isUnauthorized } from "@/components/invest/api";
-import { HOLO_SECTORS, sectorShort } from "./scene-data";
+import { HOLO_SECTORS } from "./scene-data";
 import { useHoloDeckStore } from "./store";
 import { useFocusTrap } from "./useFocusTrap";
 import type { HoloSectorSnapshot } from "./useHoloInvestData";
@@ -39,16 +39,16 @@ export function TradeDock({
   const setStake = useHoloDeckStore((st) => st.setStake);
   const toggleSector = useHoloDeckStore((st) => st.toggleSector);
   const clearSectors = useHoloDeckStore((st) => st.clearSectors);
-  const removeSector = useHoloDeckStore((st) => st.removeSector);
   const syncRound = useHoloDeckStore((st) => st.syncRound);
 
   const maxPicks = snapshot?.maxPicks ?? 5;
   const minStake = snapshot?.minStake ?? 100;
   const maxStake = snapshot?.maxStake ?? 50000;
-  const odds = snapshot?.odds ?? 1.95;
+  const baseOdds = snapshot?.odds ?? 1.95;
   const phase = snapshot?.phase ?? null;
   const betting = phase === "betting";
   const loggedIn = Boolean(me);
+  const hasSubmitted = Boolean(snapshot && snapshot.myBets.length > 0);
 
   const [stakeText, setStakeText] = useState(String(stake));
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -83,6 +83,10 @@ export function TradeDock({
   }, [snapshot?.round.code, syncRound, showToast]);
 
   const handleToggle = (key: string) => {
+    if (hasSubmitted) {
+      showToast("本期已提交竞标，不可修改", "info");
+      return;
+    }
     if (selected.includes(key)) {
       toggleSector(key, maxPicks);
       return;
@@ -94,72 +98,42 @@ export function TradeDock({
     toggleSector(key, maxPicks);
   };
 
+  const pickCount = Math.min(maxPicks, Math.max(0, selected.length));
+  const ticketOdds =
+    pickCount > 0
+      ? snapshot?.oddsByPicks?.[String(pickCount)] ?? Math.round(((baseOdds * maxPicks) / pickCount) * 10000) / 10000
+      : baseOdds;
   const totalStake = selected.length * effectiveStake;
-  const winReturn = Math.floor(totalStake * odds);
+  const winReturn = pickCount > 0 ? Math.floor(totalStake * ticketOdds) : 0;
 
   const submit = useMutation({
     mutationFn: async () => {
       const picked = [...selected];
       const stakeVal = clampStake(stake);
-      const results: { key: string; ok: boolean; message?: string; unauthorized?: boolean }[] = [];
-      for (let i = 0; i < picked.length; i += 1) {
-        const key = picked[i];
-        try {
-          await apiPost("/api/sector/bets", { period: "5m", sectorKey: key, stake: stakeVal });
-          results.push({ key, ok: true });
-        } catch (err) {
-          const unauthorized = isUnauthorized(err);
-          results.push({
-            key,
-            ok: false,
-            unauthorized,
-            message: unauthorized ? "登录状态已失效，请重新登录" : errorMessage(err, "提交失败"),
-          });
-          if (unauthorized) {
-            for (const rest of picked.slice(i + 1)) {
-              results.push({ key: rest, ok: false, unauthorized: true, message: "登录状态已失效，未提交" });
-            }
-            break;
-          }
-        }
-      }
-      return results;
+      return apiPost<{ sectorKeys: string[]; count: number; totalStake: number; odds: number }>("/api/sector/bets", {
+        period: "5m",
+        sectorKeys: picked,
+        stake: stakeVal,
+      });
     },
-    onSuccess: (results) => {
-      const okKeys = results.filter((r) => r.ok).map((r) => r.key);
-      const failed = results.filter((r) => !r.ok);
-      const unauthorized = failed.some((r) => r.unauthorized);
-      if (failed.length === 0) {
-        showToast(`已提交 ${results.length} 个板块，每份 ${fmtInt(stake)} 积分`, "success");
-        clearSectors();
-      } else if (unauthorized) {
-        // 登录失效：清空残留选择并回到登录引导；已成功的板块已落账，不回滚
-        clearSectors();
-        showToast(
-          `登录状态已失效，${failed.length} 个板块未提交${okKeys.length ? `（已成功 ${okKeys.length} 个）` : ""}，请重新登录`,
-          "danger",
-          5000,
-        );
-      } else {
-        for (const key of okKeys) removeSector(key);
-        const failedLabels = failed
-          .map((f) => `${sectorShort(f.key)}：${f.message ?? "提交失败"}`)
-          .join("；");
-        if (okKeys.length > 0) {
-          showToast(`已提交 ${okKeys.length} 个板块；${failed.length} 个未成功（${failedLabels}）`, "warning", 6000);
-        } else {
-          showToast(failedLabels || "提交失败，请稍后重试", "danger", 6000);
-        }
-      }
+    onSuccess: () => {
+      showToast(`已提交本期竞标：${selected.length} 个板块，合计 ${fmtInt(totalStake)} 积分`, "success");
+      clearSectors();
       setConfirmOpen(false);
       void queryClient.invalidateQueries({ queryKey: ["holo-sector", "5m"] });
       void queryClient.invalidateQueries({ queryKey: ["holo-sector-history"] });
       void queryClient.invalidateQueries({ queryKey: ["invest-overview"] });
+      void queryClient.invalidateQueries({ queryKey: ["holo-me-sector-bets"] });
       void queryClient.invalidateQueries({ queryKey: ["session"] });
     },
     onError: (err) => {
-      showToast(errorMessage(err, "提交失败，请稍后重试"), "danger", 5000);
-      setConfirmOpen(false);
+      const unauthorized = isUnauthorized(err);
+      if (unauthorized) clearSectors();
+      showToast(
+        unauthorized ? "登录状态已失效，请重新登录" : errorMessage(err, "提交失败，请稍后重试"),
+        "danger",
+        5000,
+      );
     },
   });
 
@@ -194,7 +168,7 @@ export function TradeDock({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [confirmOpen, phase]);
 
-  const canSubmit = loggedIn && betting && selected.length > 0 && effectiveStake >= minStake && !authLoading;
+  const canSubmit = loggedIn && betting && !hasSubmitted && selected.length > 0 && effectiveStake >= minStake && !authLoading;
 
   const primaryContent = (() => {
     if (authLoading) return { label: "读取账户中…", mode: "disabled" as const };
@@ -205,6 +179,9 @@ export function TradeDock({
         label: phase === "settled" ? "本期已结算 · 等待下一期" : "本期已封盘 · 等待结果公布",
         mode: "disabled" as const,
       };
+    }
+    if (hasSubmitted) {
+      return { label: `本期已提交竞标 · ${snapshot.myBets.length} 个板块`, mode: "disabled" as const };
     }
     if (selected.length === 0) return { label: "请先选择 1–5 个板块", mode: "disabled" as const };
     if (effectiveStake < minStake) return { label: `每份份额至少 ${fmtInt(minStake)} 积分`, mode: "disabled" as const };
@@ -244,6 +221,7 @@ export function TradeDock({
               onClick={() => handleToggle(item.key)}
               className={`${s.sectorChip} ${isPicked ? s.sectorChipPicked : ""}`}
               aria-pressed={isPicked}
+              disabled={hasSubmitted}
               title={item.label}
             >
               <span>{item.short}</span>
@@ -258,7 +236,7 @@ export function TradeDock({
       </div>
 
       <p className={s.tradeNote}>
-        10 选 5 · 每 5 分钟一期：每期从 10 个零碳能源板块中公开抽取 5 个中标板块，中标份额按 ×{odds.toFixed(2)} 激励倍数结算。
+        10 选 5 · 每 5 分钟一期：每期从 10 个板块中公开开出 1 个中标板块；所选板块包含该板块即整单中标，选中越少倍数越高（当前{pickCount > 0 ? `选 ${pickCount} 个 · ×${ticketOdds}` : "可选 1–5 个"}）。
       </p>
 
       <div className={s.stakeBlock}>
@@ -332,7 +310,7 @@ export function TradeDock({
         <div className={s.tradeSummaryRow}>
           <span>全部中标预计激励</span>
           <b className={`num ${s.txtUp}`}>
-            {fmtInt(winReturn)} 积分（×{odds.toFixed(2)}）
+            {pickCount > 0 ? `${fmtInt(winReturn)} 积分（×${ticketOdds}）` : "选择板块后显示"}
           </b>
         </div>
       </div>
@@ -397,7 +375,7 @@ export function TradeDock({
                 </div>
                 <p className={s.modalSub}>
                   期号 <span className="num">{snapshot?.round.code ?? "—"}</span> · 每份{" "}
-                  <span className="num">{fmtInt(effectiveStake)}</span> 积分 · 中标激励 ×{odds.toFixed(2)}
+                  <span className="num">{fmtInt(effectiveStake)}</span> 积分/板块 · 中标倍数 ×{ticketOdds}
                 </p>
                 <ul className={s.modalList}>
                   {selectedSectorsMeta.map((item) =>
@@ -420,7 +398,7 @@ export function TradeDock({
                   </div>
                 </div>
                 <p className={s.modalNote}>
-                  未中标板块的参与份额不予返还；提交后本期截止前不可撤销。实际结算按平台公布结果执行。
+                  每期只开出 1 个中标板块；若该板块不在所选范围内，全部参与份额不予返还。提交后本期截止前不可撤销。
                 </p>
                 <div className={s.modalActions}>
                   <button

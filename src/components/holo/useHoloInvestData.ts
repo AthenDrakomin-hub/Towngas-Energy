@@ -46,6 +46,7 @@ export type HoloSectorSnapshot = {
   winners: string[];
   leader: string | null;
   odds: number;
+  oddsByPicks?: Record<string, number>;
   maxPicks: number;
   minStake: number;
   maxStake: number;

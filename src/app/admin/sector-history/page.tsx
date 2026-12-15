@@ -153,7 +153,7 @@ export default function AdminSectorHistoryPage() {
       </div>
 
       {query.isLoading ? (
-        <Card title="历史中标">正在读取历史开奖数据…</Card>
+        <Card title="历史中标">正在读取历史中标数据…</Card>
       ) : query.isError || !data ? (
         <Card title="历史中标">
           <div className="flex items-center gap-3 text-xs text-red-500">
