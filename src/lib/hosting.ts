@@ -212,10 +212,20 @@ export async function ensureHostingSeedPlan(
 ): Promise<void> {
   if (product.status === "matured" || product.status === "terminated") return;
   if (product.raised >= product.totalQuota) return;
+  let planStart = new Date();
   if (options?.reset) {
     await db
       .delete(hostingSeedPlans)
       .where(and(eq(hostingSeedPlans.productId, product.id), isNull(hostingSeedPlans.appliedAt)));
+    // 重置剩余计划时从「已执行的最大日期之后」开始，避免与已执行行日期冲突丢失额度
+    const [lastApplied] = await db
+      .select({ maxDate: sql<string | null>`max(${hostingSeedPlans.planDate})` })
+      .from(hostingSeedPlans)
+      .where(eq(hostingSeedPlans.productId, product.id));
+    const todayKey = shanghaiDateKey(planStart);
+    if (lastApplied?.maxDate && lastApplied.maxDate >= todayKey) {
+      planStart = new Date(new Date(`${lastApplied.maxDate}T00:00:00+08:00`).getTime() + 86_400_000);
+    }
   } else {
     const hasPlan = await db
       .select({ id: hostingSeedPlans.id })
@@ -236,14 +246,13 @@ export async function ensureHostingSeedPlan(
   );
   const totalWeight = weights.reduce((a, b) => a + b, 0);
   let allocated = 0;
-  const today = new Date();
   const rows = weights.map((weight, i) => {
     const isLast = i === days - 1;
     const amount = isLast ? remaining - allocated : Math.max(1, Math.floor((remaining * weight) / totalWeight));
     allocated += amount;
     return {
       productId: product.id,
-      planDate: shanghaiDateKey(new Date(today.getTime() + i * 86_400_000)),
+      planDate: shanghaiDateKey(new Date(planStart.getTime() + i * 86_400_000)),
       amount,
     };
   });

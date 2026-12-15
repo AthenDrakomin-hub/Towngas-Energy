@@ -43,6 +43,7 @@ export async function GET() {
         seedPlan: {
           totalDays: plans.length,
           appliedDays: plans.length - pending.length,
+          remainingDays: pending.length,
           paused: Boolean((p as { seedPaused?: boolean }).seedPaused),
           nextDate: pending[0]?.planDate ?? null,
           nextAmount: pending[0]?.amount ?? null,
