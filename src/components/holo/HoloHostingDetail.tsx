@@ -10,6 +10,7 @@ import { useHostingDetail, useOverview, useSubscribe } from "@/components/invest
 import { errorMessage, isUnauthorized } from "@/components/invest/api";
 import { useSession } from "@/components/Shell";
 import { fmtInt } from "@/lib/format";
+import { AppIcon } from "@/components/AppIcon";
 import { coverOf } from "@/components/invest/ProjectCover";
 
 const PRODUCT_STATUS: Record<string, { label: string; tone: "green" | "cyan" | "amber" | "mute" }> = {
@@ -97,7 +98,8 @@ export function HoloHostingDetail({ code }: { code: string }) {
         </div>
         <div className={sub.headActions}>
           <Link href="/invest/hosting" className={sub.heroBack}>
-            ← 返回节能托管
+            <AppIcon name="arrowLeft" size={13} />
+            返回节能托管
           </Link>
         </div>
       </div>
@@ -115,6 +117,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                 重试
               </button>
               <Link href="/invest/hosting" className={holo.secondaryBtn}>
+                <AppIcon name="arrowLeft" size={13} />
                 返回节能托管
               </Link>
             </div>
@@ -129,7 +132,8 @@ export function HoloHostingDetail({ code }: { code: string }) {
             <div className={sub.heroContent}>
               <div className={sub.heroTop}>
                 <Link href="/invest/hosting" className={sub.heroBack}>
-                  ← 节能托管
+                  <AppIcon name="arrowLeft" size={13} />
+                  节能托管
                 </Link>
                 <span className={sub.muted}>/</span>
                 <span className={sub.muted}>节能托管</span>
@@ -298,7 +302,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                         </div>
                         <div className={sub.summaryRow}>
                           <span>剩余可用额度</span>
-                          <span className={`${sub.mono} ${sub.up}`}>{fmtInt(overviewQ.data.budget.remaining)} 积分</span>
+                          <span className={sub.mono}>{fmtInt(overviewQ.data.budget.remaining)} 积分</span>
                         </div>
                       </div>
                     ) : null}

@@ -9,6 +9,7 @@ import { HoloPanel, Pill, StrengthDots, formatClock } from "./ui";
 import { GlobeCanvas } from "./GlobeCanvas";
 import { IntelProvider, useIntel } from "@/components/invest/world-intel-context";
 import { useCatalog } from "@/components/invest/hooks";
+import { AppIcon } from "@/components/AppIcon";
 import {
   CATEGORY_LABEL,
   IMPACT_LABEL,
@@ -105,6 +106,7 @@ function WorldContent() {
             更新 {generatedAt ? formatClock(generatedAt) : "--:--"}
           </span>
           <Link href="/signal" className={holo.secondaryBtn}>
+            <AppIcon name="arrowLeft" size={13} />
             返回全息舱
           </Link>
         </div>
@@ -154,7 +156,7 @@ function WorldContent() {
                   aria-pressed={active}
                 >
                   <span className={sub.intelRowTop}>
-                    <span className={`${sub.tag} ${sg.impact === "up" ? sub.tagGreen : sg.impact === "down" ? sub.tagRed : ""}`}>
+                    <span className={`${sub.tag} ${sg.impact === "up" ? sub.tagRed : sg.impact === "down" ? sub.tagGreen : ""}`}>
                       {CATEGORY_LABEL[sg.category]}
                     </span>
                     <span className={sub.intelTitle}>{sg.title}</span>
@@ -234,7 +236,7 @@ function WorldContent() {
             {focusedSignal ? (
               <>
                 <div className={sub.chipRow}>
-                  <span className={`${sub.tag} ${focusedSignal.impact === "up" ? sub.tagGreen : focusedSignal.impact === "down" ? sub.tagRed : ""}`}>
+                  <span className={`${sub.tag} ${focusedSignal.impact === "up" ? sub.tagRed : focusedSignal.impact === "down" ? sub.tagGreen : ""}`}>
                     {CATEGORY_LABEL[focusedSignal.category]} · {IMPACT_LABEL[focusedSignal.impact]}
                   </span>
                   <span className={sub.tag}>{SOURCE_LABEL[focusedSignal.source] ?? "运营情报"}</span>
@@ -365,6 +367,7 @@ function WorldContent() {
 
                 <div className={sub.actionRow}>
                   <Link href="/signal" className={holo.secondaryBtn}>
+                    <AppIcon name="arrowLeft" size={13} />
                     返回全息舱
                   </Link>
                   <button type="button" className={holo.ghostBtn} onClick={() => setFocusedNodeId(null)}>

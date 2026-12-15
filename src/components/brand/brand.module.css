@@ -131,6 +131,9 @@
 
 .navLink {
   position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   color: var(--blue);
   font-size: 15px;
   font-weight: 600;

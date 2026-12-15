@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/form/Button";
 import { fmtInt } from "@/lib/format";
 import { sectorLabel } from "@/components/holo/scene-data";
 import { HOSTING_STATUS_LABEL, ROUND_STATUS_LABEL, labelOf } from "@/lib/admin-labels";
+import { AppIcon, type IconName } from "@/components/AppIcon";
 
 type Overview = {
   round: { id: number; code: string; status: string; startTime: string; settleTime: string; sectorWinners: string[] | null } | null;
@@ -142,20 +143,25 @@ export default function AdminDashboardPage() {
 
           <Card title="快捷入口" status="idle">
             <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-4">
-              {[
-                ["/admin/sector", "10选5 控盘"],
-                ["/admin/sector-history", "历史中标与趋势"],
-                ["/admin/hosting", "项目管理"],
-                ["/admin/kyc", "实名认证审核"],
-                ["/admin/users", "用户管理"],
-                ["/admin/points", "积分控制台"],
-                ["/admin/payment-config", "充值通道配置"],
-                ["/admin/sms-config", "短信配置"],
-                ["/admin/system-config", "系统配置"],
-                ["/admin/logs", "管理日志"],
-              ].map(([href, label]) => (
-                <Link key={href} href={href} className="rounded-lg border border-gray-200 px-3 py-2 text-gray-600 hover:border-[#1a6fb4] hover:text-[#1a6fb4]">
-                  {label} →
+              {([
+                ["/admin/sector", "10选5 控盘", "target"],
+                ["/admin/sector-history", "历史中标与趋势", "trend"],
+                ["/admin/hosting", "项目管理", "hosting"],
+                ["/admin/kyc", "实名认证审核", "kyc"],
+                ["/admin/users", "用户管理", "users"],
+                ["/admin/points", "积分控制台", "points"],
+                ["/admin/payment-config", "充值通道配置", "payment"],
+                ["/admin/sms-config", "短信配置", "sms"],
+                ["/admin/system-config", "系统配置", "settings"],
+                ["/admin/logs", "管理日志", "logs"],
+              ] as [string, string, IconName][]).map(([href, label, icon]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="flex items-center gap-2 rounded-lg border border-gray-200 px-3 py-2 text-gray-600 hover:border-[#1a6fb4] hover:text-[#1a6fb4]"
+                >
+                  <AppIcon name={icon} size={14} />
+                  {label}
                 </Link>
               ))}
             </div>

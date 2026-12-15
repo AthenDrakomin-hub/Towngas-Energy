@@ -7,20 +7,22 @@ import clsx from "clsx";
 import { useSession } from "@/components/Shell";
 import { hasScope } from "@/lib/constants";
 import { ROLE_LABEL, labelOf } from "@/lib/admin-labels";
+import { AppIcon, type IconName } from "@/components/AppIcon";
+import { BrandAvatar } from "@/components/BrandAvatar";
 
-const NAV = [
-  { href: "/admin", label: "数据看板", scope: "dashboard", icon: "📊", exact: true },
-  { href: "/admin/sector", label: "10选5 控盘", scope: "rounds", icon: "🎲" },
-  { href: "/admin/sector-history", label: "历史中标", scope: "rounds", icon: "📈" },
-  { href: "/admin/hosting", label: "项目管理", scope: "hosting", icon: "🏗️" },
-  { href: "/admin/kyc", label: "实名审核", scope: "users", icon: "🪪" },
-  { href: "/admin/users", label: "用户管理", scope: "users", icon: "👥" },
-  { href: "/admin/points", label: "积分控制台", scope: "points", icon: "💰" },
-  { href: "/admin/payment-config", label: "充值通道", scope: "finance", icon: "🏦" },
-  { href: "/admin/sms-config", label: "短信配置", scope: "content", icon: "📱" },
-  { href: "/admin/system-config", label: "系统配置", scope: "content", icon: "⚙️" },
-  { href: "/admin/logs", label: "管理日志", scope: "logs", icon: "📜" },
-  { href: "/admin/errors", label: "错误日志", scope: "logs", icon: "🐛" },
+const NAV: { href: string; label: string; scope: string; icon: IconName; exact?: boolean }[] = [
+  { href: "/admin", label: "数据看板", scope: "dashboard", icon: "dashboard", exact: true },
+  { href: "/admin/sector", label: "10选5 控盘", scope: "rounds", icon: "target" },
+  { href: "/admin/sector-history", label: "历史中标", scope: "rounds", icon: "trend" },
+  { href: "/admin/hosting", label: "项目管理", scope: "hosting", icon: "hosting" },
+  { href: "/admin/kyc", label: "实名审核", scope: "users", icon: "kyc" },
+  { href: "/admin/users", label: "用户管理", scope: "users", icon: "users" },
+  { href: "/admin/points", label: "积分控制台", scope: "points", icon: "points" },
+  { href: "/admin/payment-config", label: "充值通道", scope: "finance", icon: "payment" },
+  { href: "/admin/sms-config", label: "短信配置", scope: "content", icon: "sms" },
+  { href: "/admin/system-config", label: "系统配置", scope: "content", icon: "settings" },
+  { href: "/admin/logs", label: "管理日志", scope: "logs", icon: "logs" },
+  { href: "/admin/errors", label: "错误日志", scope: "logs", icon: "errors" },
 ];
 
 const ADMIN_ROLES = ["admin", "super", "ops", "finance", "observer", "support"];
@@ -111,17 +113,20 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           </div>
           <button
             type="button"
-            className="rounded-md p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-md text-gray-400 hover:bg-gray-100 hover:text-gray-600 lg:hidden"
             aria-label="关闭导航菜单"
             onClick={() => setMenuOpen(false)}
           >
-            ✕
+            <AppIcon name="close" size={16} />
           </button>
         </div>
-        <div className="border-b border-gray-100 px-4 py-3">
-          <div className="text-xs font-medium text-gray-700">{me.nickname}</div>
-          <div className="mt-0.5 text-[10px] text-gray-400">
-            权限：{me.role === "super" || me.role === "admin" ? "全部" : labelOf(ROLE_LABEL, me.role)}
+        <div className="flex items-center gap-2.5 border-b border-gray-100 px-4 py-3">
+          <BrandAvatar size={34} />
+          <div className="min-w-0">
+            <div className="truncate text-xs font-medium text-gray-700">{me.nickname}</div>
+            <div className="mt-0.5 text-[10px] text-gray-400">
+              权限：{me.role === "super" || me.role === "admin" ? "全部" : labelOf(ROLE_LABEL, me.role)}
+            </div>
           </div>
         </div>
         <nav className="flex-1 space-y-1 overflow-y-auto overscroll-contain p-2">
@@ -139,7 +144,9 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
                   active ? "bg-emerald-50 text-emerald-700" : "text-gray-600 hover:bg-gray-50",
                 )}
               >
-                <span className="w-5 text-center text-sm">{item.icon}</span>
+                <span className="flex h-5 w-5 items-center justify-center">
+                  <AppIcon name={item.icon} size={15} />
+                </span>
                 {item.label}
               </Link>
             );
@@ -149,9 +156,10 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
           <Link
             href="/signal"
             onClick={() => setMenuOpen(false)}
-            className="block rounded-lg py-2 text-center text-[11px] text-gray-400 hover:bg-gray-50 hover:text-gray-600"
+            className="flex items-center justify-center gap-1.5 rounded-lg py-2 text-center text-[11px] text-gray-400 hover:bg-gray-50 hover:text-gray-600"
           >
-            ← 返回全息舱
+            <AppIcon name="arrowLeft" size={13} />
+            返回全息舱
           </Link>
         </div>
       </aside>
@@ -166,9 +174,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
               aria-expanded={menuOpen}
               onClick={() => setMenuOpen(true)}
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
-                <path d="M4 6h16M4 12h16M4 18h16" />
-              </svg>
+              <AppIcon name="menu" size={18} />
             </button>
             <Link href="/admin" className="hidden shrink-0 hover:text-gray-600 sm:inline">
               首页

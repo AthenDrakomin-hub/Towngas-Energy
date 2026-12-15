@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { LoginSequence } from "@/components/login/LoginSequence";
+import { AppIcon } from "@/components/AppIcon";
 import { safeNextPath } from "@/lib/safe-next";
 import styles from "./login.module.css";
 
@@ -317,9 +318,9 @@ export default function LoginPage() {
           </span>
         </div>
         <div className={styles.topMeta}>
-          <a href="/faq">幫助中心</a>
+          <a href="/faq"><AppIcon name="book" size={14} />幫助中心</a>
           <span aria-hidden="true">|</span>
-          <a href="/">返回官網</a>
+          <a href="/"><AppIcon name="external" size={14} />返回官網</a>
         </div>
       </header>
 

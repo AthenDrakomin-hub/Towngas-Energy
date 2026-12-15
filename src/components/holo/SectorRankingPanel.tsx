@@ -136,7 +136,7 @@ export function SectorRankingPanel({
                 </span>
                 <span className={s.rankBarTrack} aria-hidden>
                   <span
-                    className={`${s.rankBarFill} ${row.rank <= 5 ? s.rankBarTop : s.rankBarLow} ${
+                    className={`${s.rankBarFill} ${row.delta > 0 ? s.rankBarUp : row.delta < 0 ? s.rankBarDown : s.rankBarLow} ${
                       picked ? s.rankBarPicked : ""
                     }`}
                     style={{ width: `${barWidth}%` }}

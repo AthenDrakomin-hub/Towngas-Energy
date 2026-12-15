@@ -168,6 +168,9 @@
 
 .topNavLink {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   background: transparent;
   border: 0;
   border-radius: 4px;
@@ -320,12 +323,22 @@
   background: radial-gradient(circle at 30% 30%, #175a86, #0b2b49);
   border: 1px solid rgba(56, 189, 248, 0.55);
   box-shadow: 0 0 12px rgba(56, 189, 248, 0.25);
+  padding: 0;
+  overflow: hidden;
+}
+
+.avatar > span {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  box-shadow: none !important;
 }
 
 .loginBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   height: 30px;
   padding: 0 14px;
   border-radius: 4px;
@@ -553,11 +566,12 @@
   background: rgba(108, 142, 176, 0.1);
 }
 
+/* 中国市场习惯：红涨绿跌 */
 .txtUp {
-  color: var(--green) !important;
+  color: var(--red-soft) !important;
 }
 .txtDown {
-  color: var(--red-soft) !important;
+  color: var(--green) !important;
 }
 .txtCyan {
   color: var(--cyan-bright) !important;
@@ -572,12 +586,12 @@
   color: var(--amber-bright) !important;
 }
 .bgUp {
-  background: var(--green) !important;
-  box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
-}
-.bgDown {
   background: var(--red) !important;
   box-shadow: 0 0 8px rgba(244, 63, 94, 0.6);
+}
+.bgDown {
+  background: var(--green) !important;
+  box-shadow: 0 0 8px rgba(52, 211, 153, 0.6);
 }
 
 .textLink {
@@ -678,6 +692,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 6px;
   height: 32px;
   padding: 0 12px;
   border-radius: 5px;
@@ -821,10 +836,10 @@
   background: rgba(12, 35, 62, 0.8);
 }
 .intel_up {
-  border-left-color: rgba(52, 211, 153, 0.8);
+  border-left-color: rgba(244, 63, 94, 0.85);
 }
 .intel_down {
-  border-left-color: rgba(244, 63, 94, 0.85);
+  border-left-color: rgba(52, 211, 153, 0.8);
 }
 .intel_flat {
   border-left-color: rgba(108, 142, 176, 0.6);
@@ -913,10 +928,10 @@
   height: 10px;
 }
 .strengthUp .strengthOn {
-  background: var(--green);
+  background: var(--red);
 }
 .strengthDown .strengthOn {
-  background: var(--red);
+  background: var(--green);
 }
 .strengthFlat .strengthOn {
   background: var(--text3);
@@ -1043,15 +1058,15 @@
   background: rgba(245, 158, 11, 0.15);
 }
 .rankRowWinner {
-  background: rgba(52, 211, 153, 0.07);
+  background: rgba(244, 63, 94, 0.08);
 }
 .rankRowIntelUp:not(.rankRowPicked) {
-  background: rgba(52, 211, 153, 0.14);
-  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.42);
-}
-.rankRowIntelDown:not(.rankRowPicked) {
   background: rgba(244, 63, 94, 0.14);
   box-shadow: inset 0 0 0 1px rgba(244, 63, 94, 0.42);
+}
+.rankRowIntelDown:not(.rankRowPicked) {
+  background: rgba(52, 211, 153, 0.14);
+  box-shadow: inset 0 0 0 1px rgba(52, 211, 153, 0.42);
 }
 .rankRowIntelFlat:not(.rankRowPicked) {
   background: rgba(56, 189, 248, 0.12);
@@ -1105,6 +1120,12 @@
 }
 .rankBarTop {
   background: linear-gradient(90deg, #38bdf8, #34d399);
+}
+.rankBarUp {
+  background: linear-gradient(90deg, rgba(244, 63, 94, 0.55), #fb7185);
+}
+.rankBarDown {
+  background: linear-gradient(90deg, rgba(52, 211, 153, 0.45), #34d399);
 }
 .rankBarLow {
   background: #2b5b82;
@@ -2330,10 +2351,10 @@
   color: var(--green);
 }
 .hostRisk {
-  color: var(--amber-bright);
+  color: var(--green);
 }
 .hostUp {
-  color: var(--green);
+  color: var(--red-soft);
 }
 .hostingFoot {
   flex: none;
@@ -2469,6 +2490,7 @@
   appearance: none;
   display: inline-flex;
   align-items: center;
+  gap: 5px;
   height: 28px;
   padding: 0 12px;
   border-radius: 999px;

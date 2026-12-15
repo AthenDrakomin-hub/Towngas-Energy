@@ -378,7 +378,7 @@ function drawScene(p: SceneParams): HitTarget[] {
       if (!park) continue;
       const key = `${focusedSignal.id}-${park.id}`;
       const pts = cachedArcPath(focusedSignal.coords, park.coords, key);
-      ctx.strokeStyle = focusedSignal.impact === "down" ? "#F43F5E" : "#34D399";
+      ctx.strokeStyle = focusedSignal.impact === "down" ? "#34D399" : "#FB7185";
       ctx.beginPath();
       let started = false;
       for (let j = 0; j < pts.length; j++) {
@@ -406,7 +406,7 @@ function drawScene(p: SceneParams): HitTarget[] {
       const q = project(coords[0], coords[1]);
       if (q.z <= 0.06) return;
       const focused = s.id === focusedSignalId;
-      const color = s.impact === "up" ? "#34D399" : "#F43F5E";
+      const color = s.impact === "up" ? "#FB7185" : "#34D399";
       const pulse = reduced ? 0.25 : (time * 0.001 + idx * 0.27) % 1;
       const ringR = (focused ? 12 : 8) + pulse * (focused ? 20 : 14);
       if (!reduced || focused) {

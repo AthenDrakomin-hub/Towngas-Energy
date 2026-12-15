@@ -10,6 +10,7 @@ import { useCatalog } from "@/components/invest/hooks";
 import { HOSTING_STATUS_TEXT } from "./scene-data";
 import { fmtInt } from "@/lib/format";
 import type { HostingCard } from "@/components/invest/types";
+import { AppIcon } from "@/components/AppIcon";
 
 function badgeOf(code: string, name: string): string {
   const hay = `${code} ${name}`;
@@ -52,29 +53,30 @@ export function HostingListPage() {
         </div>
         <div className={sub.headActions}>
           <Link href="/me" className={holo.secondaryBtn}>
-            我的托管持仓 →
+            <AppIcon name="wallet" size={14} />
+            我的托管持仓
           </Link>
         </div>
       </div>
 
       <div className={sub.statGrid}>
         <div className={sub.statCard}>
-          <div className={sub.statLabel}>托管项目</div>
+          <div className={sub.statLabel}><AppIcon name="hosting" size={13} />托管项目</div>
           <div className={`${sub.statValue} num`}>{catalog.isLoading ? "—" : products.length}</div>
           <div className={sub.statSub}>零碳园区节能改造项目</div>
         </div>
         <div className={sub.statCard}>
-          <div className={sub.statLabel}>募集中</div>
+          <div className={sub.statLabel}><AppIcon name="leaf" size={13} />募集中</div>
           <div className={`${sub.statValue} num`}>{catalog.isLoading ? "—" : funding}</div>
           <div className={sub.statSub}>当前可参与认购</div>
         </div>
         <div className={sub.statCard}>
-          <div className={sub.statLabel}>累计已募集</div>
+          <div className={sub.statLabel}><AppIcon name="coin" size={13} />累计已募集</div>
           <div className={`${sub.statValue} num`}>{catalog.isLoading ? "—" : fmtInt(raised)}</div>
           <div className={sub.statSub}>积分</div>
         </div>
         <div className={sub.statCard}>
-          <div className={sub.statLabel}>项目总规模</div>
+          <div className={sub.statLabel}><AppIcon name="trend" size={13} />项目总规模</div>
           <div className={`${sub.statValue} num`}>{catalog.isLoading ? "—" : fmtInt(quota)}</div>
           <div className={sub.statSub}>
             {catalog.isLoading || quota <= 0 ? "—" : `整体进度 ${((raised / quota) * 100).toFixed(1)}%`}
@@ -159,7 +161,7 @@ export function HostingListPage() {
                     <span>
                       起投 {fmtInt(p.minAmount)} 积分 · 剩余额度 {fmtInt(p.remaining)} 积分 · {RISK_TEXT[p.riskLevel] ?? "中风险"}
                     </span>
-                    <span className={styles.cardCta}>查看项目详情 →</span>
+                    <span className={styles.cardCta}><AppIcon name="arrowRight" size={13} />查看项目详情</span>
                   </div>
                 </Link>
               );

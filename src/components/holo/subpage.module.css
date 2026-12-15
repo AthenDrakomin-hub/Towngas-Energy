@@ -131,6 +131,9 @@
 
 .mobileNavLink {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   padding: 6px 10px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -366,12 +369,17 @@
   color: var(--text4);
 }
 
+/* 中国市场习惯：红涨绿跌 */
 .up {
-  color: var(--green) !important;
+  color: var(--red-soft) !important;
 }
 
 .down {
-  color: var(--red-soft) !important;
+  color: var(--green) !important;
+}
+
+.stepDone {
+  color: var(--cyan-bright) !important;
 }
 
 .amber {
@@ -786,10 +794,37 @@
   gap: 8px;
 }
 
+.accountBanner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--line);
+  background: linear-gradient(180deg, rgba(10, 30, 54, 0.86), rgba(5, 17, 32, 0.72));
+}
+
+.accountInfo {
+  min-width: 0;
+}
+
+.accountName {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text1);
+  line-height: 1.3;
+}
+
+.accountMeta {
+  margin-top: 3px;
+  font-size: 10px;
+  color: var(--text3);
+}
+
 .quickCard {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   padding: 10px;
   border-radius: 6px;
   border: 1px solid var(--line);
@@ -803,6 +838,26 @@
 .quickCard:hover {
   border-color: rgba(56, 189, 248, 0.65);
   transform: translateY(-1px);
+}
+
+.quickCardTitle {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-weight: 600;
+}
+
+.quickCardIcon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+  border-radius: 6px;
+  border: 1px solid rgba(56, 189, 248, 0.25);
+  background: rgba(56, 189, 248, 0.1);
+  color: var(--cyan-bright);
 }
 
 .quickCardSub {

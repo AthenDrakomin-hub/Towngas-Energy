@@ -7,6 +7,8 @@ import { fmtInt } from "@/lib/format";
 import type { Me } from "@/components/Shell";
 import type { HoloNavKey } from "./store";
 import { HOLO_NAV, isDeckView } from "./nav";
+import { AppIcon } from "@/components/AppIcon";
+import { BrandAvatar } from "@/components/BrandAvatar";
 
 function useClock(): string {
   const [text, setText] = useState("--:--:--");
@@ -68,7 +70,8 @@ export function TopBar({
               className={`${s.topNavLink} ${active ? s.topNavLinkActive : ""}`}
               aria-current={active ? "page" : undefined}
             >
-              {item.label}
+              <AppIcon name={item.icon} size={14} />
+              <span>{item.label}</span>
             </Link>
           );
         })}
@@ -95,7 +98,7 @@ export function TopBar({
               <span className={s.balanceUnit}>积分</span>
             </span>
             <Link href="/me" className={s.avatar} title={`${me.nickname} · 个人中心`}>
-              {me.nickname?.[0]?.toUpperCase() || "港"}
+              <BrandAvatar size={28} />
             </Link>
           </div>
         ) : (
@@ -105,6 +108,7 @@ export function TopBar({
             )}`}
             className={s.loginBtn}
           >
+            <AppIcon name="user" size={13} />
             登录 / 注册
           </Link>
         )}

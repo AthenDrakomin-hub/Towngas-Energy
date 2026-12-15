@@ -15,6 +15,7 @@ import {
   labelOf,
 } from "@/lib/admin-labels";
 import { KYC_STATUS_TEXT, maskIdCard, normalizeKycStatus, type KycStatus } from "@/lib/kyc";
+import { BrandAvatar } from "@/components/BrandAvatar";
 
 type UserRow = {
   id: number;
@@ -401,10 +402,15 @@ export default function AdminUsersPage() {
                       <tr key={u.id} className="border-b border-gray-100 align-middle text-gray-600">
                         <td className="py-2 pr-3 font-mono">{u.id}</td>
                         <td className="py-2 pr-3">
-                          <div className="font-medium text-gray-800">{u.username}</div>
-                          <div className="text-[10px] text-gray-400">
-                            {u.nickname}
-                            {u.phone ? ` · ${u.phone}` : ""}
+                          <div className="flex items-center gap-2">
+                            <BrandAvatar size={26} />
+                            <div className="min-w-0">
+                              <div className="font-medium text-gray-800">{u.username}</div>
+                              <div className="text-[10px] text-gray-400">
+                                {u.nickname}
+                                {u.phone ? ` · ${u.phone}` : ""}
+                              </div>
+                            </div>
                           </div>
                         </td>
                         <td className="py-2 pr-3">
@@ -570,7 +576,7 @@ export default function AdminUsersPage() {
                               <tr key={l.id} className="border-t border-gray-100">
                                 <td className="py-1">{fmtTime(l.createdAt)}</td>
                                 <td>{labelOf(LEDGER_TYPE_LABEL, l.type)}</td>
-                                <td className={l.amount >= 0 ? "text-emerald-600" : "text-red-500"}>{l.amount >= 0 ? "+" : ""}{fmtInt(l.amount)}</td>
+                                <td className={l.amount >= 0 ? "text-red-500" : "text-emerald-600"}>{l.amount >= 0 ? "+" : ""}{fmtInt(l.amount)}</td>
                                 <td>{typeof l.balanceAfter === "number" ? fmtInt(l.balanceAfter) : "—"}</td>
                               </tr>
                             ))}

@@ -12,6 +12,8 @@ import { useOverview } from "@/components/invest/hooks";
 import { fmtInt } from "@/lib/format";
 import { sectorLabel } from "./scene-data";
 import { KYC_STATUS_TEXT, type KycStatus } from "@/lib/kyc";
+import { AppIcon } from "@/components/AppIcon";
+import { BrandAvatar } from "@/components/BrandAvatar";
 
 type SectorTicketRow = {
   id: number;
@@ -89,8 +91,8 @@ const LEDGER_TYPE_TEXT: Record<string, string> = {
 
 const BET_STATUS: Record<string, { label: string; cls: string }> = {
   open: { label: "待公布", cls: sub.tagGold },
-  won: { label: "中标", cls: sub.tagGreen },
-  lost: { label: "未中标", cls: sub.tagRed },
+  won: { label: "中标", cls: sub.tagRed },
+  lost: { label: "未中标", cls: sub.tagGreen },
 };
 
 const HOSTING_STATUS: Record<string, { label: string; cls: string }> = {
@@ -178,9 +180,11 @@ export function HoloPortfolioPage() {
         </div>
         <div className={sub.headActions}>
           <Link href="/signal" className={holo.secondaryBtn}>
+            <AppIcon name="arrowLeft" size={14} />
             返回全息舱
           </Link>
           <Link href="/world" className={holo.secondaryBtn}>
+            <AppIcon name="globe" size={14} />
             查看全球情报
           </Link>
         </div>
@@ -202,6 +206,15 @@ export function HoloPortfolioPage() {
         </HoloPanel>
       ) : (
         <>
+          <div className={sub.accountBanner}>
+            <BrandAvatar size={46} />
+            <div className={sub.accountInfo}>
+              <div className={sub.accountName}>{profile?.nickname ?? me?.nickname ?? "港华用户"}</div>
+              <div className={sub.accountMeta}>
+                @{profile?.username ?? "user"} · {KYC_STATUS_TEXT[kycStatus]}
+              </div>
+            </div>
+          </div>
           <div className={sub.statGrid}>
             <div className={sub.statCard}>
               <div className={sub.statLabel}>可用积分</div>
@@ -545,19 +558,31 @@ export function HoloPortfolioPage() {
 
           <div className={sub.quickGrid}>
             <Link href="/signal?view=sector" className={sub.quickCard}>
-              10 选 5 行动台
+              <span className={sub.quickCardTitle}>
+                <span className={sub.quickCardIcon}><AppIcon name="target" size={15} /></span>
+                10 选 5 行动台
+              </span>
               <span className={sub.quickCardSub}>5 分钟一期 · 每期开出 1 个中标板块</span>
             </Link>
             <Link href="/world" className={sub.quickCard}>
-              全球情报
+              <span className={sub.quickCardTitle}>
+                <span className={sub.quickCardIcon}><AppIcon name="globe" size={15} /></span>
+                全球情报
+              </span>
               <span className={sub.quickCardSub}>航运 / 地缘 / 能源 / 政策情报</span>
             </Link>
             <Link href="/invest/hosting" className={sub.quickCard}>
-              节能托管项目
+              <span className={sub.quickCardTitle}>
+                <span className={sub.quickCardIcon}><AppIcon name="leaf" size={15} /></span>
+                节能托管项目
+              </span>
               <span className={sub.quickCardSub}>按发行计划逐日推进 · 查看项目详情</span>
             </Link>
             <Link href="/kyc" className={sub.quickCard}>
-              实名认证
+              <span className={sub.quickCardTitle}>
+                <span className={sub.quickCardIcon}><AppIcon name="kyc" size={15} /></span>
+                实名认证
+              </span>
               <span className={sub.quickCardSub}>{KYC_STATUS_TEXT[kycStatus]} · 平台审核</span>
             </Link>
           </div>

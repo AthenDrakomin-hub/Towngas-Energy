@@ -9,6 +9,8 @@ import { useSession } from "@/components/Shell";
 import { PLATFORM } from "@/lib/constants";
 import { fmtInt } from "@/lib/format";
 import { HOLO_NAV, type HoloNavLinkKey } from "./nav";
+import { AppIcon } from "@/components/AppIcon";
+import { BrandAvatar } from "@/components/BrandAvatar";
 
 export type HoloPageKey = HoloNavLinkKey;
 
@@ -88,11 +90,12 @@ export function HoloPageShell({
                 <span className={holo.balanceUnit}>积分</span>
               </span>
               <Link href="/me" className={`${holo.avatar} ${sub.avatar}`} title={`${me.nickname} · 我的持仓`}>
-                {me.nickname?.[0]?.toUpperCase() || "港"}
+                <BrandAvatar size={28} />
               </Link>
             </div>
           ) : (
             <Link href={loginNext} className={`${holo.loginBtn} ${sub.loginBtn}`}>
+              <AppIcon name="user" size={13} />
               登录 / 注册
             </Link>
           )}
@@ -105,7 +108,9 @@ export function HoloPageShell({
             key={item.key}
             href={item.href}
             className={`${sub.mobileNavLink} ${isActive(item.key) ? sub.mobileNavLinkActive : ""}`}
+            aria-current={isActive(item.key) ? "page" : undefined}
           >
+            <AppIcon name={item.icon} size={13} />
             {item.label}
           </Link>
         ))}

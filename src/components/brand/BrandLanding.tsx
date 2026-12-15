@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "@/components/Shell";
 import { BRAND, CARDS, CASES, CONTACT, NAV, STATS } from "./content";
+import { AppIcon, type IconName } from "@/components/AppIcon";
 import { BusinessGrid } from "./BusinessGrid";
 import { DispatchLab } from "./DispatchLab";
 import { HeroCarousel } from "./HeroCarousel";
@@ -143,11 +144,15 @@ export function BrandLanding() {
           </a>
 
           <div className={styles.navLinks}>
-            {NAV.map((item) => (
-              <a key={item.id} className={styles.navLink} href={`#${item.id}`}>
-                {item.label}
-              </a>
-            ))}
+            {NAV.map((item) => {
+              const icon: IconName = item.id === "business" ? "leaf" : item.id === "system" ? "bolt" : "building";
+              return (
+                <a key={item.id} className={styles.navLink} href={`#${item.id}`}>
+                  <AppIcon name={icon} size={14} />
+                  {item.label}
+                </a>
+              );
+            })}
           </div>
 
           <div className={styles.navMeta}>

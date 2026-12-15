@@ -9,6 +9,7 @@ import { HoloPageShell } from "@/components/holo/HoloPageShell";
 import { HoloPanel, Pill } from "@/components/holo/ui";
 import { useSession } from "@/components/Shell";
 import { KYC_STATUS_TEXT, type KycStatus } from "@/lib/kyc";
+import { AppIcon } from "@/components/AppIcon";
 
 type KycData = {
   status: KycStatus;
@@ -105,7 +106,8 @@ export default function KycPage() {
         </div>
         <div className={sub.headActions}>
           <Link href="/me" className={sub.heroBack}>
-            ← 我的持仓
+            <AppIcon name="arrowLeft" size={13} />
+            我的持仓
           </Link>
         </div>
       </div>
@@ -189,7 +191,7 @@ export default function KycPage() {
                       <span>
                         {i + 1}. {step.label}
                       </span>
-                      <span className={done ? sub.up : active ? sub.amber : sub.muted}>
+                      <span className={done ? sub.stepDone : active ? sub.amber : sub.muted}>
                         {done ? "已完成" : active ? "进行中" : "待开始"}
                       </span>
                     </div>
@@ -219,6 +221,7 @@ export default function KycPage() {
                   已完成实名认证
                   <div className={sub.actionRow} style={{ justifyContent: "center", marginTop: 12 }}>
                     <Link href="/me" className={holo.secondaryBtn}>
+                      <AppIcon name="arrowLeft" size={13} />
                       返回我的持仓
                     </Link>
                   </div>

@@ -6,6 +6,7 @@ import { type WorldIntelSignal } from "@/lib/world-intel";
 import { sectorShort } from "./scene-data";
 import type { HoloNavKey } from "./store";
 import { HOLO_NAV, isDeckView } from "./nav";
+import { AppIcon } from "@/components/AppIcon";
 
 const DOCK_NAV = HOLO_NAV.map((item) => ({
   ...item,
@@ -51,7 +52,8 @@ export function BottomDock({
               className={`${s.dockBtn} ${active ? s.dockBtnActive : ""}`}
               aria-current={active ? "page" : undefined}
             >
-              {item.label}
+              <AppIcon name={item.icon} size={14} />
+              <span>{item.label}</span>
             </Link>
           );
         })}

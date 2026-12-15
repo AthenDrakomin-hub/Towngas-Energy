@@ -105,6 +105,9 @@
 }
 
 .topMeta a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   color: var(--ink-2);
   text-decoration: none;
   transition: color 200ms ease;
