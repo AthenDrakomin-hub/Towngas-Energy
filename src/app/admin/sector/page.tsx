@@ -71,7 +71,7 @@ export default function AdminSectorControl() {
         body: JSON.stringify({ winners }),
       });
       const json = (await res.json()) as { ok: boolean; message?: string };
-      flash(json.ok ? (winners ? "已保存本期中标预设" : "已清除预设，改为随机开奖") : json.message ?? "保存失败");
+      flash(json.ok ? (winners ? "已保存本期中标预设" : "已清除预设，改为随机抽取") : json.message ?? "保存失败");
       if (json.ok) {
         if (!winners) setPicked([]);
         await query.refetch();
@@ -148,7 +148,7 @@ export default function AdminSectorControl() {
             已选 {picked.length} / 5
             {data?.presetWinners?.length
               ? ` · 当前预设：${data.presetWinners.map((k) => sectors.find((s) => s.key === k)?.label ?? k).join("、")}`
-              : " · 当前未预设（随机开奖）"}
+              : " · 当前未预设（随机抽取）"}
           </span>
           <div className="ml-auto flex gap-2">
             <Button variant="secondary" disabled={saving} onClick={() => save(null)}>

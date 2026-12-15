@@ -380,7 +380,7 @@ export default function AdminUsersPage() {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[1000px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-gray-200 text-gray-400">
                     <th className="py-2 pr-3">ID</th>
@@ -539,7 +539,8 @@ export default function AdminUsersPage() {
                       {d.recentSectorBets.length === 0 ? (
                         <div className="text-gray-400">暂无记录</div>
                       ) : (
-                        <table className="w-full text-left">
+                        <div className="overflow-x-auto">
+                        <table className="w-full min-w-[440px] text-left">
                           <thead className="text-gray-400"><tr><th className="py-1">期号</th><th>板块</th><th>份额</th><th>状态</th><th>激励</th></tr></thead>
                           <tbody>
                             {d.recentSectorBets.slice(0, 10).map((b) => (
@@ -547,12 +548,13 @@ export default function AdminUsersPage() {
                                 <td className="py-1 font-mono">{b.roundCode}</td>
                                 <td>{b.sectorKey}</td>
                                 <td>{fmtInt(b.stake)}</td>
-                                <td>{b.status === "won" ? "命中" : b.status === "lost" ? "未中" : "待开奖"}</td>
+                                <td>{b.status === "won" ? "中标" : b.status === "lost" ? "未中标" : "待公布"}</td>
                                 <td>{fmtInt(b.payout)}</td>
                               </tr>
                             ))}
                           </tbody>
                         </table>
+                        </div>
                       )}
                     </div>
                     <div>
@@ -560,7 +562,8 @@ export default function AdminUsersPage() {
                       {d.recentLedger.length === 0 ? (
                         <div className="text-gray-400">暂无流水</div>
                       ) : (
-                        <table className="w-full text-left">
+                        <div className="overflow-x-auto">
+                        <table className="w-full min-w-[440px] text-left">
                           <thead className="text-gray-400"><tr><th className="py-1">时间</th><th>类型</th><th>变动</th><th>余额</th></tr></thead>
                           <tbody>
                             {d.recentLedger.slice(0, 10).map((l) => (
@@ -573,6 +576,7 @@ export default function AdminUsersPage() {
                             ))}
                           </tbody>
                         </table>
+                        </div>
                       )}
                     </div>
                   </div>

@@ -705,6 +705,9 @@
     height: 360px;
     min-height: 360px;
   }
+  .worldGlobeHint {
+    display: none;
+  }
 }
 
 /* ── 我的持仓页 ─────────────────────────────────── */

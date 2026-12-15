@@ -77,7 +77,7 @@ export async function POST(req: Request) {
       "控制台",
       winners
         ? `后台预设本期 ${round.code} 中标板块：${winners.map((k) => SECTOR_BY_KEY[k].label).join("、")}`
-        : `后台清除 ${round.code} 预设，改为随机开奖`,
+        : `后台清除 ${round.code} 预设，改为随机抽取`,
     );
 
     return ok({

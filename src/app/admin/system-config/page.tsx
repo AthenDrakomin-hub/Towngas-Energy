@@ -157,29 +157,29 @@ export default function AdminSystemConfigPage() {
 
             <Card title="敏感词替换" status="live" stamp="应用于日志、错误信息与积分流水备注展示">
               <div className="space-y-2">
-                <div className="grid grid-cols-[1fr_1fr_36px] gap-2 text-[10px] text-gray-400">
+                <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] gap-2 text-[10px] text-gray-400">
                   <span>敏感词 / 原文</span>
                   <span>替换为</span>
                   <span />
                 </div>
                 <div className="max-h-[280px] space-y-2 overflow-y-auto pr-1">
                   {rules.map((rule, index) => (
-                    <div key={index} className="grid grid-cols-[1fr_1fr_36px] items-center gap-2">
+                    <div key={index} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] items-center gap-2">
                       <input
                         value={rule.from}
                         onChange={(e) => setRule(index, "from", e.target.value)}
                         placeholder="原文"
-                        className={`${inputCls} py-1 text-xs`}
+                        className={`${inputCls} w-full min-w-0 py-1 text-xs`}
                       />
                       <input
                         value={rule.to}
                         onChange={(e) => setRule(index, "to", e.target.value)}
                         placeholder="替换为"
-                        className={`${inputCls} py-1 text-xs`}
+                        className={`${inputCls} w-full min-w-0 py-1 text-xs`}
                       />
                       <button
                         type="button"
-                        className="rounded border border-gray-200 py-1 text-[11px] text-gray-500 hover:border-red-200 hover:text-red-500"
+                        className="h-8 rounded border border-gray-200 text-[11px] text-gray-500 hover:border-red-200 hover:text-red-500"
                         onClick={() => removeRule(index)}
                       >
                         删除

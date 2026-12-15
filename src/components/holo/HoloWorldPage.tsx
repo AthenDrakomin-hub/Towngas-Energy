@@ -181,7 +181,7 @@ function WorldContent() {
           className={`${sub.worldPanel} ${sub.worldGlobePanel}`}
           bodyClassName={`${sub.worldPanelBody} ${sub.worldGlobeBody}`}
           right={
-            <span className={sub.muted} style={{ fontSize: 9.5 }}>
+            <span className={`${sub.muted} ${sub.worldGlobeHint}`} style={{ fontSize: 9.5 }}>
               可拖拽旋转 · 点击节点/热点
             </span>
           }
