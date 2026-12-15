@@ -52,8 +52,10 @@ export function HoloPageShell({
           <img src="/brand/tse/logo-white.png" alt="港华智慧能源" className={holo.logo} />
           <span className={holo.brandDivider} aria-hidden />
           <span className={holo.brandText}>
-            <span className={`${holo.brandTitle} ${sub.brandTitle}`}>港华智慧能源 · 全息舱</span>
-            <span className={`${holo.brandSub} ${sub.brandSub}`}>TOWNGAS SMART ENERGY · HOLO PLATFORM</span>
+            <span className={`${holo.brandTitle} ${sub.brandTitle}`}>港华智慧能源 · 全球能源投资全息舱</span>
+            <span className={`${holo.brandSub} ${sub.brandSub}`}>
+              TOWNGAS SMART ENERGY · GLOBAL ENERGY INVESTMENT HOLO-DECK
+            </span>
           </span>
         </Link>
 
