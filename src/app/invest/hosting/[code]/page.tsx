@@ -1,12 +1,7 @@
-import { Shell } from "@/components/Shell";
-import { HostingDetail } from "@/components/invest/HostingDetail";
+import { HoloHostingDetail } from "@/components/holo/HoloHostingDetail";
 
-/** /invest/hosting/[code] — 节能托管项目详情（指标 / 月度考核 / 认购 / 结算口径） */
+/** /invest/hosting/[code] — 节能托管项目详情（全息舱版） */
 export default async function HostingDetailPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
-  return (
-    <Shell>
-      <HostingDetail code={code} />
-    </Shell>
-  );
+  return <HoloHostingDetail code={code} />;
 }

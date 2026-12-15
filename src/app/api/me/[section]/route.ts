@@ -1,6 +1,6 @@
 import { and, desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { accounts, bets, ledgerEntries, rounds } from "@/db/schema";
+import { accounts, bets, ledgerEntries, rounds, sectorBets } from "@/db/schema";
 import { errorResponse, ok, requireUser } from "@/lib/auth";
 import { profitCurve, recentAchievements, userStats } from "@/lib/gamification";
 
@@ -36,6 +36,31 @@ export async function GET(req: Request, ctx: Ctx) {
         .innerJoin(rounds, eq(rounds.id, bets.roundId))
         .where(and(eq(bets.userId, user.id), eq(bets.isFake, false)))
         .orderBy(desc(bets.id))
+        .limit(limit);
+      return ok(rows);
+    }
+    if (section === "sector-bets") {
+      const limit = Math.min(Number(url.searchParams.get("limit") ?? 60), 200);
+      const rows = await db
+        .select({
+          id: sectorBets.id,
+          roundId: sectorBets.roundId,
+          roundCode: rounds.code,
+          sectorKey: sectorBets.sectorKey,
+          stake: sectorBets.stake,
+          odds: sectorBets.odds,
+          status: sectorBets.status,
+          payout: sectorBets.payout,
+          createdAt: sectorBets.createdAt,
+          settledAt: sectorBets.settledAt,
+          settleTime: rounds.settleTime,
+          winners: rounds.sectorWinners,
+          leader: rounds.sectorLeader,
+        })
+        .from(sectorBets)
+        .innerJoin(rounds, eq(rounds.id, sectorBets.roundId))
+        .where(eq(sectorBets.userId, user.id))
+        .orderBy(desc(sectorBets.id))
         .limit(limit);
       return ok(rows);
     }

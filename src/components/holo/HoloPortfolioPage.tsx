@@ -1,0 +1,422 @@
+"use client";
+
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import holo from "./holo.module.css";
+import sub from "./subpage.module.css";
+import { HoloPageShell } from "./HoloPageShell";
+import { HoloPanel, Pill } from "./ui";
+import { useSession } from "@/components/Shell";
+import { useOverview } from "@/components/invest/hooks";
+import { fmtInt } from "@/lib/format";
+import { sectorLabel } from "./scene-data";
+
+type SectorBetRow = {
+  id: number;
+  roundId: number;
+  roundCode: string;
+  sectorKey: string;
+  stake: number;
+  odds: number;
+  status: string;
+  payout: number;
+  createdAt: string;
+  settledAt: string | null;
+  settleTime: string;
+  winners: string[] | null;
+  leader: string | null;
+};
+
+type LedgerRow = {
+  id: number;
+  amount: number;
+  type: string;
+  refId: string | null;
+  balanceAfter: number | null;
+  remark: string | null;
+  createdAt: string;
+};
+
+type MeProfile = {
+  id: number;
+  username: string;
+  nickname: string;
+  role: string;
+  status: string;
+  balance: number;
+  frozen: number;
+};
+
+const LEDGER_TYPE_TEXT: Record<string, string> = {
+  bet: "竞标下注",
+  payout: "开奖返还",
+  refund: "份额退回",
+  rake: "服务费",
+  deposit: "充值",
+  withdraw: "提现",
+  hosting_subscribe: "托管认购",
+  hosting_yield: "托管分红",
+  hosting_principal: "托管还本",
+  signin: "签到奖励",
+  task: "任务奖励",
+  invite: "邀请奖励",
+  adjust: "后台调整",
+};
+
+const BET_STATUS: Record<string, { label: string; cls: string }> = {
+  open: { label: "待开奖", cls: sub.tagGold },
+  won: { label: "命中", cls: sub.tagGreen },
+  lost: { label: "未中", cls: sub.tagRed },
+};
+
+const HOSTING_STATUS: Record<string, { label: string; cls: string }> = {
+  active: { label: "持有中", cls: sub.tagGreen },
+  matured: { label: "已到期", cls: sub.tag },
+  terminated: { label: "已终止", cls: sub.tagRed },
+};
+
+function formatTime(iso: string | null | undefined): string {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "—";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+export function HoloPortfolioPage() {
+  const sessionQ = useSession();
+  const me = sessionQ.data?.data ?? null;
+  const loggedIn = Boolean(me);
+
+  const profileQ = useQuery<{ ok: boolean; data?: MeProfile }>({
+    queryKey: ["holo-me-profile"],
+    enabled: loggedIn,
+    queryFn: async () => (await fetch("/api/me")).json(),
+    refetchInterval: 15000,
+  });
+  const overviewQ = useOverview("5m", { live: true });
+  const overview = overviewQ.data;
+  const overviewUnauthorized = Boolean(overviewQ.error && !overview && loggedIn);
+
+  const sectorBetsQ = useQuery<{ ok: boolean; data?: SectorBetRow[] }>({
+    queryKey: ["holo-me-sector-bets"],
+    enabled: loggedIn,
+    queryFn: async () => (await fetch("/api/me/sector-bets?limit=80")).json(),
+    refetchInterval: 8000,
+  });
+  const ledgerQ = useQuery<{ ok: boolean; data?: LedgerRow[] }>({
+    queryKey: ["holo-me-ledger"],
+    enabled: loggedIn,
+    queryFn: async () => (await fetch("/api/me/ledger?limit=40")).json(),
+    refetchInterval: 12000,
+  });
+
+  const profile = profileQ.data?.data;
+  const sectorBets = sectorBetsQ.data?.data ?? [];
+  const ledger = ledgerQ.data?.data ?? [];
+  const subscriptions = overview?.hosting.subscriptions ?? [];
+  const openBets = sectorBets.filter((b) => b.status === "open");
+  const openStake = openBets.reduce((sum, b) => sum + b.stake, 0);
+  const balance = profile?.balance ?? me?.balance;
+  const frozen = profile?.frozen ?? 0;
+
+  const spentPct =
+    overview && overview.budget.limit > 0
+      ? Math.min(100, Math.round((overview.budget.used / overview.budget.limit) * 1000) / 10)
+      : 0;
+
+  return (
+    <HoloPageShell active="portfolio">
+      <div className={sub.pageHead}>
+        <div>
+          <span className={sub.eyebrow}>MY PORTFOLIO · HOLOGRAPHIC DESK</span>
+          <h1 className={sub.pageTitle}>我的持仓</h1>
+          <p className={sub.pageDesc}>
+            10 选 5 板块竞标持仓、节能托管份额与积分流水集中展示；数据均来自平台实时接口。
+          </p>
+        </div>
+        <div className={sub.headActions}>
+          <Link href="/signal" className={holo.secondaryBtn}>
+            返回全息舱
+          </Link>
+          <Link href="/world" className={holo.secondaryBtn}>
+            查看全球情报
+          </Link>
+        </div>
+      </div>
+
+      {sessionQ.isLoading ? (
+        <HoloPanel title="账户持仓" en="LOADING">
+          <div className={sub.emptyState}>正在读取账户信息…</div>
+        </HoloPanel>
+      ) : !loggedIn ? (
+        <HoloPanel title="登录后查看持仓" en="LOGIN REQUIRED">
+          <div className={sub.emptyState}>
+            <div style={{ fontSize: 13, color: "var(--text1)", marginBottom: 6 }}>尚未登录，登录后可查看积分、竞标持仓与节能托管份额</div>
+            <div style={{ marginBottom: 14 }}>未登录也可浏览全息舱与全球情报</div>
+            <Link href="/login?next=%2Fme" className={holo.primaryBtn}>
+              登录 / 注册
+            </Link>
+          </div>
+        </HoloPanel>
+      ) : (
+        <>
+          <div className={sub.statGrid}>
+            <div className={sub.statCard}>
+              <div className={sub.statLabel}>可用积分</div>
+              <div className={`${sub.statValue} num`}>{typeof balance === "number" ? fmtInt(balance) : "—"}</div>
+              <div className={sub.statSub}>冻结 {fmtInt(frozen)} 积分</div>
+            </div>
+            <div className={sub.statCard}>
+              <div className={sub.statLabel}>今日剩余额度</div>
+              <div className={`${sub.statValue} num`}>
+                {overview ? fmtInt(overview.budget.remaining) : "—"}
+              </div>
+              <div className={sub.statSub}>
+                {overview ? `已用 ${fmtInt(overview.budget.used)} / ${fmtInt(overview.budget.limit)}` : "读取额度中…"}
+              </div>
+              {overview ? (
+                <div className={sub.progressTrack} style={{ marginTop: 6 }}>
+                  <span className={sub.progressFill} style={{ width: `${Math.max(2, spentPct)}%` }} />
+                </div>
+              ) : null}
+            </div>
+            <div className={sub.statCard}>
+              <div className={sub.statLabel}>托管持仓本金</div>
+              <div className={`${sub.statValue} num`}>
+                {overview ? fmtInt(overview.hosting.principalLocked) : "—"}
+              </div>
+              <div className={sub.statSub}>持有中 {overview?.hosting.activeCount ?? 0} 笔</div>
+            </div>
+            <div className={sub.statCard}>
+              <div className={sub.statLabel}>累计分成</div>
+              <div className={`${sub.statValue} num ${sub.up}`}>
+                {overview ? fmtInt(overview.hosting.totalYield) : "—"}
+              </div>
+              <div className={sub.statSub}>来自节能托管月度考核</div>
+            </div>
+            <div className={sub.statCard}>
+              <div className={sub.statLabel}>待开奖竞标</div>
+              <div className={`${sub.statValue} num ${sub.amber}`}>{openBets.length}</div>
+              <div className={sub.statSub}>占用保证金 {fmtInt(openStake)} 积分</div>
+            </div>
+          </div>
+
+          {overviewQ.isError ? (
+            <div className={sub.toastBox}>
+              {overviewUnauthorized ? "登录状态已失效，请重新登录。" : "账户概览读取失败。"}
+              <button
+                type="button"
+                className={holo.textLinkBtn}
+                style={{ marginLeft: 8 }}
+                onClick={() => void overviewQ.refetch()}
+              >
+                重试
+              </button>
+            </div>
+          ) : null}
+
+          <div className={sub.twoCol}>
+            <HoloPanel
+              title="10 选 5 竞标持仓"
+              en="SECTOR BETS"
+              right={<Pill tone={openBets.length > 0 ? "amber" : "cyan"}>待开奖 {openBets.length} 笔</Pill>}
+            >
+              {sectorBetsQ.isLoading ? (
+                <div className={sub.emptyState}>正在读取竞标持仓…</div>
+              ) : sectorBets.length === 0 ? (
+                <div className={sub.emptyState}>
+                  暂无 10 选 5 竞标持仓。
+                  <br />
+                  <Link href="/signal" className={holo.textLinkBtn}>
+                    前往全息舱参与本期 →
+                  </Link>
+                </div>
+              ) : (
+                <div className={`${sub.scrollArea}`} style={{ maxHeight: 360 }}>
+                  <table className={sub.dataTable}>
+                    <thead>
+                      <tr>
+                        <th>期号</th>
+                        <th>板块</th>
+                        <th className={sub.r}>份额</th>
+                        <th>状态</th>
+                        <th className={sub.r}>返还</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {sectorBets.slice(0, 40).map((b) => {
+                        const meta = BET_STATUS[b.status] ?? { label: b.status, cls: sub.tag };
+                        const hit = b.status === "won";
+                        return (
+                          <tr key={b.id}>
+                            <td className={sub.mono}>{b.roundCode.replace(/^5m-/, "")}</td>
+                            <td>{sectorLabel(b.sectorKey)}</td>
+                            <td className={`${sub.r} ${sub.mono}`}>{fmtInt(b.stake)}</td>
+                            <td>
+                              <span className={`${sub.tag} ${meta.cls}`}>{meta.label}</span>
+                            </td>
+                            <td className={`${sub.r} ${sub.mono} ${hit ? sub.up : b.status === "lost" ? sub.down : sub.muted}`}>
+                              {hit ? `+${fmtInt(b.payout)}` : b.status === "lost" ? "0" : "—"}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </HoloPanel>
+
+            <HoloPanel
+              title="节能托管持仓"
+              en="ENERGY HOSTING"
+              right={<Pill tone="cyan">{overview?.hosting.activeCount ?? 0} 笔持有</Pill>}
+            >
+              {overviewQ.isLoading && !overview ? (
+                <div className={sub.emptyState}>正在读取托管持仓…</div>
+              ) : subscriptions.length === 0 ? (
+                <div className={sub.emptyState}>
+                  暂无节能托管持仓。
+                  <br />
+                  <Link href="/signal" className={holo.textLinkBtn}>
+                    去全息舱查看托管项目 →
+                  </Link>
+                </div>
+              ) : (
+                <div className={`${sub.scrollArea}`} style={{ maxHeight: 360 }}>
+                  {subscriptions.map((item) => {
+                    const meta = HOSTING_STATUS[item.status] ?? { label: item.status, cls: sub.tag };
+                    return (
+                      <div key={item.id} className={sub.holdingCard}>
+                        <div className={sub.holdingHead}>
+                          <span className={sub.holdingName}>{item.productName}</span>
+                          <span className={`${sub.tag} ${meta.cls}`}>{meta.label}</span>
+                        </div>
+                        <div className={sub.holdingMeta}>
+                          <span>{item.siteName}</span>
+                          <span>
+                            目标 {item.targetRateBp / 100}% · 分成 {item.investorShareBp / 100}%
+                          </span>
+                          <span>{item.termDays} 天</span>
+                        </div>
+                        <div className={sub.holdingFoot}>
+                          <span className={sub.mono}>
+                            本金 {fmtInt(item.amount)} 积分 · 到期 {formatTime(item.lockedUntil)}
+                          </span>
+                          <Link href={`/invest/hosting/${item.productId}`} className={sub.hostingMiniLink}>
+                            查看项目 →
+                          </Link>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </HoloPanel>
+          </div>
+
+          <div className={sub.twoColEven}>
+            <HoloPanel title="10 选 5 历史战绩" en="SECTOR STATS">
+              {overview ? (
+                <div className={sub.profileList}>
+                  <div className={sub.profileRow}>
+                    <span>累计参与 / 已结算</span>
+                    <span className={`${sub.mono}`}>
+                      {overview.sector.bets} 笔 / {overview.sector.settledBets} 笔
+                    </span>
+                  </div>
+                  <div className={sub.profileRow}>
+                    <span>命中笔数</span>
+                    <span className={`${sub.mono} ${sub.up}`}>{overview.sector.hits} 笔</span>
+                  </div>
+                  <div className={sub.profileRow}>
+                    <span>历史命中率</span>
+                    <span className={`${sub.mono}`}>
+                      {overview.sector.settledBets > 0
+                        ? `${(overview.sector.hitRate * 100).toFixed(1)}%`
+                        : "—"}
+                    </span>
+                  </div>
+                  <div className={sub.profileRow}>
+                    <span>累计投入保证金</span>
+                    <span className={`${sub.mono}`}>{fmtInt(overview.sector.staked)} 积分</span>
+                  </div>
+                  <div className={sub.profileRow}>
+                    <span>累计开奖返还</span>
+                    <span className={`${sub.mono}`}>{fmtInt(overview.sector.payout)} 积分</span>
+                  </div>
+                  <div className={sub.profileRow}>
+                    <span>净收益</span>
+                    <span className={`${sub.mono} ${overview.sector.net >= 0 ? sub.up : sub.down}`}>
+                      {overview.sector.net >= 0 ? "+" : ""}
+                      {fmtInt(overview.sector.net)} 积分
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className={sub.emptyState}>暂无竞标统计，开奖后自动更新。</div>
+              )}
+            </HoloPanel>
+
+            <HoloPanel title="积分流水" en="LEDGER" right={<Pill tone="cyan">最近 {ledger.length} 条</Pill>}>
+              {ledgerQ.isLoading ? (
+                <div className={sub.emptyState}>正在读取积分流水…</div>
+              ) : ledger.length === 0 ? (
+                <div className={sub.emptyState}>暂无积分流水。</div>
+              ) : (
+                <div className={`${sub.scrollArea}`} style={{ maxHeight: 300 }}>
+                  <table className={sub.dataTable}>
+                    <thead>
+                      <tr>
+                        <th>时间</th>
+                        <th>类型</th>
+                        <th className={sub.r}>变动</th>
+                        <th className={sub.r}>余额</th>
+                        <th>备注</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ledger.slice(0, 30).map((row) => (
+                        <tr key={row.id}>
+                          <td className={`${sub.mono} ${sub.muted}`}>{formatTime(row.createdAt)}</td>
+                          <td>{LEDGER_TYPE_TEXT[row.type] ?? row.type}</td>
+                          <td className={`${sub.r} ${sub.mono} ${row.amount >= 0 ? sub.up : sub.down}`}>
+                            {row.amount >= 0 ? "+" : ""}
+                            {fmtInt(row.amount)}
+                          </td>
+                          <td className={`${sub.r} ${sub.mono}`}>
+                            {typeof row.balanceAfter === "number" ? fmtInt(row.balanceAfter) : "—"}
+                          </td>
+                          <td className={sub.muted} title={row.remark ?? ""}>
+                            {(row.remark ?? "—").slice(0, 26)}
+                            {(row.remark ?? "").length > 26 ? "…" : ""}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </HoloPanel>
+          </div>
+
+          <div className={sub.quickGrid}>
+            <Link href="/signal" className={sub.quickCard}>
+              10 选 5 行动台
+              <span className={sub.quickCardSub}>5 分钟一期 · 随机开奖 · 后台可预设</span>
+            </Link>
+            <Link href="/world" className={sub.quickCard}>
+              全球情报
+              <span className={sub.quickCardSub}>航运 / 地缘 / 能源 / 政策情报</span>
+            </Link>
+            <Link href="/signal" className={sub.quickCard}>
+              节能托管项目
+              <span className={sub.quickCardSub}>每日种子进度 · 点击查看认购详情</span>
+            </Link>
+          </div>
+        </>
+      )}
+    </HoloPageShell>
+  );
+}

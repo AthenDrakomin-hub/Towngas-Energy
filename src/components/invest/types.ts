@@ -303,6 +303,7 @@ export type Overview = {
 /* ---------- 托管详情 ---------- */
 
 export type HostingDetailProduct = HostingProduct & {
+  estimatedAnnualPct: number;
   baselineKwhMonth: number;
   unitPriceFen: number;
   targetRateBp: number;
