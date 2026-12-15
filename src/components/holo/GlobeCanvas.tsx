@@ -881,7 +881,7 @@ export function GlobeCanvas({
           whiteSpace: "nowrap",
         }}
       >
-        沙盘节点与情报热点的键盘等价入口：左侧全球情报流列表与右侧节能托管项目雷达。
+        沙盘节点与情报热点的键盘等价入口：左侧全球情报流列表与右侧本期板块竞标台。
       </span>
       {dataFailed ? (
         <div
