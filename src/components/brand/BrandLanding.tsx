@@ -268,13 +268,24 @@ export function BrandLanding() {
         <div className={styles.wrap}>
           <div className={styles.footTop}>
             <div className={styles.footBrand}>
-              <img
-                className={styles.footLogo}
-                src={LOGO}
-                alt={`${BRAND.name} ${BRAND.en}`}
-                width={717}
-                height={128}
-              />
+              <div className={styles.footLogos}>
+                <img
+                  className={styles.footLogo}
+                  src={LOGO}
+                  alt={`${BRAND.name} ${BRAND.en}`}
+                  width={717}
+                  height={128}
+                />
+                <span className={styles.footLogoDivider} aria-hidden="true" />
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  className={styles.footPartnerLogo}
+                  src="/brand/tse/towngas-energy.png"
+                  alt="港華能源 Towngas Energy"
+                  width={650}
+                  height={110}
+                />
+              </div>
               <p className={styles.footTagline}>{BRAND.tagline}</p>
               <p className={styles.footSlogan}>{BRAND.slogan}</p>
             </div>

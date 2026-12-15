@@ -1,4 +1,4 @@
-﻿@font-face {
+@font-face {
   font-family: "Open Sans Brand";
   font-style: normal;
   font-weight: 300 800;
@@ -1110,6 +1110,25 @@
 .footBrand {
   display: grid;
   gap: 14px;
+}
+
+.footLogos {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+
+.footLogoDivider {
+  width: 1px;
+  height: 34px;
+  background: rgba(16, 58, 107, 0.18);
+}
+
+.footPartnerLogo {
+  height: clamp(26px, 2.8vw, 36px);
+  width: auto;
+  display: block;
 }
 
 .footLogo {

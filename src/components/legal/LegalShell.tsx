@@ -31,9 +31,19 @@ export function LegalShell({ eyebrow, title, updated, children }: Props) {
 
       <footer className={styles.foot}>
         <span>© 2026 港華智慧能源有限公司 版權所有。</span>
-        <span className={styles.footLinks}>
-          <a href="/terms">用戶協議</a>
-          <a href="/privacy">隱私政策</a>
+        <span className={styles.footRight}>
+          <span className={styles.footLinks}>
+            <a href="/terms">用戶協議</a>
+            <a href="/privacy">隱私政策</a>
+          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            className={styles.footPartnerLogo}
+            src="/brand/tse/towngas-energy.png"
+            alt="港華能源 Towngas Energy"
+            width={650}
+            height={110}
+          />
         </span>
       </footer>
     </div>

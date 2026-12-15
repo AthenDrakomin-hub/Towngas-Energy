@@ -1,4 +1,4 @@
-﻿/* 法律條款頁（用戶協議 / 隱私政策）——白底、單欄、長文可讀性優先 */
+/* 法律條款頁（用戶協議 / 隱私政策）——白底、單欄、長文可讀性優先 */
 
 .root {
   --navy: #103a6b;
@@ -142,6 +142,19 @@
   padding: 22px 24px 40px;
   font-size: 12px;
   color: var(--muted);
+}
+
+.footRight {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 18px;
+}
+
+.footPartnerLogo {
+  height: 22px;
+  width: auto;
+  display: block;
 }
 
 .footLinks {
