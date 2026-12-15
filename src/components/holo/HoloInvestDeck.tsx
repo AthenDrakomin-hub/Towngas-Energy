@@ -1,11 +1,11 @@
-"use client";
+﻿"use client";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import s from "./holo.module.css";
 import { useSession } from "@/components/Shell";
 import { IntelProvider, useIntel } from "@/components/invest/world-intel-context";
-import { useAutoFit } from "@/components/screen/useAutoFit";
+import { useAutoFit } from "@/components/holo/useAutoFit";
 import { useHoloInvestData } from "./useHoloInvestData";
 import { useHoloDeckStore, type HoloNavKey } from "./store";
 import { parseHoloView } from "./nav";

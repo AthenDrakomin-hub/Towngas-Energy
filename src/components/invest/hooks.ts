@@ -5,14 +5,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiGet, apiPost } from "./api";
 import { buildEnergyIndex } from "./energy";
 import type {
-  BetResult,
   CarHistoryResponse,
   Catalog,
   CurrentRoundResponse,
   EnergyIndex,
   HostingDetail,
   Overview,
-  PlaceBetInput,
   SubscribeResult,
 } from "./types";
 
@@ -116,18 +114,6 @@ export function useEnergyIndex(period: string): {
       void history.refetch();
     },
   };
-}
-
-/** 提交研判 */
-export function usePlaceBet() {
-  const queryClient = useQueryClient();
-  return useMutation<BetResult, Error, PlaceBetInput>({
-    mutationFn: (input) => apiPost<BetResult>("/api/invest/bets", input),
-    onSuccess: () => {
-      void queryClient.invalidateQueries({ queryKey: investKeys.overviewAll });
-      void queryClient.invalidateQueries({ queryKey: ["session"] });
-    },
-  });
 }
 
 /** 认购节能收益权（fcfs 或 auction 额度竞价） */

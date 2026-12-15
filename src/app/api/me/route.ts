@@ -2,14 +2,23 @@ import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { users } from "@/db/schema";
 import { errorResponse, ok, requireUser } from "@/lib/auth";
-import { userStats } from "@/lib/gamification";
+import { normalizeKycStatus } from "@/lib/kyc";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
     const user = await requireUser();
-    const stats = await userStats(user.id);
+    const [kyc] = await db
+      .select({
+        realName: users.realName,
+        idCard: users.idCard,
+        kycStatus: users.kycStatus,
+        kycReviewNote: users.kycReviewNote,
+      })
+      .from(users)
+      .where(eq(users.id, user.id))
+      .limit(1);
     return ok({
       id: user.id,
       username: user.username,
@@ -19,7 +28,12 @@ export async function GET() {
       tags: user.tags,
       balance: user.balance,
       frozen: user.frozen,
-      stats,
+      kycStatus: normalizeKycStatus({
+        kycStatus: kyc?.kycStatus,
+        realName: kyc?.realName,
+        idCard: kyc?.idCard,
+      }),
+      kycReviewNote: kyc?.kycReviewNote ?? "",
     });
   } catch (err) {
     return errorResponse(err);

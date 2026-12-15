@@ -1,93 +1,279 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { Card } from "@/components/ui/display/Card";
-import { Button } from "@/components/ui/form/Button";
-import { Input } from "@/components/ui/form/Input";
+import { useState } from "react";
+import Link from "next/link";
+import { useQuery } from "@tanstack/react-query";
+import holo from "@/components/holo/holo.module.css";
+import sub from "@/components/holo/subpage.module.css";
+import { HoloPageShell } from "@/components/holo/HoloPageShell";
+import { HoloPanel, Pill } from "@/components/holo/ui";
+import { useSession } from "@/components/Shell";
+import { KYC_STATUS_TEXT, type KycStatus } from "@/lib/kyc";
+
+type KycData = {
+  status: KycStatus;
+  kycStatus: KycStatus;
+  realName: string;
+  idCardMasked: string;
+  submittedAt: string | null;
+  reviewedAt: string | null;
+  reviewNote: string;
+};
+
+const STATUS_TONE: Record<KycStatus, "green" | "amber" | "red" | "cyan"> = {
+  unverified: "cyan",
+  pending: "amber",
+  verified: "green",
+  rejected: "red",
+};
+
+const STEPS: { key: KycStatus; label: string }[] = [
+  { key: "unverified", label: "填写资料" },
+  { key: "pending", label: "后台审核" },
+  { key: "verified", label: "认证通过" },
+];
+
+function fmtTime(iso: string | null | undefined) {
+  if (!iso) return "—";
+  return new Date(iso).toLocaleString("zh-CN", { hour12: false });
+}
 
 export default function KycPage() {
-  const [realName, setRealName] = useState("");
+  const sessionQ = useSession();
+  const me = sessionQ.data?.data ?? null;
+  const kycQ = useQuery<{ ok: boolean; data?: KycData; message?: string }>({
+    queryKey: ["kyc-me"],
+    enabled: Boolean(me),
+    queryFn: async () => (await fetch("/api/kyc", { cache: "no-store" })).json(),
+    refetchInterval: 8000,
+  });
+  const [realName, setRealName] = useState<string | null>(null);
   const [idCard, setIdCard] = useState("");
-  const [status, setStatus] = useState("pending");
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
 
-  useEffect(() => {
-    fetch("/api/kyc")
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.ok) {
-          setRealName(json.data.realName || "");
-          setIdCard(json.data.idCard || "");
-          setStatus(json.data.kycStatus || "pending");
-        }
+  const kyc = kycQ.data?.data;
+  const status: KycStatus = kyc?.status ?? "unverified";
+  const nameValue = realName ?? kyc?.realName ?? "";
+
+  const submit = async () => {
+    if (busy) return;
+    setBusy(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/kyc", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ realName: nameValue, idCard }),
       });
-  }, []);
-
-  const handleSubmit = async () => {
-    setLoading(true);
-    const res = await fetch("/api/kyc", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ realName, idCard }),
-    });
-    const json = await res.json();
-    if (json.ok) {
-      alert("实名认证成功！");
-      setStatus("verified");
-    } else {
-      alert(json.message || "提交失败");
+      const json = (await res.json()) as { ok: boolean; data?: KycData; message?: string };
+      if (!json.ok) {
+        setMsg({ tone: "err", text: json.message ?? "提交失败，请检查填写内容" });
+        return;
+      }
+      setMsg({ tone: "ok", text: "资料已提交，等待后台审核" });
+      setIdCard("");
+      await kycQ.refetch();
+    } catch {
+      setMsg({ tone: "err", text: "网络异常，请稍后重试" });
+    } finally {
+      setBusy(false);
     }
-    setLoading(false);
+  };
+
+  const inputStyle: React.CSSProperties = {
+    width: "100%",
+    height: 38,
+    borderRadius: 6,
+    border: "1px solid rgba(56,189,248,0.35)",
+    background: "rgba(4,13,26,0.8)",
+    color: "var(--text1)",
+    padding: "0 11px",
+    fontSize: 13,
+    outline: "none",
   };
 
   return (
-    <div className="mx-auto max-w-md space-y-4 p-4">
-      <h1 className="text-xl font-bold text-gray-800">实名认证</h1>
+    <HoloPageShell active="portfolio">
+      <div className={sub.pageHead}>
+        <div>
+          <span className={sub.eyebrow}>IDENTITY VERIFICATION · BACKEND REVIEW</span>
+          <h1 className={sub.pageTitle}>实名认证</h1>
+          <p className={sub.pageDesc}>
+            提交真实姓名与身份证号后进入后台人工审核；审核结果与原因会在本页同步展示，未通过可修改后重新提交。
+          </p>
+        </div>
+        <div className={sub.headActions}>
+          <Link href="/me" className={sub.heroBack}>
+            ← 我的持仓
+          </Link>
+        </div>
+      </div>
 
-      <Card>
-        {status === "verified" ? (
-          <div className="space-y-4">
-            <div className="rounded-lg bg-green-50 p-4 text-center">
-              <div className="text-4xl">✅</div>
-              <div className="mt-2 font-medium text-green-700">已完成实名认证</div>
-              <div className="mt-1 text-sm text-gray-500">姓名：{realName}</div>
+      {sessionQ.isLoading ? (
+        <HoloPanel title="实名认证" en="LOADING">
+          <div className={sub.emptyState}>正在读取登录状态…</div>
+        </HoloPanel>
+      ) : !me ? (
+        <HoloPanel title="登录后完成实名认证" en="LOGIN REQUIRED">
+          <div className={sub.emptyState}>
+            <div style={{ color: "var(--text1)", marginBottom: 12 }}>请先登录后再提交实名认证资料</div>
+            <Link href="/login?next=%2Fkyc" className={holo.primaryBtn}>
+              登录 / 注册
+            </Link>
+          </div>
+        </HoloPanel>
+      ) : kycQ.isLoading ? (
+        <HoloPanel title="实名认证" en="LOADING">
+          <div className={sub.emptyState}>正在读取认证状态…</div>
+        </HoloPanel>
+      ) : kycQ.isError || !kyc ? (
+        <HoloPanel title="实名认证" en="ERROR">
+          <div className={sub.emptyState}>
+            实名状态读取失败
+            <div className={sub.actionRow} style={{ justifyContent: "center", marginTop: 12 }}>
+              <button type="button" className={holo.secondaryBtn} onClick={() => void kycQ.refetch()}>
+                重试
+              </button>
             </div>
           </div>
-        ) : (
-          <div className="space-y-4">
-            <div className="rounded-lg bg-blue-50 p-3 text-xs text-blue-600">
-              为保障您的账户资金安全，提现前请先完成实名认证。
+        </HoloPanel>
+      ) : (
+        <>
+          <div className={sub.statGrid}>
+            <div className={sub.statCard}>
+              <div className={sub.statLabel}>当前状态</div>
+              <div className={`${sub.statValue}`} style={{ fontSize: 20 }}>
+                {KYC_STATUS_TEXT[status]}
+              </div>
+              <div className={sub.statSub}>后台审核闭环</div>
             </div>
-
-            <div>
-              <label className="mb-1 block text-xs text-gray-500">真实姓名</label>
-              <Input
-                value={realName}
-                onChange={(e) => setRealName(e.target.value)}
-                placeholder="请输入身份证上的姓名"
-              />
+            <div className={sub.statCard}>
+              <div className={sub.statLabel}>真实姓名</div>
+              <div className={`${sub.statValue}`} style={{ fontSize: 20 }}>
+                {kyc.realName || "—"}
+              </div>
+              <div className={sub.statSub}>仅用于实名审核</div>
             </div>
-
-            <div>
-              <label className="mb-1 block text-xs text-gray-500">身份证号码</label>
-              <Input
-                value={idCard}
-                onChange={(e) => setIdCard(e.target.value)}
-                placeholder="请输入15位或18位身份证号"
-              />
+            <div className={sub.statCard}>
+              <div className={sub.statLabel}>身份证号</div>
+              <div className={`${sub.statValue} num`} style={{ fontSize: 18 }}>
+                {kyc.idCardMasked || "—"}
+              </div>
+              <div className={sub.statSub}>页面脱敏展示</div>
             </div>
+            <div className={sub.statCard}>
+              <div className={sub.statLabel}>提交 / 审核时间</div>
+              <div className={`${sub.statValue} num`} style={{ fontSize: 15 }}>
+                {fmtTime(kyc.submittedAt)}
+              </div>
+              <div className={sub.statSub}>审核完成：{fmtTime(kyc.reviewedAt)}</div>
+            </div>
+          </div>
 
-            <Button
-              variant="primary"
-              className="w-full"
-              onClick={handleSubmit}
-              disabled={loading}
+          <div className={sub.twoCol}>
+            <HoloPanel
+              title="认证状态"
+              en="KYC STATUS"
+              right={<Pill tone={STATUS_TONE[status]}>{KYC_STATUS_TEXT[status]}</Pill>}
             >
-              {loading ? "提交中..." : "提交认证"}
-            </Button>
+              <div className={sub.profileList}>
+                {STEPS.map((step, i) => {
+                  const active = step.key === status || (status === "rejected" && step.key === "pending");
+                  const done =
+                    (status === "pending" && i < 1) ||
+                    (status === "verified" && i <= 1) ||
+                    status === "rejected";
+                  return (
+                    <div key={step.key} className={sub.profileRow}>
+                      <span>
+                        {i + 1}. {step.label}
+                      </span>
+                      <span className={done ? sub.up : active ? sub.amber : sub.muted}>
+                        {done ? "已完成" : active ? "进行中" : "待开始"}
+                      </span>
+                    </div>
+                  );
+                })}
+                {status === "pending" ? (
+                  <div className={sub.summaryBox} style={{ marginTop: 8 }}>
+                    资料已提交，后台管理员会在审核列表处理；审核结果与备注会自动同步到本页。
+                  </div>
+                ) : null}
+                {status === "verified" ? (
+                  <div className={sub.summaryBox} style={{ marginTop: 8 }}>
+                    已通过后台审核，无需重复提交。
+                  </div>
+                ) : null}
+                {status === "rejected" ? (
+                  <div className={sub.toastBox} style={{ marginTop: 8, borderColor: "rgba(244,63,94,0.4)", background: "rgba(244,63,94,0.1)", color: "#fecdd3" }}>
+                    未通过原因：{kyc.reviewNote || "资料不清晰或信息不一致"}。请修改后重新提交。
+                  </div>
+                ) : null}
+              </div>
+            </HoloPanel>
+
+            <HoloPanel title="提交资料" en="SUBMIT">
+              {status === "verified" ? (
+                <div className={sub.emptyState}>
+                  已完成实名认证
+                  <div className={sub.actionRow} style={{ justifyContent: "center", marginTop: 12 }}>
+                    <Link href="/me" className={holo.secondaryBtn}>
+                      返回我的持仓
+                    </Link>
+                  </div>
+                </div>
+              ) : status === "pending" ? (
+                <div className={sub.emptyState}>
+                  实名资料审核中
+                  <br />
+                  提交时间：{fmtTime(kyc.submittedAt)}
+                  <div className={sub.actionRow} style={{ justifyContent: "center", marginTop: 12 }}>
+                    <button type="button" className={holo.secondaryBtn} onClick={() => void kycQ.refetch()}>
+                      刷新状态
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <div className={sub.subscribeBox}>
+                  <label className="flex flex-col gap-1.5 text-[10px] text-[var(--text3)]">
+                    真实姓名
+                    <input
+                      value={nameValue}
+                      onChange={(e) => setRealName(e.target.value)}
+                      placeholder="请输入身份证上的姓名"
+                      style={inputStyle}
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1.5 text-[10px] text-[var(--text3)]">
+                    身份证号
+                    <input
+                      value={idCard}
+                      onChange={(e) => setIdCard(e.target.value.replace(/[^\dXx]/g, "").slice(0, 18).toUpperCase())}
+                      placeholder="请输入 18 位身份证号"
+                      style={inputStyle}
+                    />
+                  </label>
+                  {msg ? (
+                    <div className={`${sub.toastBox} ${msg.tone === "ok" ? sub.toastOk : sub.toastErr}`}>{msg.text}</div>
+                  ) : null}
+                  <button
+                    type="button"
+                    className={`${holo.primaryBtn} ${holo.primaryBtnWide}`}
+                    disabled={busy || !nameValue.trim() || idCard.length < 15}
+                    onClick={() => void submit()}
+                  >
+                    {busy ? "提交中…" : status === "rejected" ? "重新提交实名认证" : "提交实名认证"}
+                  </button>
+                  <p className={sub.note}>
+                    后端会校验姓名格式、身份证出生日期与校验位；提交后进入待审核状态，由后台管理员审核通过或驳回。
+                  </p>
+                </div>
+              )}
+            </HoloPanel>
           </div>
-        )}
-      </Card>
-    </div>
+        </>
+      )}
+    </HoloPageShell>
   );
 }

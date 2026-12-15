@@ -34,7 +34,11 @@ export const users = pgTable(
    * 但 cnx 用户无法通过 Drizzle 映射它（users 表 owner 是 postgres，ALTER 权限不足），
    * 此处不映射，agent.ts 改用原生 SQL 读写。
    */
-  kycStatus: text("kyc_status").default("pending"),
+  // unverified | pending | verified | rejected
+  kycStatus: text("kyc_status").default("unverified"),
+  kycSubmittedAt: timestamp("kyc_submitted_at", { withTimezone: true }),
+  kycReviewedAt: timestamp("kyc_reviewed_at", { withTimezone: true }),
+  kycReviewNote: text("kyc_review_note"),
     tags: jsonb("tags").$type<string[]>().notNull().default([]),
     lastLoginAt: timestamp("last_login_at", { withTimezone: true }),
     lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),

@@ -1,10 +1,10 @@
-"use client";
+﻿"use client";
 
 import { usePathname } from "next/navigation";
 import { PLATFORM } from "@/lib/constants";
 
 /** 這些頁面有自己的頁腳與深色版式，不需要全站免責條 */
-const HIDDEN = new Set(["/", "/login", "/forgot", "/terms", "/privacy", "/signal", "/screen", "/me", "/world"]);
+const HIDDEN = new Set(["/", "/login", "/terms", "/privacy", "/signal", "/me", "/world", "/kyc", "/faq"]);
 
 /**
  * 平台合规提示条。

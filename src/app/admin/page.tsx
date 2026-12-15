@@ -1,222 +1,166 @@
 "use client";
 
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import clsx from "clsx";
-import { Bar, Empty, Metric } from "@/components/ui/Panel";
 import { Card } from "@/components/ui/display/Card";
 import { Badge } from "@/components/ui/display/Badge";
-import { EChart, AXIS_STYLE } from "@/components/EChart";
-import type { EChartsOption } from "echarts";
-import { fmtInt, fmtPct, RESULT_LABEL } from "@/lib/format";
-import { StatCard, Tag } from "@/components/ui/enterprise";
+import { Button } from "@/components/ui/form/Button";
+import { fmtInt } from "@/lib/format";
+import { sectorLabel } from "@/components/holo/scene-data";
 
-const STATUS_LABEL: Record<string, string> = {
-  betting: "投资中",
-  locked: "已锁定",
-  settling: "结算中",
-  settled: "已结算",
-  active: "运行中",
-  pending: "待开始",
+type Overview = {
+  round: { id: number; code: string; status: string; startTime: string; settleTime: string; sectorWinners: string[] | null } | null;
+  sectorStats: { bets: number; participants: number; stake: number };
+  recentRounds: { id: number; code: string; status: string; settleTime: string; sectorWinners: string[] | null }[];
+  hosting: {
+    products: { id: number; code: string; name: string; status: string; raised: number; totalQuota: number; remaining: number; progressBp: number; seedPaused: boolean }[];
+    fundingCount: number;
+    runningCount: number;
+    raised: number;
+    quota: number;
+    planTotal: number;
+    planPending: number;
+  };
+  users: { total: number; active: number; users: number; pendingKyc: number; todayNew: number };
 };
 
-function statusLabel(s?: string) {
-  if (!s) return "--";
-  return STATUS_LABEL[s] ?? s;
-}
+const ROUND_STATUS: Record<string, string> = { betting: "竞标中", locked: "已封盘", drawing: "开奖中", settled: "已开奖" };
+const HOSTING_STATUS: Record<string, string> = { funding: "募集中", running: "运行中", matured: "已到期", terminated: "已终止" };
 
-export default function AdminDashboard() {
-  const realtime = useQuery({
-    queryKey: ["ad-realtime"],
-    queryFn: async () => (await fetch("/api/admin/dashboard/realtime")).json(),
-    refetchInterval: 3000,
+export default function AdminDashboardPage() {
+  const query = useQuery({
+    queryKey: ["admin-overview"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/overview", { cache: "no-store" });
+      return (await res.json()) as { ok: boolean; data?: Overview; message?: string };
+    },
+    refetchInterval: 8000,
   });
-  const users = useQuery({
-    queryKey: ["ad-users"],
-    queryFn: async () => (await fetch("/api/admin/dashboard/users")).json(),
-    refetchInterval: 30000,
-  });
-  const bets = useQuery({
-    queryKey: ["ad-bets"],
-    queryFn: async () => (await fetch("/api/admin/dashboard/bets")).json(),
-    refetchInterval: 30000,
-  });
-  const revenue = useQuery({
-    queryKey: ["ad-revenue"],
-    queryFn: async () => (await fetch("/api/admin/dashboard/revenue")).json(),
-    refetchInterval: 30000,
-  });
-  const alerts = useQuery({
-    queryKey: ["ad-alerts"],
-    queryFn: async () => (await fetch("/api/admin/dashboard/alerts")).json(),
-    refetchInterval: 20000,
-  });
-
-  const r = realtime.data?.data;
-  const round = r?.round;
-
-  const revRows: { day: string; rake: number; pool: number }[] = revenue.data?.data?.rows ?? [];
-  const revOption: EChartsOption | null = revRows.length
-    ? {
-        backgroundColor: "transparent",
-        grid: { left: 52, right: 14, top: 26, bottom: 26 },
-        legend: { data: ["服务费回收", "流动性池"], textStyle: { color: "#6b7280", fontSize: 10 }, top: 2 },
-        tooltip: { trigger: "axis", backgroundColor: "rgba(255,255,255,0.98)", borderColor: "#e5e7eb", textStyle: { fontSize: 11, color: "#1f2937" } },
-        xAxis: { type: "category", data: revRows.map((x) => x.day), axisLine: { lineStyle: { color: "#e5e7eb" } }, axisLabel: { color: "#9ca3af", fontSize: 10 }, splitLine: { show: false } },
-        yAxis: { type: "value", axisLine: { show: false }, axisLabel: { color: "#9ca3af", fontSize: 10 }, splitLine: { lineStyle: { color: "#f3f4f6" } } },
-        series: [
-          { name: "服务费回收", type: "bar", data: revRows.map((x) => x.rake), itemStyle: { color: "#f5a623", borderRadius: [4, 4, 0, 0] } },
-          { name: "流动性池", type: "line", data: revRows.map((x) => x.pool), smooth: true, symbol: "none", lineStyle: { color: "#00a650", width: 2 } },
-        ],
-      }
-    : null;
-
-  const betRows: { hour: string; volume: number }[] = bets.data?.data?.hourly ?? [];
-  const betOption: EChartsOption | null = betRows.length
-    ? {
-        backgroundColor: "transparent",
-        grid: { left: 56, right: 14, top: 20, bottom: 26 },
-        tooltip: { trigger: "axis", backgroundColor: "rgba(255,255,255,0.98)", borderColor: "#e5e7eb", textStyle: { fontSize: 11, color: "#1f2937" } },
-        xAxis: { type: "category", data: betRows.map((x) => x.hour), axisLine: { lineStyle: { color: "#e5e7eb" } }, axisLabel: { color: "#9ca3af", fontSize: 10 }, splitLine: { show: false } },
-        yAxis: { type: "value", axisLine: { show: false }, axisLabel: { color: "#9ca3af", fontSize: 10 }, splitLine: { lineStyle: { color: "#f3f4f6" } } },
-        series: [{ type: "bar", data: betRows.map((x) => x.volume), itemStyle: { color: "#00a650", borderRadius: [4, 4, 0, 0] } }],
-      }
-    : null;
+  const data = query.data?.data;
 
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-bold text-gray-800">数据看板</h1>
-        <Badge tone="success" dot>引擎运行中</Badge>
-        <Badge tone="primary">ES-77 {r?.car?.onlinetime?.slice(11, 19) ?? "--"}</Badge>
-        <span className="ml-auto text-[10px] text-gray-400">每 3 秒刷新 · 管理端数据不向客户端推送</span>
-      </div>
-
-      {/* 核心指标 */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
-        <StatCard label="当前周期" value={round?.code ?? "--"} color="blue" icon="🎯" />
-        <StatCard label="周期状态" value={statusLabel(round?.status)} color="green" icon="⚡" />
-        <StatCard label="总池" value={fmtInt(round?.totalPool)} color="orange" icon="💰" />
-        <StatCard label="看多池" value={fmtInt(round?.upPool)} color="green" icon="📈" />
-        <StatCard label="看空池" value={fmtInt(round?.downPool)} color="red" icon="📉" />
-        <StatCard label="服务费" value={fmtInt(round?.rakeAmount)} color="pink" icon="💎" />
-      </div>
-
-      {/* 三栏状态 */}
-      <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="四大平台状态" status="live">
-          <div className="space-y-2">
-            {(r?.platforms ?? []).map((p: { name: string; state: string; detail: string }) => (
-              <div key={p.name} className="flex items-center gap-2 border-b border-gray-100 pb-2 last:border-0">
-                <span className="w-14 shrink-0 text-xs font-semibold text-gray-800">{p.name}</span>
-                <Badge tone="success" dot>{p.state}</Badge>
-                <span className="min-w-0 flex-1 truncate text-[10px] text-gray-500">{p.detail}</span>
-              </div>
-            ))}
-          </div>
-          <div className="mt-4 grid grid-cols-2 gap-3 border-t border-gray-200 pt-3">
-            <Metric label="注册用户" value={fmtInt(r?.nodes?.total)} tone="mute" />
-            <Metric label="活跃用户" value={fmtInt(r?.nodes?.active)} tone="up" />
-            <Metric label="冻结" value={fmtInt(r?.nodes?.banned)} tone="down" />
-            <Metric label="影子封禁" value={fmtInt(r?.nodes?.shadow)} tone="gold" />
-          </div>
-        </Card>
-
-        <Card title="用户增长 / 活跃" status="live">
-          <div className="space-y-3">
-            <div>
-              <div className="label mb-1">每日新增用户</div>
-              <div className="flex h-10 items-end gap-1">
-                {(users.data?.data?.growth ?? []).map((g: { day: string; signups: number }) => (
-                  <div key={g.day} className="flex-1 rounded-t bg-success/70" style={{ height: `${Math.min(100, g.signups * 8 + 8)}%` }} title={`${g.day} ${g.signups}`} />
-                ))}
-              </div>
-            </div>
-            <div>
-              <div className="label mb-1">每日活跃用户</div>
-              <div className="flex h-10 items-end gap-1">
-                {(users.data?.data?.active ?? []).map((g: { day: string; actives: number }) => (
-                  <div key={g.day} className="flex-1 rounded-t bg-primary/70" style={{ height: `${Math.min(100, g.actives * 8 + 8)}%` }} title={`${g.day} ${g.actives}`} />
-                ))}
-              </div>
-            </div>
-            <div className="grid grid-cols-3 gap-2 border-t border-gray-200 pt-3">
-              <Metric label="真实节点" value={fmtInt(users.data?.data?.totals?.nodes)} size="sm" />
-              <Metric label="流动性维护节点" value={fmtInt(users.data?.data?.totals?.bots)} size="sm" tone="mute" />
-              <Metric label="管理员" value={fmtInt(users.data?.data?.totals?.admins)} size="sm" tone="blue" />
-            </div>
-          </div>
-        </Card>
-
-        <Card title="投资份额分析" status="live">
-          <div className="grid grid-cols-2 gap-3">
-            <Metric label="累计投资份额" value={fmtInt(bets.data?.data?.agg?.volume)} />
-            <Metric label="累计笔数" value={fmtInt(bets.data?.data?.agg?.count)} tone="mute" />
-            <Metric label="平均单笔" value={fmtInt(bets.data?.data?.agg?.avg)} tone="mute" />
-            <Metric label="大注占比" value={fmtPct(bets.data?.data?.agg?.count ? (bets.data.data.agg.large ?? 0) / bets.data.data.agg.count : 0)} tone="gold" />
-          </div>
-          <div className="mt-4 space-y-2">
-            {(bets.data?.data?.distribution ?? []).map((d: { result: string | null; volume: number; count: number }) => (
-              <div key={d.result ?? "open"}>
-                <div className="flex justify-between text-xs text-gray-500">
-                  <span>{RESULT_LABEL[d.result ?? ""] ?? "进行中"}</span>
-                  <span className="num">{fmtInt(d.volume)} · {d.count} 笔</span>
-                </div>
-                <Bar value={(d.volume ?? 0) / Math.max(1, bets.data?.data?.agg?.volume ?? 1)} tone={d.result === "up" ? "up" : d.result === "down" ? "down" : "gold"} height={4} />
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
-
-      {/* 图表 */}
-      <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="服务费收入 / 积分回收" status="live">
-          {revOption ? <EChart option={revOption} height={240} /> : <Empty />}
-          <div className="mt-3 grid grid-cols-3 gap-3 border-t border-gray-200 pt-3">
-            <Metric label="累计回收" value={fmtInt(revenue.data?.data?.total?.rake)} tone="gold" />
-            <Metric label="累计池" value={fmtInt(revenue.data?.data?.total?.pool)} tone="mute" />
-            <Metric label="负期望" value={fmtPct(revenue.data?.data?.negativeExpectation, 0)} tone="down" />
-          </div>
-        </Card>
-        <Card title="投资份额时序（近 24h）" status="live">
-          {betOption ? <EChart option={betOption} height={240} /> : <Empty />}
-        </Card>
-      </div>
-
-      {/* 异常告警 */}
-      <Card title="异常告警" status="warn">
-        <div className="grid gap-4 md:grid-cols-3">
-          <div>
-            <div className="label mb-2">数据缺口周期</div>
-            <div className="space-y-1 text-xs">
-              {(alerts.data?.data?.gaps ?? []).map((g: { code: string }) => (
-                <div key={g.code} className="num text-warning">{g.code}</div>
-              ))}
-              {!(alerts.data?.data?.gaps ?? []).length && <span className="text-success">无</span>}
-            </div>
-          </div>
-          <div>
-            <div className="label mb-2">管理端覆盖周期</div>
-            <div className="space-y-1 text-xs">
-              {(alerts.data?.data?.overrides ?? []).map((g: { code: string }) => (
-                <div key={g.code} className="num text-primary">{g.code}</div>
-              ))}
-              {!(alerts.data?.data?.overrides ?? []).length && <span className="text-success">无</span>}
-            </div>
-          </div>
-          <div>
-            <div className="label mb-2">大额投资份额 TOP</div>
-            <div className="space-y-1 text-xs text-gray-500">
-              {(alerts.data?.data?.whales ?? []).map((w: { nickname: string; amount: number }, i: number) => (
-                <div key={i} className="flex justify-between gap-2">
-                  <span className="truncate">{w.nickname}</span>
-                  <span className="num text-gray-800">{fmtInt(w.amount)}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+        <Badge tone="success">主线：10选5 + 节能托管</Badge>
+        <div className="ml-auto">
+          <Button size="sm" variant="secondary" onClick={() => void query.refetch()}>
+            刷新
+          </Button>
         </div>
-      </Card>
+      </div>
+
+      {query.isLoading ? (
+        <Card title="总览">正在读取当前主线数据…</Card>
+      ) : query.isError || !data ? (
+        <Card title="总览">
+          <div className="flex items-center gap-3 text-xs text-red-500">
+            总览数据读取失败
+            <Button size="sm" variant="secondary" onClick={() => void query.refetch()}>
+              重试
+            </Button>
+          </div>
+        </Card>
+      ) : (
+        <>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[
+              { label: "当前期号", value: data.round?.code ?? "—", sub: data.round ? ROUND_STATUS[data.round.status] ?? data.round.status : "暂无期次" },
+              { label: "本期参与人数", value: fmtInt(data.sectorStats.participants), sub: `下注 ${data.sectorStats.bets} 笔 / 份额 ${fmtInt(data.sectorStats.stake)}` },
+              { label: "本期预设中标", value: data.round?.sectorWinners?.length ? `${data.round.sectorWinners.length} 个已预设` : "随机开奖", sub: data.round?.sectorWinners?.length ? data.round.sectorWinners.slice(0, 3).map(sectorLabel).join(" / ") : "未设置后台预设" },
+              { label: "待审核实名", value: fmtInt(data.users.pendingKyc), sub: `注册用户 ${fmtInt(data.users.users)} / 今日新增 ${fmtInt(data.users.todayNew)}` },
+            ].map((item) => (
+              <div key={item.label} className="rounded-xl border border-gray-200 bg-white p-4">
+                <div className="text-[11px] text-gray-400">{item.label}</div>
+                <div className="num mt-1 truncate text-xl font-bold text-gray-800">{item.value}</div>
+                <div className="mt-1 truncate text-[10px] text-gray-400">{item.sub}</div>
+              </div>
+            ))}
+          </div>
+
+          <div className="grid gap-4 lg:grid-cols-2">
+            <Card title="节能托管项目" status="live" stamp={`${data.hosting.products.length} 个项目`}>
+              <div className="mb-3 flex flex-wrap gap-2 text-xs text-gray-500">
+                <Badge tone="success">募集中 {data.hosting.fundingCount}</Badge>
+                <Badge tone="primary">运行中 {data.hosting.runningCount}</Badge>
+                <span>
+                  已募 {fmtInt(data.hosting.raised)} / {fmtInt(data.hosting.quota)}
+                </span>
+                <span>
+                  种子计划 待执行 {data.hosting.planPending} / 总 {data.hosting.planTotal}
+                </span>
+              </div>
+              <div className="space-y-2">
+                {data.hosting.products.map((p) => (
+                  <div key={p.id} className="rounded-lg border border-gray-100 p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="truncate text-xs font-medium text-gray-800">
+                        {p.name} <span className="font-mono text-[10px] text-gray-400">{p.code}</span>
+                      </div>
+                      <Badge tone={p.status === "funding" ? "success" : p.status === "running" ? "primary" : "mute"}>
+                        {HOSTING_STATUS[p.status] ?? p.status}
+                      </Badge>
+                    </div>
+                    <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-gray-100">
+                      <div className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-400" style={{ width: `${Math.max(2, Math.min(100, p.progressBp / 100))}%` }} />
+                    </div>
+                    <div className="mt-1 flex items-center justify-between text-[10px] text-gray-400">
+                      <span>
+                        已募 {fmtInt(p.raised)} / {fmtInt(p.totalQuota)}（{(p.progressBp / 100).toFixed(2)}%）
+                      </span>
+                      <span>{p.seedPaused ? "种子进度已暂停" : "种子进度自动推进"}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+
+            <Card title="10选5 最近期次" status="live" stamp="5 分钟一期">
+              <div className="overflow-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="text-gray-400">
+                    <tr>
+                      <th className="py-2 pr-3">期号</th>
+                      <th className="py-2 pr-3">状态</th>
+                      <th className="py-2">中标板块</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.recentRounds.map((r) => (
+                      <tr key={r.id} className="border-t border-gray-100 text-gray-600">
+                        <td className="whitespace-nowrap py-2 pr-3 font-mono text-[11px]">{r.code}</td>
+                        <td className="whitespace-nowrap py-2 pr-3">{ROUND_STATUS[r.status] ?? r.status}</td>
+                        <td className="py-2">
+                          {r.sectorWinners?.length ? r.sectorWinners.map(sectorLabel).join(" / ") : "等待开奖"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </Card>
+          </div>
+
+          <Card title="快捷入口" status="idle">
+            <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-4">
+              {[
+                ["/admin/sector", "10选5 控盘"],
+                ["/admin/hosting", "节能托管控盘"],
+                ["/admin/kyc", "实名认证审核"],
+                ["/admin/payment-config", "充值通道配置"],
+                ["/admin/sms-config", "短信配置"],
+                ["/admin/points", "积分控制台"],
+                ["/admin/users", "用户控制台"],
+                ["/admin/logs", "管理日志"],
+              ].map(([href, label]) => (
+                <Link key={href} href={href} className="rounded-lg border border-gray-200 px-3 py-2 text-gray-600 hover:border-[#1a6fb4] hover:text-[#1a6fb4]">
+                  {label} →
+                </Link>
+              ))}
+            </div>
+          </Card>
+        </>
+      )}
     </div>
   );
 }

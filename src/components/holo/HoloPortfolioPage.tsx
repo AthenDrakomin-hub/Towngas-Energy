@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import holo from "./holo.module.css";
@@ -10,6 +11,7 @@ import { useSession } from "@/components/Shell";
 import { useOverview } from "@/components/invest/hooks";
 import { fmtInt } from "@/lib/format";
 import { sectorLabel } from "./scene-data";
+import { KYC_STATUS_TEXT, type KycStatus } from "@/lib/kyc";
 
 type SectorBetRow = {
   id: number;
@@ -45,6 +47,26 @@ type MeProfile = {
   status: string;
   balance: number;
   frozen: number;
+  kycStatus?: string;
+  kycReviewNote?: string;
+};
+
+type RechargeChannel = {
+  id: string;
+  name: string;
+  accountName: string;
+  accountNo: string;
+  bankName: string;
+  qrCodeUrl: string;
+  note: string;
+  enabled: boolean;
+};
+
+const KYC_TONE: Record<KycStatus, "cyan" | "amber" | "green" | "red"> = {
+  unverified: "cyan",
+  pending: "amber",
+  verified: "green",
+  rejected: "red",
 };
 
 const LEDGER_TYPE_TEXT: Record<string, string> = {
@@ -110,8 +132,25 @@ export function HoloPortfolioPage() {
     queryFn: async () => (await fetch("/api/me/ledger?limit=40")).json(),
     refetchInterval: 12000,
   });
+  const channelsQ = useQuery<{ ok: boolean; data?: RechargeChannel[] }>({
+    queryKey: ["recharge-channels"],
+    queryFn: async () => (await fetch("/api/recharge-channels", { cache: "no-store" })).json(),
+    refetchInterval: 15000,
+  });
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const profile = profileQ.data?.data;
+  const kycStatus = (profile?.kycStatus ?? "unverified") as KycStatus;
+  const channels = channelsQ.data?.data ?? [];
+  const copyText = async (text: string, id: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedId(id);
+      window.setTimeout(() => setCopiedId((v) => (v === id ? null : v)), 2000);
+    } catch {
+      /* 剪贴板不可用时忽略 */
+    }
+  };
   const sectorBets = sectorBetsQ.data?.data ?? [];
   const ledger = ledgerQ.data?.data ?? [];
   const subscriptions = overview?.hosting.subscriptions ?? [];
@@ -401,6 +440,91 @@ export function HoloPortfolioPage() {
             </HoloPanel>
           </div>
 
+          <div className={sub.twoColEven}>
+            <HoloPanel
+              title="实名认证"
+              en="KYC VERIFICATION"
+              right={<Pill tone={KYC_TONE[kycStatus]}>{KYC_STATUS_TEXT[kycStatus]}</Pill>}
+            >
+              <div className={sub.profileList}>
+                <div className={sub.profileRow}>
+                  <span>认证状态</span>
+                  <span>{KYC_STATUS_TEXT[kycStatus]}</span>
+                </div>
+                <div className={sub.profileRow}>
+                  <span>真实姓名</span>
+                  <span>{profile?.kycStatus === "verified" ? "已认证" : profile?.kycStatus === "pending" ? "审核中" : "—"}</span>
+                </div>
+                {profile?.kycReviewNote ? (
+                  <div className={sub.profileRow}>
+                    <span>审核备注</span>
+                    <span className={sub.muted}>{profile.kycReviewNote}</span>
+                  </div>
+                ) : null}
+              </div>
+              <div className={sub.actionRow} style={{ marginTop: 10 }}>
+                <Link href="/kyc" className={holo.secondaryBtn}>
+                  {kycStatus === "verified" ? "查看实名信息" : kycStatus === "pending" ? "查看审核进度" : kycStatus === "rejected" ? "修改并重新提交" : "前往实名认证 →"}
+                </Link>
+              </div>
+            </HoloPanel>
+
+            <HoloPanel
+              title="充值通道"
+              en="RECHARGE CHANNELS"
+              right={<Pill tone="cyan">{channels.length} 个通道</Pill>}
+            >
+              {channelsQ.isLoading ? (
+                <div className={sub.emptyState}>正在读取充值通道…</div>
+              ) : channels.length === 0 ? (
+                <div className={sub.emptyState}>管理员尚未配置充值通道，请联系平台运营人员。</div>
+              ) : (
+                <>
+                  <div className={`${sub.scrollArea}`} style={{ maxHeight: 280 }}>
+                    {channels.map((c) => (
+                      <div key={c.id} className={sub.holdingCard}>
+                        <div className={sub.holdingHead}>
+                          <span className={sub.holdingName}>{c.name}</span>
+                          <span className={`${sub.tag} ${sub.tagGreen}`}>可用</span>
+                        </div>
+                        <div className={sub.holdingMeta}>
+                          {c.accountName ? <span>收款方：{c.accountName}</span> : null}
+                          {c.bankName ? <span>机构：{c.bankName}</span> : null}
+                        </div>
+                        {c.accountNo ? (
+                          <div className={sub.holdingFoot}>
+                            <span className={`${sub.mono}`} style={{ fontSize: 12, color: "var(--text1)" }}>
+                              {c.accountNo}
+                            </span>
+                            <button
+                              type="button"
+                              className={sub.quickBtn}
+                              onClick={() => void copyText(c.accountNo, c.id)}
+                            >
+                              {copiedId === c.id ? "已复制" : "复制账号"}
+                            </button>
+                          </div>
+                        ) : null}
+                        {c.qrCodeUrl ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={c.qrCodeUrl}
+                            alt={`${c.name} 收款二维码`}
+                            style={{ width: 96, height: 96, objectFit: "contain", borderRadius: 4, background: "#fff", padding: 4 }}
+                          />
+                        ) : null}
+                        {c.note ? <p className={sub.note}>{c.note}</p> : null}
+                      </div>
+                    ))}
+                  </div>
+                  <p className={sub.note} style={{ marginTop: 8 }}>
+                    充值通道由后台配置展示；按通道信息完成转账后，由后台人工核对并入账积分。
+                  </p>
+                </>
+              )}
+            </HoloPanel>
+          </div>
+
           <div className={sub.quickGrid}>
             <Link href="/signal?view=sector" className={sub.quickCard}>
               10 选 5 行动台
@@ -413,6 +537,10 @@ export function HoloPortfolioPage() {
             <Link href="/signal?view=hosting" className={sub.quickCard}>
               节能托管项目
               <span className={sub.quickCardSub}>每日种子进度 · 点击查看认购详情</span>
+            </Link>
+            <Link href="/kyc" className={sub.quickCard}>
+              实名认证
+              <span className={sub.quickCardSub}>{KYC_STATUS_TEXT[kycStatus]} · 后台审核闭环</span>
             </Link>
           </div>
         </>

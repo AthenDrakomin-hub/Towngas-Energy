@@ -1,102 +1,176 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/display/Card";
+import { Badge } from "@/components/ui/display/Badge";
 import { Button } from "@/components/ui/form/Button";
-import { Input } from "@/components/ui/form/Input";
 
-interface PaymentMethod {
-  id: number;
+type Channel = {
+  id: string;
   name: string;
-  icon: string;
-  desc: string;
-  minAmount: number;
-  isActive: boolean;
-}
+  accountName: string;
+  accountNo: string;
+  bankName: string;
+  qrCodeUrl: string;
+  note: string;
+  enabled: boolean;
+};
+
+const EMPTY: Omit<Channel, "id"> = {
+  name: "",
+  accountName: "",
+  accountNo: "",
+  bankName: "",
+  qrCodeUrl: "",
+  note: "",
+  enabled: true,
+};
 
 export default function AdminPaymentConfigPage() {
-  const [methods, setMethods] = useState<PaymentMethod[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [draft, setDraft] = useState<Channel[] | null>(null);
+  const [newChannel, setNewChannel] = useState(EMPTY);
+  const [msg, setMsg] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
 
-  const [name, setName] = useState("");
-  const [desc, setDesc] = useState("");
-  const [minAmount, setMinAmount] = useState(10);
+  const query = useQuery({
+    queryKey: ["admin-recharge-channels"],
+    queryFn: async () => {
+      const res = await fetch("/api/admin/payment-config", { cache: "no-store" });
+      return (await res.json()) as { ok: boolean; data?: { channels: Channel[] }; message?: string };
+    },
+  });
+  const channels = draft ?? query.data?.data?.channels ?? [];
 
-  useEffect(() => {
-    fetch("/api/admin/payment-config")
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.ok) {
-          setMethods(json.data.methods || []);
-        }
-        setLoading(false);
-      });
-  }, []);
-
-  const addMethod = async () => {
-    if (!name) return;
-    await fetch("/api/admin/payment-config", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name, desc, minAmount }),
-    });
-    setName("");
-    setDesc("");
-    setMinAmount(10);
-    // 重新加载
-    fetch("/api/admin/payment-config")
-      .then((r) => r.json())
-      .then((json) => {
-        if (json.ok) {
-          setMethods(json.data.methods || []);
-        }
-      });
+  const setChannels = (next: Channel[]) => setDraft(next);
+  const patch = (id: string, key: keyof Channel, value: string | boolean) => {
+    setChannels(channels.map((c) => (c.id === id ? { ...c, [key]: value } : c)));
+  };
+  const remove = (id: string) => setChannels(channels.filter((c) => c.id !== id));
+  const add = () => {
+    if (!newChannel.name.trim()) {
+      setMsg("请填写通道名称");
+      return;
+    }
+    setChannels([...channels, { ...newChannel, id: `ch_${Date.now().toString(36)}` }]);
+    setNewChannel(EMPTY);
+    setMsg(null);
   };
 
-  if (loading) {
-    return <div className="p-6 text-gray-500">加载中...</div>;
-  }
+  const save = async () => {
+    setSaving(true);
+    setMsg(null);
+    try {
+      const res = await fetch("/api/admin/payment-config", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ channels }),
+      });
+      const json = (await res.json()) as { ok: boolean; data?: { channels: Channel[] }; message?: string };
+      if (!json.ok) {
+        setMsg(json.message ?? "保存失败");
+        return;
+      }
+      setDraft(json.data?.channels ?? channels);
+      setMsg("已保存，前端「我的持仓 → 充值通道」立即生效");
+      await query.refetch();
+    } finally {
+      setSaving(false);
+    }
+  };
 
   return (
     <div className="space-y-4">
-      <h1 className="text-xl font-bold text-gray-800">充值方式配置</h1>
-
-      <Card title="添加充值方式">
-        <div className="grid grid-cols-3 gap-4">
-          <div>
-            <label className="mb-1 block text-xs text-gray-500">方式名称</label>
-            <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="如：USDT (TRC20)" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs text-gray-500">说明</label>
-            <Input value={desc} onChange={(e) => setDesc(e.target.value)} placeholder="如：Tron 网络，到账快" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs text-gray-500">最低充值（元）</label>
-            <Input type="number" value={minAmount} onChange={(e) => setMinAmount(Number(e.target.value))} />
-          </div>
+      <div className="flex flex-wrap items-center gap-3">
+        <h1 className="text-xl font-bold text-gray-800">充值通道配置</h1>
+        <Badge tone="success">{channels.length} 个通道</Badge>
+        {msg && <Badge tone="warning">{msg}</Badge>}
+        <div className="ml-auto">
+          <Button variant="primary" disabled={saving} onClick={() => void save()}>
+            {saving ? "保存中…" : "保存全部"}
+          </Button>
         </div>
-        <div className="mt-4">
-          <Button size="sm" variant="primary" onClick={addMethod}>添加</Button>
-        </div>
-      </Card>
+      </div>
 
-      <Card title={`当前充值方式（${methods.length}个）`}>
-        <div className="space-y-2">
-          {methods.map((m) => (
-            <div key={m.id} className="flex items-center justify-between rounded-lg border border-gray-100 p-3">
-              <div>
-                <div className="font-medium text-gray-800">{m.icon} {m.name}</div>
-                <div className="mt-1 text-xs text-gray-500">{m.desc} · 最低 ¥{m.minAmount}</div>
-              </div>
-              <button className="rounded bg-red-50 px-2 py-1 text-xs text-red-600 hover:bg-red-100">删除</button>
-            </div>
+      <Card title="新增充值通道" status="idle" stamp="由后台配置，前端展示">
+        <div className="grid gap-3 md:grid-cols-3">
+          {(
+            [
+              ["name", "通道名称 *", "例如：银行转账 / 支付宝 / 微信"],
+              ["accountName", "收款方名称", "企业或个人收款名称"],
+              ["accountNo", "收款账号", "银行卡号 / 账号"],
+              ["bankName", "开户行 / 所属机构", "例如：中国工商银行"],
+              ["qrCodeUrl", "收款二维码图片 URL", "https://...（可选）"],
+              ["note", "充值说明", "到账时间、备注要求等"],
+            ] as [keyof typeof EMPTY, string, string][]
+          ).map(([key, label, ph]) => (
+            <label key={key} className="flex flex-col gap-1 text-xs text-gray-500">
+              {label}
+              <input
+                value={String(newChannel[key] ?? "")}
+                onChange={(e) => setNewChannel((prev) => ({ ...prev, [key]: e.target.value }))}
+                placeholder={ph}
+                className="rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 outline-none focus:border-[#1a6fb4]"
+              />
+            </label>
           ))}
-          {methods.length === 0 && (
-            <p className="py-4 text-center text-gray-400">暂无充值方式</p>
-          )}
+        </div>
+        <div className="mt-3 flex justify-end">
+          <Button size="sm" variant="primary" onClick={add}>
+            ＋ 添加到列表
+          </Button>
         </div>
       </Card>
+
+      {query.isLoading ? (
+        <Card title="当前通道">正在读取…</Card>
+      ) : channels.length === 0 ? (
+        <Card title="当前通道">
+          <div className="py-6 text-center text-xs text-gray-400">尚未配置充值通道，前端会显示“暂未配置充值通道”。</div>
+        </Card>
+      ) : (
+        <div className="space-y-3">
+          {channels.map((c, idx) => (
+            <Card key={c.id} title={`通道 ${idx + 1} · ${c.name || "未命名"}`} status={c.enabled ? "live" : "idle"} stamp={c.enabled ? "前端展示中" : "已停用"}>
+              <div className="grid gap-3 md:grid-cols-3">
+                {(
+                  [
+                    ["name", "通道名称 *"],
+                    ["accountName", "收款方名称"],
+                    ["accountNo", "收款账号"],
+                    ["bankName", "开户行 / 机构"],
+                    ["qrCodeUrl", "二维码图片 URL"],
+                    ["note", "充值说明"],
+                  ] as [keyof Channel, string][]
+                ).map(([key, label]) => (
+                  <label key={key} className="flex flex-col gap-1 text-xs text-gray-500">
+                    {label}
+                    <input
+                      value={String(c[key] ?? "")}
+                      onChange={(e) => patch(c.id, key, e.target.value)}
+                      className="rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-800 outline-none focus:border-[#1a6fb4]"
+                    />
+                  </label>
+                ))}
+              </div>
+              <div className="mt-3 flex items-center justify-between">
+                <label className="flex cursor-pointer items-center gap-2 text-xs text-gray-600">
+                  <input
+                    type="checkbox"
+                    checked={c.enabled}
+                    onChange={(e) => patch(c.id, "enabled", e.target.checked)}
+                    className="accent-[#1a6fb4]"
+                  />
+                  前端展示该通道
+                </label>
+                <Button size="sm" variant="secondary" onClick={() => remove(c.id)}>
+                  删除通道
+                </Button>
+              </div>
+            </Card>
+          ))}
+        </div>
+      )}
     </div>
   );
 }

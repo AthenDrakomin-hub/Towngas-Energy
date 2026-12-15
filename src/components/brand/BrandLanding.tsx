@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useSession } from "@/components/Shell";
 import { BRAND, CARDS, CASES, CONTACT, NAV, STATS } from "./content";
-import { AppointmentDialog } from "./AppointmentDialog";
 import { BusinessGrid } from "./BusinessGrid";
 import { DispatchLab } from "./DispatchLab";
 import { HeroCarousel } from "./HeroCarousel";
@@ -81,7 +80,6 @@ export function BrandLanding() {
   const reduce = useReducedMotion();
   const [solid, setSolid] = useState(false);
   const [anim, setAnim] = useState(false);
-  const [appointmentOpen, setAppointmentOpen] = useState(false);
 
   useEffect(() => {
     document.body.classList.add("brand-landing-body");
@@ -252,14 +250,14 @@ export function BrandLanding() {
           </h2>
           <p className={styles.momentText}>{CONTACT.ctaText}</p>
           <div className={styles.momentActions}>
-            <button className={styles.cta} type="button" onClick={() => setAppointmentOpen(true)}>
-              {CONTACT.ctaPrimary}
+            <a className={styles.cta} href={platformHref}>
+              {platformLabel}
               <span className={styles.ctaArrow} aria-hidden="true">
                 <ArrowUpRight size={18} />
               </span>
-            </button>
-            <a className={styles.ctaGhost} href={platformHref}>
-              {CONTACT.ctaSecondary}
+            </a>
+            <a className={styles.ctaGhost} href={`mailto:${CONTACT.email}`}>
+              聯絡我們
               <ArrowUpRight size={16} />
             </a>
           </div>
@@ -281,10 +279,10 @@ export function BrandLanding() {
               <p className={styles.footSlogan}>{BRAND.slogan}</p>
             </div>
 
-            <button className={styles.footCta} type="button" onClick={() => setAppointmentOpen(true)}>
-              {CONTACT.ctaPrimary}
+            <a className={styles.footCta} href={platformHref}>
+              {platformLabel}
               <ArrowUpRight size={18} />
-            </button>
+            </a>
           </div>
 
           <div className={styles.footGrid}>
@@ -336,7 +334,6 @@ export function BrandLanding() {
         </div>
       </footer>
 
-      <AppointmentDialog open={appointmentOpen} onClose={() => setAppointmentOpen(false)} />
     </div>
   );
 }

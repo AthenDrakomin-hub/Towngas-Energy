@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { accounts, bets, ledgerEntries, rounds, users } from "@/db/schema";
+import { accounts, ledgerEntries, sectorBets, users } from "@/db/schema";
 import { errorResponse, ok, requireScope } from "@/lib/auth";
 import { writeAdminLog } from "@/lib/admin";
 import { getConfig, setConfig, type PlatformConfig } from "@/lib/config";
@@ -13,12 +13,9 @@ type Ctx = { params: Promise<{ action: string }> };
 
 const POINT_KEYS: (keyof PlatformConfig)[] = [
   "newPlayerGrant",
-  "dailySigninReward",
   "minBet",
   "maxBetPerRound",
   "maxDailyStake",
-  "rakeRate",
-  "sessionReminderMinutes",
   "cooldownDefaultMinutes",
 ];
 
@@ -35,11 +32,11 @@ export async function GET(_req: Request, ctx: Ctx) {
         .from(accounts);
       const [circulating] = await db
         .select({
-          open: sql<number>`coalesce(sum(${bets.amount}),0)::int`,
+          open: sql<number>`coalesce(sum(${sectorBets.stake}),0)::int`,
           openBets: sql<number>`count(*)::int`,
         })
-        .from(bets)
-        .where(eq(bets.status, "open"));
+        .from(sectorBets)
+        .where(eq(sectorBets.status, "open"));
       const [rake] = await db
         .select({ rake: sql<number>`coalesce(sum(${ledgerEntries.amount}),0)::int` })
         .from(ledgerEntries)

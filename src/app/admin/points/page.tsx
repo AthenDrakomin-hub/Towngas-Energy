@@ -106,11 +106,10 @@ export default function AdminPoints() {
               {(
                 [
                   ["newPlayerGrant", "新节点发放"],
-                  ["dailySigninReward", "每日签到"],
                   ["minBet", "最小投资份额"],
                   ["maxBetPerRound", "单周期上限"],
                   ["maxDailyStake", "每日上限"],
-                  ["sessionReminderMinutes", "提醒间隔(分)"],
+                  ["cooldownDefaultMinutes", "冷静期(分)"],
                 ] as const
               ).map(([key, label]) => (
                 <div key={key} className="flex items-center justify-between gap-3">
@@ -123,16 +122,6 @@ export default function AdminPoints() {
                   />
                 </div>
               ))}
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-xs text-gray-500">服务费率</span>
-                <input
-                  type="number"
-                  step="0.01"
-                  value={Number(cfg ? cfg.rakeRate : current.rakeRate)}
-                  onChange={(e) => setCfg({ ...(cfg ?? current), rakeRate: Number(e.target.value) })}
-                  className="num w-24 rounded-lg border border-gray-200 bg-white px-2 py-1.5 text-right text-xs text-gray-800 outline-none focus:border-primary"
-                />
-              </div>
               <Button variant="primary" className="w-full" onClick={() => post("config", { config: cfg })}>保存积分配置</Button>
             </div>
           )}

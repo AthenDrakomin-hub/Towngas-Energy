@@ -68,7 +68,7 @@ function IconSms() {
 
 type Intro = "idle" | "playing" | "fading" | "done";
 
-const SEND_COOLDOWN_SECONDS = 60;
+const DEFAULT_SMS_INTERVAL = 60;
 
 export default function LoginPage() {
   const router = useRouter();
@@ -80,6 +80,7 @@ export default function LoginPage() {
   const [devCode, setDevCode] = useState<string | null>(null);
   const [banner, setBanner] = useState<{ shown: boolean; key: number }>({ shown: false, key: 0 });
   const [cooling, setCooling] = useState(0);
+  const [smsInterval, setSmsInterval] = useState(DEFAULT_SMS_INTERVAL);
   const [intro, setIntro] = useState<Intro>("playing");
   const [introMedia, setIntroMedia] = useState({
     src: "/login/intro.mp4",
@@ -89,6 +90,21 @@ export default function LoginPage() {
   const codeRef = useRef<HTMLInputElement | null>(null);
   const introTimer = useRef<number | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+
+  /** 讀取後端配置的短信發送間隔（mock 通道也共用該配置） */
+  useEffect(() => {
+    let alive = true;
+    fetch("/api/config/public", { cache: "no-store" })
+      .then((r) => r.json())
+      .then((json: { ok?: boolean; data?: { smsIntervalSec?: number } }) => {
+        const value = Number(json?.data?.smsIntervalSec);
+        if (alive && Number.isFinite(value) && value >= 5 && value <= 600) setSmsInterval(Math.floor(value));
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   /** 重發倒數：冷卻期內按鈕鎖住，歸零後恢復可點 */
   useEffect(() => {
@@ -197,9 +213,12 @@ export default function LoginPage() {
       });
       const json = await res.json().catch(() => null);
       if (json && json.data && json.data.sent) {
+        const interval = Number(json.data.intervalSec);
+        const nextInterval = Number.isFinite(interval) && interval >= 5 && interval <= 600 ? Math.floor(interval) : smsInterval;
         setDevCode(json.data.devCode ?? null);
         setBanner((b) => ({ shown: true, key: b.key + 1 }));
-        setCooling(SEND_COOLDOWN_SECONDS);
+        setSmsInterval(nextInterval);
+        setCooling(nextInterval);
       } else {
         setDevCode(null);
         setMsg(json?.data?.message ?? "發送失敗，請稍後重試");
@@ -423,6 +442,9 @@ export default function LoginPage() {
                 {cooling > 0 ? `${cooling}s 重發` : sending ? "發送中…" : "發送驗證碼"}
               </button>
             </div>
+            <p style={{ margin: "6px 2px 0", fontSize: 11, opacity: 0.65, textAlign: "right" }}>
+              模擬短信通道 · 每 {smsInterval} 秒可重發
+            </p>
 
             <button className={styles.submit} type="submit" disabled={busy || code.length !== 6}>
               {busy ? "處理中…" : "驗證並登入"}

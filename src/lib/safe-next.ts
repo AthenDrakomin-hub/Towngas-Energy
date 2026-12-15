@@ -9,7 +9,8 @@ const EXACT_PATHS = new Set([
   "/invest?tab=account",
   "/world",
   "/me",
-  "/screen",
+  "/kyc",
+  "/faq",
   "/history",
   "/leaderboard",
 ]);

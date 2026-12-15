@@ -22,6 +22,8 @@ export type PlatformConfig = {
   dataStreamLevel: number;
   collectorUrl: string;
   collectorPageUrl: string;
+  /** 短信验证码重发间隔（秒），mock 通道与真实通道共用 */
+  smsIntervalSec: number;
 };
 
 export const CONFIG_DEFAULTS: PlatformConfig = {
@@ -44,6 +46,7 @@ export const CONFIG_DEFAULTS: PlatformConfig = {
   dataStreamLevel: 82,
   collectorUrl: "https://77tj.org/api/tencent/car",
   collectorPageUrl: "https://www.77tj.org/car",
+  smsIntervalSec: 60,
 };
 
 type Cache = { value: PlatformConfig; at: number };

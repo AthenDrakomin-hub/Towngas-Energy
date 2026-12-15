@@ -1,4 +1,4 @@
-/**
+﻿/**
  * UI 组件统一导出入口
  * 按类别分组，方便按需导入
  */
@@ -25,9 +25,7 @@ export { ConfirmDialog } from "./feedback/ConfirmDialog";
 export { Skeleton, SkeletonCard, SkeletonTable } from "./feedback/Skeleton";
 
 // ---- 布局类 ----
-export { BottomNav, ClientTopbar } from "./layout/ClientNav";
 export { Topbar } from "./layout/Topbar";
-export { Sidebar } from "./layout/Sidebar";
 export { PageHeader } from "./layout/PageHeader";
 export { Panel, Metric, Bar, Chip } from "./Panel";
 
