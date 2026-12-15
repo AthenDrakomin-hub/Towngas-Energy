@@ -10,8 +10,8 @@ import { ROLES } from "@/lib/constants";
 const NAV = [
   { href: "/admin", label: "数据看板", scope: "dashboard", icon: "📊", exact: true },
   { href: "/admin/notifications", label: "通知中心", scope: "dashboard", icon: "🔔" },
-  { href: "/admin/rounds", label: "轮次控制台", scope: "rounds", icon: "🎯" },
   { href: "/admin/sector", label: "10选5 控盘", scope: "rounds", icon: "🎲" },
+  { href: "/admin/hosting", label: "托管控盘", scope: "hosting", icon: "🏗️" },
   { href: "/admin/users", label: "用户控制台", scope: "users", icon: "👥" },
   { href: "/admin/wallet", label: "资金管理", scope: "finance", icon: "💳" },
   { href: "/admin/payment-config", label: "收款配置", scope: "finance", icon: "🏦" },
@@ -27,8 +27,8 @@ const ADMIN_ROLES = ["admin", "super", "ops", "finance", "observer", "support"];
 
 const PAGE_TITLES: Record<string, string> = {
   "/admin": "数据看板",
-  "/admin/rounds": "轮次控制台",
-"/admin/sector": "10选5 控盘",
+  "/admin/sector": "10选5 控盘",
+  "/admin/hosting": "节能托管控盘",
   "/admin/users": "用户控制台",
   "/admin/wallet": "资金管理",
   "/admin/points": "积分控制台",

@@ -701,6 +701,8 @@ export const hostingProducts = pgTable(
     minAmount: bigint("min_amount", { mode: "number" }).notNull().default(10000),
     totalQuota: bigint("total_quota", { mode: "number" }).notNull(),
     raised: bigint("raised", { mode: "number" }).notNull().default(0),
+    /** 种子进度是否暂停（暂停后每日进度计划不再自动注入） */
+    seedPaused: boolean("seed_paused").notNull().default(false),
     /** low | mid | high */
     riskLevel: text("risk_level").notNull().default("mid"),
     // funding | running | matured | terminated

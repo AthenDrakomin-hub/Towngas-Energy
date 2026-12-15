@@ -201,13 +201,22 @@ async function ensureHostingSeedUser(): Promise<number> {
  * 项目创建时一次性写好从当前进度到满员的每日进度计划。
  * 已有计划则直接返回；计划只在后台生成，不依赖请求时临时计算。
  */
-export async function ensureHostingSeedPlan(product: {
-  id: number;
-  status: string;
-  raised: number;
-  totalQuota: number;
-}): Promise<void> {
-  if (product.status !== "funding" || product.raised >= product.totalQuota) return;
+export async function ensureHostingSeedPlan(
+  product: {
+    id: number;
+    status: string;
+    raised: number;
+    totalQuota: number;
+  },
+  options?: { days?: number; reset?: boolean },
+): Promise<void> {
+  if (product.status === "matured" || product.status === "terminated") return;
+  if (product.raised >= product.totalQuota) return;
+  if (options?.reset) {
+    await db
+      .delete(hostingSeedPlans)
+      .where(and(eq(hostingSeedPlans.productId, product.id), isNull(hostingSeedPlans.appliedAt)));
+  }
   const hasPlan = await db
     .select({ id: hostingSeedPlans.id })
     .from(hostingSeedPlans)
@@ -217,7 +226,8 @@ export async function ensureHostingSeedPlan(product: {
 
   const remaining = Math.max(0, product.totalQuota - product.raised);
   if (remaining <= 0) return;
-  const days = hostingSeedDays();
+  const requested = Number(options?.days ?? hostingSeedDays());
+  const days = Number.isFinite(requested) && requested >= 3 && requested <= 180 ? Math.floor(requested) : hostingSeedDays();
   // 预写每日权重：前低后高并带少量随机，保证每天都有增量，最后一天刚好补齐到满额
   const weights = Array.from(
     { length: days },
@@ -239,6 +249,59 @@ export async function ensureHostingSeedPlan(product: {
   await db.insert(hostingSeedPlans).values(rows).onConflictDoNothing();
 }
 
+/** 应用单日种子计划行（幂等：种子认购 idemKey 唯一） */
+async function applySeedPlanRow(
+  productId: number,
+  row: typeof hostingSeedPlans.$inferSelect,
+  now: Date,
+  seedUserId: number,
+): Promise<{ added: number; full: boolean }> {
+  const [fresh] = await db
+    .select({
+      raised: hostingProducts.raised,
+      totalQuota: hostingProducts.totalQuota,
+      status: hostingProducts.status,
+      termDays: hostingProducts.termDays,
+      endAt: hostingProducts.endAt,
+    })
+    .from(hostingProducts)
+    .where(eq(hostingProducts.id, productId))
+    .limit(1);
+  if (!fresh || fresh.status !== "funding") return { added: 0, full: false };
+
+  const remaining = Math.max(0, fresh.totalQuota - fresh.raised);
+  const amount = Math.min(row.amount, remaining);
+  let added = 0;
+  if (amount > 0) {
+    const lockedUntil = fresh.endAt ?? new Date(now.getTime() + fresh.termDays * 86_400_000);
+    const inserted = await db
+      .insert(hostingSubscriptions)
+      .values({
+        productId,
+        userId: seedUserId,
+        amount,
+        status: "active",
+        lockedUntil,
+        idemKey: `hosting:seed:${productId}:${row.planDate}`,
+      })
+      .onConflictDoNothing({ target: hostingSubscriptions.idemKey })
+      .returning({ id: hostingSubscriptions.id });
+    if (inserted.length) {
+      await db
+        .update(hostingProducts)
+        .set({ raised: sql`${hostingProducts.raised} + ${amount}` })
+        .where(eq(hostingProducts.id, productId));
+      added = amount;
+    }
+  }
+  const full = fresh.raised + amount >= fresh.totalQuota;
+  if (full) {
+    await db.update(hostingProducts).set({ status: "running" }).where(eq(hostingProducts.id, productId));
+  }
+  await db.update(hostingSeedPlans).set({ appliedAt: now }).where(eq(hostingSeedPlans.id, row.id));
+  return { added, full };
+}
+
 /**
  * 按每日计划注入种子认购，把项目募资进度向满员推进。
  * 每天只推进到当天计划日期；真实用户认购照常叠加，达到总额度后状态自动切到 running。
@@ -250,6 +313,7 @@ export async function applyHostingSeedProgress(now = new Date()): Promise<number
       status: hostingProducts.status,
       raised: hostingProducts.raised,
       totalQuota: hostingProducts.totalQuota,
+      seedPaused: hostingProducts.seedPaused,
     })
     .from(hostingProducts)
     .where(eq(hostingProducts.status, "funding"));
@@ -260,7 +324,7 @@ export async function applyHostingSeedProgress(now = new Date()): Promise<number
   let totalAdded = 0;
 
   for (const product of products) {
-    if (product.raised >= product.totalQuota) continue;
+    if (product.raised >= product.totalQuota || product.seedPaused) continue;
     await ensureHostingSeedPlan(product);
     const dueRows = await db
       .select()
@@ -277,51 +341,48 @@ export async function applyHostingSeedProgress(now = new Date()): Promise<number
     if (seedUserId === null) seedUserId = await ensureHostingSeedUser();
 
     for (const row of dueRows) {
-      const [fresh] = await db
-        .select({
-          raised: hostingProducts.raised,
-          totalQuota: hostingProducts.totalQuota,
-          status: hostingProducts.status,
-          termDays: hostingProducts.termDays,
-          endAt: hostingProducts.endAt,
-        })
-        .from(hostingProducts)
-        .where(eq(hostingProducts.id, product.id))
-        .limit(1);
-      if (!fresh || fresh.status !== "funding") break;
-
-      const remaining = Math.max(0, fresh.totalQuota - fresh.raised);
-      const amount = Math.min(row.amount, remaining);
-      if (amount > 0) {
-        const lockedUntil = fresh.endAt ?? new Date(now.getTime() + fresh.termDays * 86_400_000);
-        const inserted = await db
-          .insert(hostingSubscriptions)
-          .values({
-            productId: product.id,
-            userId: seedUserId,
-            amount,
-            status: "active",
-            lockedUntil,
-            idemKey: `hosting:seed:${product.id}:${row.planDate}`,
-          })
-          .onConflictDoNothing({ target: hostingSubscriptions.idemKey })
-          .returning({ id: hostingSubscriptions.id });
-        if (inserted.length) {
-          await db
-            .update(hostingProducts)
-            .set({ raised: sql`${hostingProducts.raised} + ${amount}` })
-            .where(eq(hostingProducts.id, product.id));
-          totalAdded += amount;
-        }
-        if (fresh.raised + amount >= fresh.totalQuota) {
-          await db.update(hostingProducts).set({ status: "running" }).where(eq(hostingProducts.id, product.id));
-        }
-      }
-      await db.update(hostingSeedPlans).set({ appliedAt: now }).where(eq(hostingSeedPlans.id, row.id));
-      if (fresh.raised + amount >= fresh.totalQuota) break;
+      const { added, full } = await applySeedPlanRow(product.id, row, now, seedUserId);
+      totalAdded += added;
+      if (full) break;
     }
   }
   return totalAdded;
+}
+
+/** 手动强制推进一天（用于演示/验收：不等真实日期，立即应用下一日计划） */
+export async function advanceHostingSeedOneDay(productId: number, now = new Date()): Promise<{ planDate: string; added: number; full: boolean } | null> {
+  const [product] = await db.select().from(hostingProducts).where(eq(hostingProducts.id, productId)).limit(1);
+  if (!product || product.status !== "funding") return null;
+  await ensureHostingSeedPlan(product);
+  const [row] = await db
+    .select()
+    .from(hostingSeedPlans)
+    .where(and(eq(hostingSeedPlans.productId, productId), isNull(hostingSeedPlans.appliedAt)))
+    .orderBy(asc(hostingSeedPlans.planDate))
+    .limit(1);
+  if (!row) return null;
+  const seedUserId = await ensureHostingSeedUser();
+  const { added, full } = await applySeedPlanRow(productId, row, now, seedUserId);
+  return { planDate: row.planDate, added, full };
+}
+
+/** 重建未执行部分的每日计划（从今天起按指定天数推进到满员） */
+export async function rebuildHostingSeedPlan(productId: number, days: number): Promise<{ days: number; remaining: number } | null> {
+  const [product] = await db.select().from(hostingProducts).where(eq(hostingProducts.id, productId)).limit(1);
+  if (!product) return null;
+  if (product.raised >= product.totalQuota) return { days: 0, remaining: 0 };
+  await ensureHostingSeedPlan(product, { days, reset: true });
+  return { days, remaining: Math.max(0, product.totalQuota - product.raised) };
+}
+
+/** 暂停 / 恢复种子进度 */
+export async function setHostingSeedPaused(productId: number, paused: boolean): Promise<boolean> {
+  const updated = await db
+    .update(hostingProducts)
+    .set({ seedPaused: paused })
+    .where(eq(hostingProducts.id, productId))
+    .returning({ id: hostingProducts.id });
+  return updated.length > 0;
 }
 
 export async function listHostingProducts(status?: string) {

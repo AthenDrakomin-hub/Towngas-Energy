@@ -79,6 +79,18 @@ export default function AdminSectorControl() {
     }
   };
 
+  const forceSettle = async () => {
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/rounds/current/force-settle", { method: "POST" });
+      const json = (await res.json()) as { ok: boolean; message?: string };
+      flash(json.ok ? "已强制封盘并开奖" : json.message ?? "操作失败");
+      await query.refetch();
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const sectors = data?.sectors ?? [];
   const snap = data?.snapshot;
   const winningSet = new Set(data?.presetWinners ?? []);
@@ -143,6 +155,9 @@ export default function AdminSectorControl() {
               onClick={() => save(picked)}
             >
               {saving ? "保存中…" : "保存预设（本期这 5 个中标）"}
+            </Button>
+            <Button variant="success" disabled={saving} onClick={forceSettle}>
+              强制封盘并开奖
             </Button>
           </div>
         </div>
