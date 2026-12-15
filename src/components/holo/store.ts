@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 
-export type HoloDrawer = "none" | "simulate" | "hosting";
+export type HoloDrawer = "none" | "hosting";
 
 export type HoloNavKey = "overview" | "sector" | "hosting" | "portfolio";
 
@@ -23,7 +23,7 @@ type HoloDeckState = {
   focusedSignalId: string | null;
   focusedNodeId: string | null;
   stake: number;
-  /** 右侧抽屉：推演画布 / 托管项目详情 */
+  /** 右侧抽屉：托管项目详情 */
   drawer: HoloDrawer;
   drawerHostingCode: string | null;
   /** 当前高亮的导航域（板块竞标 / 节能托管 / 我的持仓） */

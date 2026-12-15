@@ -1,9 +1,8 @@
 "use client";
 
 import s from "./holo.module.css";
-import { HoloPanel, PHASE_TEXT, PHASE_TONE, Pill, SkeletonRows, formatSignedBp } from "./ui";
+import { HoloPanel, PHASE_TEXT, PHASE_TONE, Pill, SkeletonRows } from "./ui";
 import { fmtCountdown, useServerCountdown } from "@/components/invest/useCountdown";
-import { sectorIntelShiftBp } from "@/lib/world-intel";
 import { useIntel } from "@/components/invest/world-intel-context";
 import type { HoloSectorSnapshot } from "./useHoloInvestData";
 import { HOLO_SECTOR_MAP, sectorShort } from "./scene-data";
@@ -25,7 +24,6 @@ export function SectorRankingPanel({
   const showToast = useHoloDeckStore((st) => st.showToast);
   const selected = useHoloDeckStore((st) => st.selectedSectorKeys);
   const toggleSector = useHoloDeckStore((st) => st.toggleSector);
-  const openDrawer = useHoloDeckStore((st) => st.openDrawer);
   const focusedSignalId = useHoloDeckStore((st) => st.focusedSignalId);
   const focusedSignal = focusedSignalId ? signals.find((sg) => sg.id === focusedSignalId) ?? null : null;
 
@@ -103,7 +101,6 @@ export function SectorRankingPanel({
           {ranking.map((row) => {
             const picked = selected.includes(row.key);
             const winner = winnerSet.has(row.key);
-            const { shiftBp, contributions } = sectorIntelShiftBp(signals, row.key);
             const barWidth = row.delta === 0 ? 0 : Math.max(8, Math.round((Math.abs(row.delta) / maxAbs) * 100));
             const isLeader = snap.leader === row.key || row.rank === 1;
             const deltaClass = row.delta > 0 ? s.txtUp : row.delta < 0 ? s.txtDown : s.txtMute;
@@ -118,11 +115,6 @@ export function SectorRankingPanel({
                   ? s.rankRowIntelDown
                   : s.rankRowIntelFlat
               : "";
-            const tip = contributions.length
-              ? contributions
-                  .map((c) => `${c.title}（参考 ${formatSignedBp(c.shiftBp)}）`)
-                  .join("；")
-              : "无关联情报";
             return (
               <button
                 key={row.key}
@@ -131,23 +123,16 @@ export function SectorRankingPanel({
                 className={`${s.rankRow} ${picked ? s.rankRowPicked : ""} ${winner ? s.rankRowWinner : ""} ${intelClass}`}
                 aria-pressed={picked}
                 aria-current={intelFocused ? "true" : undefined}
-                title={`${intelFocused ? "当前情报关联板块 · " : ""}${row.label} · 读数 ${row.value} · 变化 ${
+                title={`${intelFocused ? "当前情报关联板块 · " : ""}${row.label} · 变化 ${
                   row.delta > 0 ? "+" : ""
-                }${row.delta} · ${tip}`}
+                }${row.delta}`}
               >
                 <span className={`${s.rankNo} ${isLeader ? s.rankNoLeader : ""}`}>
                   {String(row.rank).padStart(2, "0")}
                 </span>
                 <span className={s.rankName}>
                   {HOLO_SECTOR_MAP[row.key]?.short ?? row.short}
-                  {contributions.length ? (
-                    <span
-                      className={`${s.rankIntel} ${shiftBp >= 0 ? s.txtUp : s.txtDown}`}
-                      aria-label={`情报参考修正 ${formatSignedBp(shiftBp)}`}
-                    >
-                      {shiftBp >= 0 ? "▲" : "▼"}
-                    </span>
-                  ) : null}
+                  {picked ? <span className={s.rankIntel}>✓</span> : null}
                 </span>
                 <span className={s.rankBarTrack} aria-hidden>
                   <span
@@ -169,16 +154,16 @@ export function SectorRankingPanel({
 
       <div className={s.rankFoot}>
         <span>
-          前 5 名中标 · 命中返还 ×{snap ? snap.odds.toFixed(2) : "1.95"} · 封盘前 30s 停止提交
+          开奖随机抽 5 个中标 · 命中返还 ×{snap ? snap.odds.toFixed(2) : "1.95"} · 封盘前 30s 停止提交
         </span>
         {error && snap ? (
           <button type="button" className={`${s.textLinkBtn} ${s.txtWarn}`} onClick={onRetry}>
             刷新失败 · 重试
           </button>
         ) : snap && snap.myBets.length > 0 ? (
-          <button type="button" className={s.textLinkBtn} onClick={() => openDrawer("simulate")}>
+          <span className={s.textLinkBtn}>
             已投 {snap.myBets.length} 笔 / {fmtInt(snap.myBets.reduce((a, b) => a + b.stake, 0))} 积分
-          </button>
+          </span>
         ) : null}
       </div>
     </HoloPanel>

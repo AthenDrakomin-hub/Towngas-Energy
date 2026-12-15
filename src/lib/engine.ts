@@ -6,13 +6,14 @@ import {
   resultOverrides,
   roundSettlements,
   rounds,
+  sectorBets,
   signals as signalsTable,
   users,
   hostingProducts,
 } from "@/db/schema";
 import { BETTING_SEC, LOCK_BUFFER_SEC, PERIODS, PERIOD_KEYS, WINDOW_MS, type PeriodKey } from "./constants";
 import { getConfig, type PlatformConfig } from "./config";
-import { lastCarBefore, lastCarInWindow, runCollector } from "./collector";
+import { lastCarBefore, lastCarInWindow } from "./collector";
 import { applyLedger, ensureAccount, postLedger } from "./ledger";
 import { logTerminal, pruneLogs } from "./logs";
 import { buildPayoutPlan, decideResult, type SettlementResult } from "./settlement";
@@ -28,14 +29,14 @@ import {
   type PlayType,
   type RoundOutcome,
 } from "./plays";
-import { matureHostingSubscriptions, settleHostingBids } from "./hosting";
+import { applyHostingSeedProgress, matureHostingSubscriptions, settleHostingBids } from "./hosting";
 import { MSG } from "./copy";
 import { assertDailyBudget } from "./budget";
 import { settleSectorRound } from "./sectors";
 import { computeSignal, persistSignal } from "./signal";
 import { roundCodeOf } from "./format";
 import { checkAchievements } from "./gamification";
-import { advanceChaseAfterSettlement, runChaseScheduler } from "./chase";
+import { advanceChaseAfterSettlement } from "./chase";
 import { settleRoundRebates } from "./agent";
 
 export type RoundRow = typeof rounds.$inferSelect;
@@ -56,31 +57,28 @@ const hostingState = globalThis as typeof globalThis & { __cnxLastHosting?: numb
 const HOSTING_SWEEP_MS = 300_000;
 
 /** 引擎心跳：由 SSE 流与 API 请求驱动，内部限频，多周期并行 */
-export async function tickEngine(forceCollector = false): Promise<void> {
+export async function tickEngine(forceTick = false): Promise<void> {
   const now = Date.now();
-  if (lockState.__cnxLastTick && now - lockState.__cnxLastTick < 900 && !forceCollector) return;
+  if (lockState.__cnxLastTick && now - lockState.__cnxLastTick < 900 && !forceTick) return;
   if (lockState.__cnxTick) return lockState.__cnxTick;
   lockState.__cnxLastTick = now;
   lockState.__cnxTick = (async () => {
     try {
       const cfg = await getConfig();
-      await runCollector(forceCollector);
+      // 10 选 5 简化引擎：不再拉取外部行情、不再跑旧玩法做市/研判/追号，只推进当前轮次与开奖
       await closeRetiredPeriodRounds();
-  await settleOverdueRounds(cfg);
+      await settleOverdueRounds(cfg);
       await advancePhases(cfg);
-      // 遍历所有周期，确保每个周期都有当前轮次
       for (const period of PERIOD_KEYS) {
         await ensureCurrentRound(cfg, period);
-        await marketMake(cfg, period);
-        await refreshSignal(cfg, period);
-        // 连续研判只是指令源：提交仍回调本模块 placeBet，保证 bets/激励池/账本单写者
-        await runChaseScheduler({ cfg, placeBet }, period);
       }
       if (Math.random() < 0.05) await pruneLogs();
       // 托管到期还本：低频巡检，与快频引擎解耦（托管是月级产品，不需要秒级关心）
       if (!hostingState.__cnxLastHosting || now - hostingState.__cnxLastHosting > HOSTING_SWEEP_MS) {
         hostingState.__cnxLastHosting = now;
         try {
+          // 节能托管：按创建时写好的每日进度计划注入种子认购，让已募金额每天向满员推进
+          await applyHostingSeedProgress();
           await matureHostingSubscriptions();
           // 到期的额度竞价项目：自动清算（溢价优先分配）
           const dueBids = await db
@@ -154,7 +152,7 @@ export async function advancePhases(cfg: PlatformConfig) {
     await logTerminal(
       "info",
       "锁定",
-      `周期 ${round.code} 研判截止 | 等待 ES-77 指数快照`,
+      `周期 ${round.code} 已封盘 | 等待开奖`,
     );
   }
 }
@@ -291,6 +289,33 @@ export async function settleRound(
   if (round.status === "settled" || round.status === "cancelled") {
     return { result: (round.result ?? "draw") as SettlementResult, source: round.resultSource ?? "rule_a", note: "已结算" };
   }
+
+  // 当前主线：5 分钟一期的 10 选 5 板块竞标。
+  // 开奖只认「后台预设的 5 个板块」或「随机抽 5 个」，不再依赖采集指数、旧玩法清算、追号或返佣。
+  if (round.periodType === "5m") {
+    const draw = await settleSectorRound(round.id);
+    const [participantsRow] = await db
+      .select({ n: sql<number>`count(distinct ${sectorBets.userId})::int` })
+      .from(sectorBets)
+      .where(eq(sectorBets.roundId, round.id));
+    await db
+      .update(rounds)
+      .set({
+        status: "settled",
+        result: "draw",
+        resultSource: "sector_random",
+        rakeAmount: 0,
+        participants: Number(participantsRow?.n ?? 0),
+      })
+      .where(eq(rounds.id, round.id));
+    await logTerminal(
+      "info",
+      "结算",
+      `周期 ${round.code} 10选5 开奖完成 | 中标 ${draw.winners.length} 个 | 命中 ${draw.won} 笔 / 未中 ${draw.lost} 笔 | 派彩 ${draw.payout.toLocaleString("en-US")}`,
+    );
+    return { result: "draw", source: "sector_random", note: "10选5 已开奖" };
+  }
+
   const windowStart = round.startTime;
   const windowEnd = round.settleTime;
   const snap = await lastCarInWindow(windowStart, windowEnd);

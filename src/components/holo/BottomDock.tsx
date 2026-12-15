@@ -2,15 +2,14 @@
 
 import Link from "next/link";
 import s from "./holo.module.css";
-import { SHIFT_BP_BY_STRENGTH, type WorldIntelSignal } from "@/lib/world-intel";
+import { type WorldIntelSignal } from "@/lib/world-intel";
 import { sectorShort } from "./scene-data";
-import { formatSignedBp } from "./ui";
 import type { HoloNavKey } from "./store";
 
 const DOCK_NAV: { key: HoloNavKey; label: string; href?: string }[] = [
   { key: "overview", label: "总览" },
-  { key: "sector", label: "板块竞标", href: "/invest" },
-  { key: "hosting", label: "节能托管", href: "/invest?tab=hosting" },
+  { key: "sector", label: "板块竞标", href: "/signal" },
+  { key: "hosting", label: "节能托管", href: "/signal" },
   { key: "portfolio", label: "我的持仓", href: "/me" },
 ];
 
@@ -31,9 +30,8 @@ export function BottomDock({
 }) {
   const impactful = signals.filter((sg) => sg.impact !== "flat" && sg.sectorKeys.length > 0).slice(0, 2);
   const items = impactful.map((sg) => {
-    const bp = (sg.impact === "up" ? 1 : -1) * SHIFT_BP_BY_STRENGTH[sg.strength];
     const sectors = sg.sectorKeys.slice(0, 3).map(sectorShort).join(" / ");
-    return `${sg.region} ${sg.title} → ${sectors} 参考修正 ${formatSignedBp(bp)}`;
+    return `${sg.region} ${sg.title} → ${sectors}`;
   });
   const tickerText =
     items.length > 0 ? `情报 → 决策｜${items.join("　·　")}` : "情报 → 决策｜当前无显著情报影响";

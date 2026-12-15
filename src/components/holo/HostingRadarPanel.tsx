@@ -114,8 +114,8 @@ export function HostingRadarPanel({
         ) : (
           <span>点击项目查看详情 / 认购入口</span>
         )}
-        <Link href="/invest?tab=hosting" className={s.textLink}>
-          完整交易台 →
+        <Link href="/me" className={s.textLink}>
+          我的账户 →
         </Link>
       </div>
     </HoloPanel>

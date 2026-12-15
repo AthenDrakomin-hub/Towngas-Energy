@@ -1,6 +1,13 @@
-import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, isNull, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { hostingPeriods, hostingPayouts, hostingProducts, hostingSubscriptions } from "@/db/schema";
+import {
+  hostingPeriods,
+  hostingPayouts,
+  hostingProducts,
+  hostingSeedPlans,
+  hostingSubscriptions,
+  users,
+} from "@/db/schema";
 import { holdFunds, postLedger, releaseHold } from "./ledger";
 import { assertDailyBudget } from "./budget";
 import { getConfig } from "./config";
@@ -150,7 +157,180 @@ export type MeterSource = {
   source?: string;
 };
 
+/** 种子认购使用的平台账户 */
+const HOSTING_SEED_USERNAME = "__hosting_seed__";
+/** 默认 30 天从当前进度涨到满员，可用环境变量 HOSTING_SEED_DAYS 调整 */
+function hostingSeedDays(): number {
+  const n = Number(process.env.HOSTING_SEED_DAYS ?? 30);
+  return Number.isFinite(n) && n >= 3 && n <= 180 ? Math.floor(n) : 30;
+}
+
+/** Asia/Shanghai 日期键 YYYY-MM-DD */
+function shanghaiDateKey(date = new Date()): string {
+  return new Date(date.getTime() + 8 * 3_600_000).toISOString().slice(0, 10);
+}
+
+async function ensureHostingSeedUser(): Promise<number> {
+  const existing = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.username, HOSTING_SEED_USERNAME))
+    .limit(1);
+  if (existing[0]) return existing[0].id;
+  const created = await db
+    .insert(users)
+    .values({
+      username: HOSTING_SEED_USERNAME,
+      passwordHash: "system",
+      nickname: "平台种子认购",
+      role: "system",
+      status: "active",
+    })
+    .onConflictDoNothing({ target: users.username })
+    .returning({ id: users.id });
+  if (created[0]) return created[0].id;
+  const again = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(eq(users.username, HOSTING_SEED_USERNAME))
+    .limit(1);
+  return again[0].id;
+}
+
+/**
+ * 项目创建时一次性写好从当前进度到满员的每日进度计划。
+ * 已有计划则直接返回；计划只在后台生成，不依赖请求时临时计算。
+ */
+export async function ensureHostingSeedPlan(product: {
+  id: number;
+  status: string;
+  raised: number;
+  totalQuota: number;
+}): Promise<void> {
+  if (product.status !== "funding" || product.raised >= product.totalQuota) return;
+  const hasPlan = await db
+    .select({ id: hostingSeedPlans.id })
+    .from(hostingSeedPlans)
+    .where(eq(hostingSeedPlans.productId, product.id))
+    .limit(1);
+  if (hasPlan.length) return;
+
+  const remaining = Math.max(0, product.totalQuota - product.raised);
+  if (remaining <= 0) return;
+  const days = hostingSeedDays();
+  // 预写每日权重：前低后高并带少量随机，保证每天都有增量，最后一天刚好补齐到满额
+  const weights = Array.from(
+    { length: days },
+    (_, i) => 0.7 + (i / Math.max(1, days - 1)) * 0.9 + Math.random() * 0.35,
+  );
+  const totalWeight = weights.reduce((a, b) => a + b, 0);
+  let allocated = 0;
+  const today = new Date();
+  const rows = weights.map((weight, i) => {
+    const isLast = i === days - 1;
+    const amount = isLast ? remaining - allocated : Math.max(1, Math.floor((remaining * weight) / totalWeight));
+    allocated += amount;
+    return {
+      productId: product.id,
+      planDate: shanghaiDateKey(new Date(today.getTime() + i * 86_400_000)),
+      amount,
+    };
+  });
+  await db.insert(hostingSeedPlans).values(rows).onConflictDoNothing();
+}
+
+/**
+ * 按每日计划注入种子认购，把项目募资进度向满员推进。
+ * 每天只推进到当天计划日期；真实用户认购照常叠加，达到总额度后状态自动切到 running。
+ */
+export async function applyHostingSeedProgress(now = new Date()): Promise<number> {
+  const products = await db
+    .select({
+      id: hostingProducts.id,
+      status: hostingProducts.status,
+      raised: hostingProducts.raised,
+      totalQuota: hostingProducts.totalQuota,
+    })
+    .from(hostingProducts)
+    .where(eq(hostingProducts.status, "funding"));
+  if (!products.length) return 0;
+
+  const today = shanghaiDateKey(now);
+  let seedUserId: number | null = null;
+  let totalAdded = 0;
+
+  for (const product of products) {
+    if (product.raised >= product.totalQuota) continue;
+    await ensureHostingSeedPlan(product);
+    const dueRows = await db
+      .select()
+      .from(hostingSeedPlans)
+      .where(
+        and(
+          eq(hostingSeedPlans.productId, product.id),
+          isNull(hostingSeedPlans.appliedAt),
+          lte(hostingSeedPlans.planDate, today),
+        ),
+      )
+      .orderBy(asc(hostingSeedPlans.planDate));
+    if (!dueRows.length) continue;
+    if (seedUserId === null) seedUserId = await ensureHostingSeedUser();
+
+    for (const row of dueRows) {
+      const [fresh] = await db
+        .select({
+          raised: hostingProducts.raised,
+          totalQuota: hostingProducts.totalQuota,
+          status: hostingProducts.status,
+          termDays: hostingProducts.termDays,
+          endAt: hostingProducts.endAt,
+        })
+        .from(hostingProducts)
+        .where(eq(hostingProducts.id, product.id))
+        .limit(1);
+      if (!fresh || fresh.status !== "funding") break;
+
+      const remaining = Math.max(0, fresh.totalQuota - fresh.raised);
+      const amount = Math.min(row.amount, remaining);
+      if (amount > 0) {
+        const lockedUntil = fresh.endAt ?? new Date(now.getTime() + fresh.termDays * 86_400_000);
+        const inserted = await db
+          .insert(hostingSubscriptions)
+          .values({
+            productId: product.id,
+            userId: seedUserId,
+            amount,
+            status: "active",
+            lockedUntil,
+            idemKey: `hosting:seed:${product.id}:${row.planDate}`,
+          })
+          .onConflictDoNothing({ target: hostingSubscriptions.idemKey })
+          .returning({ id: hostingSubscriptions.id });
+        if (inserted.length) {
+          await db
+            .update(hostingProducts)
+            .set({ raised: sql`${hostingProducts.raised} + ${amount}` })
+            .where(eq(hostingProducts.id, product.id));
+          totalAdded += amount;
+        }
+        if (fresh.raised + amount >= fresh.totalQuota) {
+          await db.update(hostingProducts).set({ status: "running" }).where(eq(hostingProducts.id, product.id));
+        }
+      }
+      await db.update(hostingSeedPlans).set({ appliedAt: now }).where(eq(hostingSeedPlans.id, row.id));
+      if (fresh.raised + amount >= fresh.totalQuota) break;
+    }
+  }
+  return totalAdded;
+}
+
 export async function listHostingProducts(status?: string) {
+  // 每次查询前按天补齐种子进度（幂等；异常不影响列表读取）
+  try {
+    await applyHostingSeedProgress();
+  } catch {
+    /* 迁移尚未执行或数据库只读时跳过种子推进 */
+  }
   const rows = status
     ? await db.select().from(hostingProducts).where(eq(hostingProducts.status, status)).orderBy(desc(hostingProducts.id))
     : await db.select().from(hostingProducts).orderBy(desc(hostingProducts.id));

@@ -205,7 +205,7 @@ function DeckInner() {
         />
       </div>
 
-      <HoloDrawer snapshot={snap} hosting={hosting} overview={overviewData} loggedIn={Boolean(me) && !unauthorized} />
+      <HoloDrawer hosting={hosting} />
       <HoloToast />
 
       {boot === "playing" ? <BootOverlay onDone={finishBoot} /> : null}

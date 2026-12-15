@@ -25,8 +25,6 @@ import {
 } from "./shared";
 import { InvestMasthead } from "./InvestMasthead";
 import { IntelShiftNote } from "./IntelImpact";
-import { useDecisionLog } from "./decision-log-context";
-import { useIntel } from "./world-intel-context";
 import {
   HOSTING_STATUS_LABEL,
   KPI_FACTOR_BP,
@@ -66,8 +64,6 @@ export function HostingDetail({ code }: { code: string }) {
   const [seededFor, setSeededFor] = useState<number | null>(null);
   // 情景压力测试：默认「100% 达标」，用户可切「≥80%」/「<80%」实时刷新现金流曲线
   const [kpiScenario, setKpiScenario] = useState<"met" | "near" | "miss">("met");
-  const { log: logDecision } = useDecisionLog();
-  const { signals } = useIntel();
 
   // 溢价成本：floor(份额 × premiumBp / 10000)，实时算
   const premiumCost = useMemo(
@@ -349,24 +345,6 @@ export function HostingDetail({ code }: { code: string }) {
       { productId: product.id, code: product.code, amount, premiumBp },
       {
         onSuccess: (result) => {
-          const intelText = signals.length
-            ? signals
-                .slice(0, 2)
-                .map((s) => `${s.region} ${s.summary}`)
-                .join("；")
-            : "无情报信号";
-          const suggested =
-            kpiScenario === "met"
-              ? "建议保持 100% 达标情景"
-              : kpiScenario === "near"
-                ? "建议切换至 ≥80% 达标情景"
-                : "建议切换至 <80% 未达标情景";
-          logDecision({
-            type: "hosting",
-            summary: `认购「${product.name}」${fmtInt(amount)} 积分`,
-            intel: intelText,
-            systemSuggestion: suggested,
-          });
           toast(
             `已认购 ${fmtInt(amount)} 碳积分｜募集进度 ${fmtInt(result.raised)} / ${fmtInt(product.totalQuota)}｜锁定期至 ${fmtDate(result.lockedUntil)}`,
             "success",
@@ -812,7 +790,7 @@ export function HostingDetail({ code }: { code: string }) {
               认购与指数研判共用每日额度；提交后服务端会再校验起投、剩余额度与额度占用，任何一项不通过都会整体回滚，不会出现「扣了积分没份额」。
             </Note>
 
-            <Link href="/invest" className="block text-center text-[11px] text-primary hover:underline">
+            <Link href="/signal" className="block text-center text-[11px] text-primary hover:underline">
               ← 返回能源运营首页
             </Link>
           </div>

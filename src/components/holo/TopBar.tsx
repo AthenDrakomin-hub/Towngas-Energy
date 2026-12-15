@@ -11,8 +11,8 @@ type NavItem = { key: HoloNavKey | "world"; label: string; href?: string };
 
 const NAV_ITEMS: NavItem[] = [
   { key: "overview", label: "投资总览" },
-  { key: "sector", label: "板块竞标", href: "/invest" },
-  { key: "hosting", label: "节能托管", href: "/invest?tab=hosting" },
+  { key: "sector", label: "板块竞标", href: "/signal" },
+  { key: "hosting", label: "节能托管", href: "/signal" },
   { key: "world", label: "全球情报", href: "/world" },
   { key: "portfolio", label: "我的持仓", href: "/me" },
 ];

@@ -4,10 +4,10 @@ import { useEffect, useMemo, useState } from "react";
 import s from "./holo.module.css";
 import { GlobeCanvas } from "./GlobeCanvas";
 import { NodeCallout } from "./NodeCallout";
-import { formatCompact, formatSignedBp } from "./ui";
+import { formatCompact } from "./ui";
 import { fmtCountdown, useServerCountdown } from "@/components/invest/useCountdown";
 import { useIntel } from "@/components/invest/world-intel-context";
-import { SHIFT_BP_BY_STRENGTH } from "@/lib/world-intel";
+
 import {
   LAYER_LABEL,
   mergeParks,
@@ -92,9 +92,8 @@ export function GlobeStage({
       .filter((sg) => sg.impact !== "flat" && sg.sectorKeys.length > 0)
       .slice(0, 2)
       .map((sg) => {
-        const bp = (sg.impact === "up" ? 1 : -1) * SHIFT_BP_BY_STRENGTH[sg.strength];
         const sectors = sg.sectorKeys.slice(0, 2).map(sectorShort).join(" / ");
-        return `${sg.region} → ${sectors} ${formatSignedBp(bp)}`;
+        return `${sg.region} → ${sectors}`;
       });
   }, [signals]);
 

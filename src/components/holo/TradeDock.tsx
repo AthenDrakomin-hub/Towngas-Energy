@@ -1,14 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import s from "./holo.module.css";
-import { HoloPanel, PHASE_TEXT, Pill, formatSignedBp } from "./ui";
+import { HoloPanel, PHASE_TEXT } from "./ui";
 import { apiPost, errorMessage, isUnauthorized } from "@/components/invest/api";
-import { useIntel } from "@/components/invest/world-intel-context";
-import { sectorIntelShiftBp, type WorldIntelSignal } from "@/lib/world-intel";
 import { HOLO_SECTORS, sectorShort } from "./scene-data";
 import { useHoloDeckStore } from "./store";
 import { useFocusTrap } from "./useFocusTrap";
@@ -33,7 +31,6 @@ export function TradeDock({
   me: Me | null;
   authLoading: boolean;
 }) {
-  const { signals } = useIntel();
   const showToast = useHoloDeckStore((st) => st.showToast);
   const queryClient = useQueryClient();
 
@@ -43,9 +40,7 @@ export function TradeDock({
   const toggleSector = useHoloDeckStore((st) => st.toggleSector);
   const clearSectors = useHoloDeckStore((st) => st.clearSectors);
   const removeSector = useHoloDeckStore((st) => st.removeSector);
-  const openDrawer = useHoloDeckStore((st) => st.openDrawer);
   const syncRound = useHoloDeckStore((st) => st.syncRound);
-  const focusedSignalId = useHoloDeckStore((st) => st.focusedSignalId);
 
   const maxPicks = snapshot?.maxPicks ?? 5;
   const minStake = snapshot?.minStake ?? 100;
@@ -99,35 +94,6 @@ export function TradeDock({
     toggleSector(key, maxPicks);
   };
 
-  const focusedSignal = useMemo(
-    () => (focusedSignalId ? signals.find((sg) => sg.id === focusedSignalId) ?? null : null),
-    [focusedSignalId, signals],
-  );
-
-  const sectorShifts = useMemo(() => {
-    const map: Record<string, { bp: number; count: number; top?: string }> = {};
-    for (const item of HOLO_SECTORS) {
-      const { shiftBp, contributions } = sectorIntelShiftBp(signals, item.key);
-      map[item.key] = {
-        bp: shiftBp,
-        count: contributions.length,
-        top: contributions[0]?.title,
-      };
-    }
-    return map;
-  }, [signals]);
-
-  const riskNote = useMemo(() => {
-    for (const key of selected) {
-      const { contributions } = sectorIntelShiftBp(signals, key);
-      const down = contributions.find((c) => c.impact === "down" && c.strength >= 2);
-      if (down) {
-        return `${sectorShort(key)} 受「${down.title}」影响：参考修正 ${formatSignedBp(down.shiftBp)}（仅参考）`;
-      }
-    }
-    return null;
-  }, [selected, signals]);
-
   const totalStake = selected.length * effectiveStake;
   const winReturn = Math.floor(totalStake * odds);
 
@@ -177,17 +143,10 @@ export function TradeDock({
       } else {
         for (const key of okKeys) removeSector(key);
         const failedLabels = failed
-          .map((f) => {
-            const meta = HOLO_SECTORS.find((x) => x.key === f.key);
-            return `${meta?.short ?? f.key}：${f.message ?? "提交失败"}`;
-          })
+          .map((f) => `${sectorShort(f.key)}：${f.message ?? "提交失败"}`)
           .join("；");
         if (okKeys.length > 0) {
-          showToast(
-            `已提交 ${okKeys.length} 个板块；${failed.length} 个未成功（${failedLabels}）`,
-            "warning",
-            6000,
-          );
+          showToast(`已提交 ${okKeys.length} 个板块；${failed.length} 个未成功（${failedLabels}）`, "warning", 6000);
         } else {
           showToast(failedLabels || "提交失败，请稍后重试", "danger", 6000);
         }
@@ -243,7 +202,7 @@ export function TradeDock({
     if (!snapshot) return { label: loading ? "读取本期快照…" : "本期暂未开盘", mode: "disabled" as const };
     if (!betting) {
       return {
-        label: phase === "settled" ? "本期已出清 · 等待下一期" : "本期已封盘 · 等待出清",
+        label: phase === "settled" ? "本期已出清 · 等待下一期" : "本期已封盘 · 等待开奖",
         mode: "disabled" as const,
       };
     }
@@ -278,47 +237,19 @@ export function TradeDock({
       <div className={s.sectorGrid} role="group" aria-label="选择竞标板块">
         {HOLO_SECTORS.map((item) => {
           const isPicked = selected.includes(item.key);
-          const shift = sectorShifts[item.key];
-          const intelFocused = Boolean(
-            focusedSignal &&
-              (focusedSignal.sectorKeys.includes(item.key) || focusedSignal.sectorKeys.includes("all")),
-          );
-          const intelTone = intelFocused
-            ? focusedSignal?.impact === "up"
-              ? s.sectorChipIntelUp
-              : focusedSignal?.impact === "down"
-                ? s.sectorChipIntelDown
-                : s.sectorChipIntelFlat
-            : "";
           return (
             <button
               key={item.key}
               type="button"
               onClick={() => handleToggle(item.key)}
-              className={`${s.sectorChip} ${isPicked ? s.sectorChipPicked : ""} ${
-                intelFocused ? `${s.sectorChipIntel} ${intelTone}` : ""
-              }`}
+              className={`${s.sectorChip} ${isPicked ? s.sectorChipPicked : ""}`}
               aria-pressed={isPicked}
-              aria-current={intelFocused ? "true" : undefined}
-              title={
-                intelFocused
-                  ? `当前情报关联板块：${item.label}（参考 ${formatSignedBp(shift?.bp ?? 0)}）`
-                  : shift?.count
-                    ? `${item.label} · 情报 ${shift.count} 条：${shift.top ?? ""}（参考 ${formatSignedBp(shift.bp)}）`
-                    : item.label
-              }
+              title={item.label}
             >
               <span>{item.short}</span>
               {isPicked ? (
                 <span className={s.chipCheck} aria-hidden>
                   ✓
-                </span>
-              ) : shift?.count ? (
-                <span
-                  className={`${s.chipIntel} ${shift.bp >= 0 ? s.txtUp : s.txtDown}`}
-                  aria-label={`情报参考修正 ${formatSignedBp(shift.bp)}`}
-                >
-                  {shift.bp >= 0 ? "▲" : "▼"}
                 </span>
               ) : null}
             </button>
@@ -326,8 +257,8 @@ export function TradeDock({
         })}
       </div>
 
-      <p className={`${s.tradeNote} ${riskNote ? s.tradeNoteWarn : ""}`}>
-        {riskNote ? `⚠ ${riskNote}` : selected.length > 0 ? "当前所选板块未匹配到强风险情报" : "点击左侧情报或地球热点，可查看关联板块与参考修正"}
+      <p className={s.tradeNote}>
+        10 选 5 · 每 5 分钟一期：开奖随机抽取 5 个中标板块，后台可预设本期结果；命中按 ×{odds.toFixed(2)} 返还。
       </p>
 
       <div className={s.stakeBlock}>
@@ -438,120 +369,90 @@ export function TradeDock({
         </div>
       ) : null}
 
-      <div className={s.tradeActions}>
-        <button type="button" className={s.secondaryBtn} onClick={() => openDrawer("simulate")}>
-          打开推演画布
-        </button>
-        <Link href="/invest" className={s.secondaryBtn}>
-          前往完整交易台 →
-        </Link>
-      </div>
-
       <p className={s.tradeFoot}>提交前确认 · 截止后不可修改 · 结算以平台口径为准</p>
 
       {confirmOpen && typeof document !== "undefined"
         ? createPortal(
             <div className={s.modalBackdrop} role="presentation" onClick={() => !submit.isPending && setConfirmOpen(false)}>
-          <div
-            ref={modalRef}
-            className={s.modal}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="holo-confirm-title"
-            tabIndex={-1}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className={s.modalHead}>
-              <h3 id="holo-confirm-title">确认提交本期竞标</h3>
-              <button
-                type="button"
-                className={s.calloutClose}
-                onClick={() => !submit.isPending && setConfirmOpen(false)}
-                aria-label="关闭确认弹窗"
-                disabled={submit.isPending}
+              <div
+                ref={modalRef}
+                className={s.modal}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="holo-confirm-title"
+                tabIndex={-1}
+                onClick={(e) => e.stopPropagation()}
               >
-                ✕
-              </button>
-            </div>
-            <p className={s.modalSub}>
-              期号 <span className="num">{snapshot?.round.code ?? "—"}</span> · 每份{" "}
-              <span className="num">{fmtInt(effectiveStake)}</span> 积分 · 命中返还 ×{odds.toFixed(2)}
-            </p>
-            <ul className={s.modalList}>
-              {(selectedSectorsMeta.length ? selectedSectorsMeta : []).map((item) =>
-                item ? (
-                  <li key={item.key}>
-                    <span>{item.label}</span>
-                    <span className="num">
-                      {fmtInt(effectiveStake)} 积分
-                      {sectorShifts[item.key]?.count ? (
-                        <em className={`${s.modalIntel} ${sectorShifts[item.key].bp >= 0 ? s.txtUp : s.txtDown}`}>
-                          情报参考 {formatSignedBp(sectorShifts[item.key].bp)}
-                        </em>
-                      ) : null}
-                    </span>
-                  </li>
-                ) : null,
-              )}
-            </ul>
-            <div className={s.modalTotals}>
-              <div>
-                <span>合计保证金</span>
-                <b className="num">{fmtInt(totalStake)} 积分</b>
+                <div className={s.modalHead}>
+                  <h3 id="holo-confirm-title">确认提交本期竞标</h3>
+                  <button
+                    type="button"
+                    className={s.calloutClose}
+                    onClick={() => !submit.isPending && setConfirmOpen(false)}
+                    aria-label="关闭确认弹窗"
+                    disabled={submit.isPending}
+                  >
+                    ✕
+                  </button>
+                </div>
+                <p className={s.modalSub}>
+                  期号 <span className="num">{snapshot?.round.code ?? "—"}</span> · 每份{" "}
+                  <span className="num">{fmtInt(effectiveStake)}</span> 积分 · 命中返还 ×{odds.toFixed(2)}
+                </p>
+                <ul className={s.modalList}>
+                  {selectedSectorsMeta.map((item) =>
+                    item ? (
+                      <li key={item.key}>
+                        <span>{item.label}</span>
+                        <span className="num">{fmtInt(effectiveStake)} 积分</span>
+                      </li>
+                    ) : null,
+                  )}
+                </ul>
+                <div className={s.modalTotals}>
+                  <div>
+                    <span>合计保证金</span>
+                    <b className="num">{fmtInt(totalStake)} 积分</b>
+                  </div>
+                  <div>
+                    <span>全部命中可回</span>
+                    <b className={`num ${s.txtUp}`}>{fmtInt(winReturn)} 积分</b>
+                  </div>
+                </div>
+                <p className={s.modalNote}>
+                  未中标板块的保证金将没收；提交后本期截止前不可撤销。实际结算按平台开奖结果执行。
+                </p>
+                <div className={s.modalActions}>
+                  <button
+                    type="button"
+                    className={s.secondaryBtn}
+                    onClick={() => setConfirmOpen(false)}
+                    disabled={submit.isPending}
+                  >
+                    再想想
+                  </button>
+                  <button
+                    ref={confirmBtnRef}
+                    type="button"
+                    className={s.primaryBtn}
+                    disabled={submit.isPending || !betting || !canSubmit}
+                    onClick={() => {
+                      if (!betting) {
+                        showToast("本期已封盘，停止提交", "warning");
+                        setConfirmOpen(false);
+                        return;
+                      }
+                      submit.mutate();
+                    }}
+                  >
+                    {submit.isPending ? "提交中…" : !betting ? "本期已封盘" : `确认提交 ${selected.length} 个板块`}
+                  </button>
+                </div>
               </div>
-              <div>
-                <span>全部命中可回</span>
-                <b className={`num ${s.txtUp}`}>{fmtInt(winReturn)} 积分</b>
-              </div>
-            </div>
-            {riskNote ? <p className={s.modalWarn}>⚠ {riskNote}</p> : null}
-            <p className={s.modalNote}>
-              未中标板块的保证金将没收；提交后本期截止前不可撤销。情报参考修正不改变实际返还倍数与结算规则。
-            </p>
-            <div className={s.modalActions}>
-              <button
-                type="button"
-                className={s.secondaryBtn}
-                onClick={() => setConfirmOpen(false)}
-                disabled={submit.isPending}
-              >
-                再想想
-              </button>
-              <button
-                ref={confirmBtnRef}
-                type="button"
-                className={s.primaryBtn}
-                disabled={submit.isPending || !betting || !canSubmit}
-                onClick={() => {
-                  if (!betting) {
-                    showToast("本期已封盘，停止提交", "warning");
-                    setConfirmOpen(false);
-                    return;
-                  }
-                  submit.mutate();
-                }}
-              >
-                {submit.isPending
-                  ? "提交中…"
-                  : !betting
-                    ? "本期已封盘"
-                    : `确认提交 ${selected.length} 个板块`}
-              </button>
-            </div>
-          </div>
-        </div>,
+            </div>,
             document.getElementById("holo-root") ?? document.body,
           )
         : null}
     </HoloPanel>
   );
-}
-
-export function topRiskSummary(signals: WorldIntelSignal[], selected: string[]): string | null {
-  for (const key of selected) {
-    const { contributions } = sectorIntelShiftBp(signals, key);
-    const down = contributions.find((c) => c.impact === "down" && c.strength >= 2);
-    if (down) return `${sectorShort(key)}：${down.title}`;
-  }
-  return null;
 }

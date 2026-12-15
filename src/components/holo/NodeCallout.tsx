@@ -3,10 +3,9 @@
 import { useRef } from "react";
 import Link from "next/link";
 import s from "./holo.module.css";
-import { Pill, StrengthDots, formatClock, formatSignedBp } from "./ui";
+import { Pill, StrengthDots, formatClock } from "./ui";
 import {
   CATEGORY_LABEL,
-  SHIFT_BP_BY_STRENGTH,
   SOURCE_LABEL,
   adjustHostingScenario,
   type WorldIntelSignal,
@@ -54,7 +53,6 @@ export function NodeCallout({
   if (focusedSignalId) {
     const sg = signals.find((x) => x.id === focusedSignalId);
     if (!sg) return null;
-    const bp = (sg.impact === "up" ? 1 : -1) * SHIFT_BP_BY_STRENGTH[sg.strength];
     const relatedKeys = HOLO_SECTORS.filter(
       (x) => sg.sectorKeys.includes(x.key) || sg.sectorKeys.includes("all"),
     );
@@ -110,17 +108,14 @@ export function NodeCallout({
         {sg.impact !== "flat" ? (
           <div className={s.calloutBlock}>
             <div className={s.calloutBlockTitle}>
-              对板块竞标 · 参考修正（强度 {sg.strength}/3 · 来源 {SOURCE_LABEL[sg.source]} · 观测{" "}
+              关联板块（仅展示，不影响开奖；强度 {sg.strength}/3 · 来源 {SOURCE_LABEL[sg.source]} · 观测{" "}
               {formatClock(sg.observedAt)}）
             </div>
             {relatedKeys.length > 0 ? (
               relatedKeys.map((item) => (
                 <div key={item.key} className={s.calloutRow}>
                   <span className={s.calloutRowLabel}>{item.label}</span>
-                  <span className={`${s.calloutRowVal} ${bp >= 0 ? s.txtUp : s.txtDown}`}>
-                    {formatSignedBp(bp)}
-                    <span className={s.calloutRowHint}>仅参考</span>
-                  </span>
+                  <span className={s.calloutRowVal}>已关联</span>
                 </div>
               ))
             ) : (
@@ -254,7 +249,7 @@ export function NodeCallout({
             <>
               <p className={s.calloutMuted}>香港总部为全球能源投资与交易结算节点，可前往完整交易台查看全部托管项目。</p>
               <div className={s.calloutActions}>
-                <Link href="/invest" className={s.primaryBtn}>
+                <Link href="/signal" className={s.primaryBtn}>
                   查看全部托管 →
                 </Link>
                 <button type="button" className={s.ghostBtn} onClick={clearFocus}>

@@ -1,6 +1,6 @@
 import { and, desc, eq, isNotNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { accounts, carResults, rounds, sectorBets } from "@/db/schema";
+import { rounds, sectorBets } from "@/db/schema";
 import { getConfig } from "./config";
 import { MSG } from "./copy";
 import { postLedger } from "./ledger";
@@ -9,18 +9,16 @@ import { logTerminal } from "./logs";
 /**
  * 板块竞标（10 选 5，5 分钟一期）
  *
- * 规则（按客户口径）：
+ * 简化后的规则：
  *   1. 每期 10 个能源板块，用户最多选 5 个，每个可下注；
  *   2. 开场 0–270s 可投，最后 30s 封盘；
- *   3. 倒计时归零后 0–3 秒内开奖：按本期板块变化排序，前 5 名即「中标板块」；
+ *   3. 开奖只做两件事：后台预设的 5 个中标板块优先；没有预设就从 10 个里随机抽 5 个；
  *   4. 选中的板块在中标名单内 → 本金 × 1.95；不在 → 本金没收；
- *   5. 排名第一为「龙头」，单独特写；
- *   6. 开奖耗时计入下一期，周而复始。
+ *   5. 榜单只用于展示，不参与开奖计算，不再依赖外部行情或采集数据。
  */
 
 export type SectorDef = { key: string; label: string; short: string; idx: number };
 
-/** 10 个板块：与采集数组 car[0..9] 一一对应（末位为综合） */
 export const SECTORS: SectorDef[] = [
   { key: "pv", label: "光伏发电", short: "光伏", idx: 0 },
   { key: "storage", label: "储能调峰", short: "储能", idx: 1 },
@@ -37,25 +35,16 @@ export const SECTORS: SectorDef[] = [
 export const SECTOR_BY_KEY: Record<string, SectorDef> = Object.fromEntries(SECTORS.map((s) => [s.key, s]));
 
 /** 玩法参数 */
-export const BETTING_SEC = 270;   // 可投时间
-export const LOCK_SEC = 30;       // 封盘时间
-export const PAYOUT_ODDS = 1.95;  // 命中倍数
-export const MAX_PICKS = 5;       // 每期最多选 5 个
+export const BETTING_SEC = 270; // 可投时间
+export const LOCK_SEC = 30; // 封盘时间
+export const PAYOUT_ODDS = 1.95; // 命中倍数
+export const MAX_PICKS = 5; // 每期最多选 5 个
 export const MIN_STAKE = 100;
 export const MAX_STAKE_PER_SECTOR = 50_000;
 
 export type SectorRow = { key: string; label: string; short: string; value: number; delta: number; rank: number };
 
-/** 从采集数组解析 10 个板块的数值 */
-function readCar(car: unknown): number[] | null {
-  if (!Array.isArray(car) || car.length < 10) return null;
-  return car.slice(0, 10).map((v) => Number(v));
-}
-
-/**
- * 计算本期榜单：按「相对上一期的变化」排序，变化相同时看绝对值
- * 前 5 名为中标板块，第 1 名为龙头。
- */
+/** 保留给旧测试与展示：按变化值排序（当前开奖不再依赖它） */
 export function rankSectors(current: number[], previous: number[] | null): SectorRow[] {
   const rows = SECTORS.map((s) => {
     const value = Number(current[s.idx] ?? 0);
@@ -66,28 +55,35 @@ export function rankSectors(current: number[], previous: number[] | null): Secto
   return rows.map((r, i) => ({ ...r, rank: i + 1 }));
 }
 
-/** 取某时刻之前最近一期采集 */
-async function carAtOrBefore(when: Date) {
-  const rows = await db
-    .select({ car: carResults.car, onlinetime: carResults.onlinetime })
-    .from(carResults)
-    .where(sql`${carResults.onlinetime} <= ${when}`)
-    .orderBy(desc(carResults.onlinetime))
-    .limit(1);
-  return rows[0] ?? null;
+function shuffled<T>(list: T[]): T[] {
+  const arr = [...list];
+  for (let i = arr.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
 }
 
-/** 本期榜单（开奖前的实时榜单用最近两期采集推算） */
-export async function liveRanking(): Promise<SectorRow[]> {
-  const rows = await db
-    .select({ car: carResults.car, onlinetime: carResults.onlinetime })
-    .from(carResults)
-    .orderBy(desc(carResults.onlinetime))
-    .limit(2);
-  const current = readCar(rows[0]?.car);
-  const previous = readCar(rows[1]?.car);
-  if (!current) return SECTORS.map((s, i) => ({ key: s.key, label: s.label, short: s.short, value: 0, delta: 0, rank: i + 1 }));
-  return rankSectors(current, previous);
+/** 简单随机抽 5 个中标板块 */
+export function pickRandomSectorWinners(): string[] {
+  return shuffled(SECTORS.map((s) => s.key)).slice(0, MAX_PICKS);
+}
+
+/** 构造展示用榜单：前 5 名为中标/领先排序，其余随机排列；数值仅作展示 */
+function buildRanking(preferredWinners?: string[]): SectorRow[] {
+  const preset = (preferredWinners ?? []).filter((key) => Boolean(SECTOR_BY_KEY[key]));
+  const winners = preset.length === MAX_PICKS ? preset.slice(0, MAX_PICKS) : pickRandomSectorWinners();
+  const winnerSet = new Set(winners);
+  const rest = shuffled(SECTORS.filter((s) => !winnerSet.has(s.key)).map((s) => s.key));
+  return [...winners, ...rest].map((key, i) => {
+    const def = SECTOR_BY_KEY[key];
+    const win = i < MAX_PICKS;
+    const delta = win
+      ? Number((0.6 + Math.random() * 2.4).toFixed(2))
+      : Number((-0.2 - Math.random() * 2.2).toFixed(2));
+    const value = Math.round((70 + Math.random() * 25) * 10) / 10;
+    return { key, label: def.label, short: def.short, value, delta, rank: i + 1 };
+  });
 }
 
 /** 阶段：betting(可投) / locked(封盘) / drawing(开奖) / settled */
@@ -159,7 +155,8 @@ export async function placeSectorBet(input: { userId: number; roundId: number; s
 /**
  * 开奖与结算
  *
- * 幂等：榜单只写一次（round.sector_ranking 为空才写）；每笔押注只在 status='open' 时结算一次。
+ * 后台预设（round.sectorWinners 已写入 5 个有效板块）优先；否则简单随机抽 5 个。
+ * 幂等：每笔押注只在 status='open' 时结算一次。
  */
 export async function settleSectorRound(roundId: number): Promise<{
   winners: string[];
@@ -177,24 +174,12 @@ export async function settleSectorRound(roundId: number): Promise<{
   const drawMs = round.drawMs ?? 500 + Math.floor(Math.random() * 2500);
   const drawAt = round.drawAt ?? new Date(round.settleTime.getTime() + drawMs);
 
-  let ranking: SectorRow[];
-  if (Array.isArray(round.sectorRanking) && round.sectorRanking.length) {
-    ranking = round.sectorRanking as SectorRow[];
-  } else {
-    const current = await carAtOrBefore(round.settleTime);
-    const prev = await db
-      .select({ car: carResults.car })
-      .from(carResults)
-      .where(sql`${carResults.onlinetime} < ${round.startTime}`)
-      .orderBy(desc(carResults.onlinetime))
-      .limit(1);
-    const cur = readCar(current?.car);
-    const pre = readCar(prev[0]?.car);
-    ranking = cur ? rankSectors(cur, pre) : [];
-  }
-
-  const winners = ranking.slice(0, 5).map((r) => r.key);
-  const leader = ranking[0]?.key ?? null;
+  const preset = Array.isArray(round.sectorWinners)
+    ? (round.sectorWinners as string[]).filter((key) => Boolean(SECTOR_BY_KEY[key]))
+    : [];
+  const winners = preset.length === MAX_PICKS ? preset.slice(0, MAX_PICKS) : pickRandomSectorWinners();
+  const ranking = buildRanking(winners);
+  const leader = winners[0] ?? null;
 
   await db
     .update(rounds)
@@ -253,9 +238,14 @@ export async function sectorSnapshot(roundId: number, userId?: number) {
   if (!round) return null;
 
   const phase = phaseOf(round);
-  const ranking = Array.isArray(round.sectorRanking) && round.sectorRanking.length
-    ? (round.sectorRanking as SectorRow[])
-    : await liveRanking();
+  let ranking: SectorRow[];
+  if (Array.isArray(round.sectorRanking) && round.sectorRanking.length) {
+    ranking = round.sectorRanking as SectorRow[];
+  } else {
+    // 展示用榜单：本期首次读取时生成并落库，不参与开奖
+    ranking = buildRanking();
+    await db.update(rounds).set({ sectorRanking: ranking }).where(eq(rounds.id, roundId));
+  }
 
   const winners = round.sectorWinners ?? [];
   const now = Date.now();
@@ -290,7 +280,7 @@ export async function sectorSnapshot(roundId: number, userId?: number) {
     drawMs: round.drawMs ?? null,
     ranking,
     winners,
-    leader: round.sectorLeader ?? ranking[0]?.key ?? null,
+    leader: round.sectorLeader ?? winners[0] ?? ranking[0]?.key ?? null,
     odds: PAYOUT_ODDS,
     maxPicks: MAX_PICKS,
     minStake: MIN_STAKE,
@@ -322,5 +312,3 @@ export async function sectorHistory(limit = 12) {
     winnerLabels: (r.winners ?? []).map((k) => SECTOR_BY_KEY[k]?.label ?? k),
   }));
 }
-
-

@@ -5,7 +5,7 @@ import { getConfig } from "./config";
 import { PERIODS, PERIOD_KEYS } from "./constants";
 import { PLAYS, PLAY_TYPES } from "./plays";
 import { dailyBudgetOf, todayCommitted } from "./budget";
-import { estimateAnnualPct, hostingPortfolio } from "./hosting";
+import { applyHostingSeedProgress, estimateAnnualPct, hostingPortfolio } from "./hosting";
 
 export { estimateAnnualPct };
 
@@ -23,6 +23,11 @@ export type ProductCatalog = Awaited<ReturnType<typeof productCatalog>>;
 
 export async function productCatalog() {
   const cfg = await getConfig();
+  try {
+    await applyHostingSeedProgress();
+  } catch {
+    /* 种子进度表尚未迁移时跳过 */
+  }
   const hostingRows = await db.select().from(hostingProducts).orderBy(desc(hostingProducts.id));
 
   const periods = PERIOD_KEYS.map((key) => {

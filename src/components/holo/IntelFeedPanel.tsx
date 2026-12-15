@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import s from "./holo.module.css";
-import { HoloPanel, Pill, StrengthDots, formatClock, formatSignedBp } from "./ui";
+import { HoloPanel, Pill, StrengthDots, formatClock } from "./ui";
 import { useIntel } from "@/components/invest/world-intel-context";
-import { CATEGORY_LABEL, SHIFT_BP_BY_STRENGTH } from "@/lib/world-intel";
+import { CATEGORY_LABEL } from "@/lib/world-intel";
 import { sectorShort } from "./scene-data";
 import { useHoloDeckStore } from "./store";
 
@@ -31,7 +31,6 @@ export function IntelFeedPanel() {
       <div className={s.intelList}>
         {signals.slice(0, 6).map((sg) => {
           const focused = focusedSignalId === sg.id;
-          const bp = (sg.impact === "up" ? 1 : -1) * (SHIFT_BP_BY_STRENGTH[sg.strength] ?? 0);
           return (
             <button
               key={sg.id}
@@ -62,14 +61,9 @@ export function IntelFeedPanel() {
                 {sg.impact === "flat" ? (
                   <span>暂无显著影响</span>
                 ) : (
-                  <>
-                    <span className={s.intelSectors}>
-                      影响 {sg.sectorKeys.slice(0, 3).map(sectorShort).join(" / ") || "—"}
-                    </span>
-                    <span className={`${s.intelShift} ${sg.impact === "up" ? s.txtUp : s.txtDown}`}>
-                      参考 {formatSignedBp(bp)}
-                    </span>
-                  </>
+                  <span className={s.intelSectors}>
+                    关联 {sg.sectorKeys.slice(0, 3).map(sectorShort).join(" / ") || "—"}
+                  </span>
                 )}
               </span>
             </button>

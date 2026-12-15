@@ -657,6 +657,24 @@ export const fundHolds = pgTable(
  * ============================================================ */
 
 /** 托管项目（园区节能改造标的） */
+/** 节能托管每日种子进度计划：项目创建时一次性写好每天涨到满员的金额 */
+export const hostingSeedPlans = pgTable(
+  "hosting_seed_plans",
+  {
+    id: serial("id").primaryKey(),
+    productId: integer("product_id").notNull(),
+    /** YYYY-MM-DD（Asia/Shanghai） */
+    planDate: text("plan_date").notNull(),
+    amount: bigint("amount", { mode: "number" }).notNull(),
+    appliedAt: timestamp("applied_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    uniqueIndex("hosting_seed_plans_product_date_uq").on(t.productId, t.planDate),
+    index("hosting_seed_plans_pending_idx").on(t.appliedAt),
+  ],
+);
+
 export const hostingProducts = pgTable(
   "hosting_products",
   {
