@@ -167,7 +167,7 @@ export async function POST(req: Request) {
       if (body.investorSharePct !== undefined) {
         const pct = Number(body.investorSharePct);
         if (!Number.isFinite(pct) || pct <= 0 || pct > 99) {
-          return Response.json({ ok: false, message: "投资人分成需为 0–99 之间的百分比" }, { status: 400 });
+          return Response.json({ ok: false, message: "效益分享比例需为 0–99 之间的百分比" }, { status: 400 });
         }
         patch.investorShareBp = Math.round(pct * 100);
       }

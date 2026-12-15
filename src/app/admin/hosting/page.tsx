@@ -205,7 +205,7 @@ export default function AdminHostingControl() {
                 ["code", "项目编号（留空自动生成）"],
                 ["tagline", "一句话卖点"],
                 ["targetRatePct", "目标节能率（%）"],
-                ["investorSharePct", "投资人分成（%）"],
+                ["investorSharePct", "效益分享（%）"],
                 ["termDays", "托管期限（天）"],
                 ["minAmount", "起投金额"],
                 ["totalQuota", "总额度"],
@@ -268,7 +268,7 @@ export default function AdminHostingControl() {
                 ["siteName", "园区 / 站点"],
                 ["tagline", "一句话卖点"],
                 ["targetRatePct", "目标节能率（%）"],
-                ["investorSharePct", "投资人分成（%）"],
+                ["investorSharePct", "效益分享（%）"],
                 ["termDays", "托管期限（天）"],
                 ["minAmount", "起投金额"],
                 ["totalQuota", "总额度"],
@@ -357,7 +357,7 @@ export default function AdminHostingControl() {
                       </div>
                     </div>
                     <div className="text-[11px] leading-relaxed text-gray-400">
-                      待执行计划合计 {fmtInt(p.seedPlan.remainingPlanned)} 积分 · 目标节能率 {p.targetRatePct}% · 分成 {p.investorSharePct}% · {p.termDays} 天 · 基准能耗{" "}
+                      待执行计划合计 {fmtInt(p.seedPlan.remainingPlanned)} 积分 · 目标节能率 {p.targetRatePct}% · 分享 {p.investorSharePct}% · {p.termDays} 天 · 基准能耗{" "}
                       {fmtInt(p.baselineKwhMonth ?? 0)} kWh/月
                     </div>
                   </div>
