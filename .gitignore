@@ -68,6 +68,7 @@ config-agent.js
 .taste-skill/
 .perfection/
 brand_dev.log
+qa-screens/
 
 # 竞品公众号抓取素材（53MB，不随仓库分发）
 docs/wechat-assets/
