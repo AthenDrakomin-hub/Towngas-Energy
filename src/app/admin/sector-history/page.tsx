@@ -252,7 +252,7 @@ export default function AdminSectorHistoryPage() {
                           </div>
                         </td>
                         <td className="whitespace-nowrap py-2 pr-3 text-[11px] text-gray-400">
-                          {r.participants} 人 / {r.bets} 笔
+                          {r.participants} 人 / {r.bets} 单
                         </td>
                       </tr>
                     ))}

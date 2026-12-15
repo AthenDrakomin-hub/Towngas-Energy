@@ -41,7 +41,7 @@ export async function GET(req: Request) {
       const aggRows = await db
         .select({
           roundId: sectorBets.roundId,
-          bets: sql<number>`count(*)::int`,
+          bets: sql<number>`count(distinct ${sectorBets.userId})::int`,
           stake: sql<number>`coalesce(sum(${sectorBets.stake}),0)::int`,
           participants: sql<number>`count(distinct ${sectorBets.userId})::int`,
         })

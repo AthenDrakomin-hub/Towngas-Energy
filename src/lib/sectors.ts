@@ -104,7 +104,9 @@ function buildRanking(preferredWinner?: string[]): SectorRow[] {
 }
 
 /** 阶段：betting(可投) / locked(封盘) / drawing(开奖) / settled */
-export function phaseOf(round: { startTime: Date; lockTime: Date; settleTime: Date }): "betting" | "locked" | "drawing" | "settled" {
+export function phaseOf(round: { startTime: Date; lockTime: Date; settleTime: Date; status?: string }): "betting" | "locked" | "drawing" | "settled" {
+  if (round.status === "settled" || round.status === "cancelled") return "settled";
+  if (round.status === "locked") return "locked";
   const now = Date.now();
   const start = round.startTime.getTime();
   const bettingEnd = start + BETTING_SEC * 1000;
