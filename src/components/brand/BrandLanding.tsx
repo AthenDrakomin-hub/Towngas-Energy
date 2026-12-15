@@ -81,6 +81,7 @@ export function BrandLanding() {
   const reduce = useReducedMotion();
   const [solid, setSolid] = useState(false);
   const [anim, setAnim] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     document.body.classList.add("brand-landing-body");
@@ -93,6 +94,15 @@ export function BrandLanding() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [menuOpen]);
 
   useEffect(() => {
     const nodes = Array.from(document.querySelectorAll<HTMLElement>(`.${styles.reveal}`));
@@ -138,8 +148,8 @@ export function BrandLanding() {
               className={styles.logo}
               src={LOGO}
               alt={`${BRAND.name} ${BRAND.en}`}
-              width={717}
-              height={128}
+              width={196}
+              height={52}
             />
           </a>
 
@@ -158,11 +168,39 @@ export function BrandLanding() {
           <div className={styles.navMeta}>
 
             <span className={styles.navTicker}>{BRAND.ticker}</span>
+            <button
+              type="button"
+              className={styles.navMenuBtn}
+              aria-label={menuOpen ? "關閉導航選單" : "打開導航選單"}
+              aria-expanded={menuOpen}
+              aria-controls="mobile-site-menu"
+              onClick={() => setMenuOpen((v) => !v)}
+            >
+              <AppIcon name={menuOpen ? "close" : "menu"} size={20} />
+            </button>
             <a className={styles.navAction} href={platformHref}>
               {platformLabel}
             </a>
           </div>
         </div>
+        {menuOpen ? (
+          <div id="mobile-site-menu" className={styles.mobileMenu} aria-label="手機導航">
+            {NAV.map((item) => {
+              const icon: IconName = item.id === "business" ? "leaf" : item.id === "system" ? "bolt" : "building";
+              return (
+                <a
+                  key={item.id}
+                  className={styles.mobileMenuLink}
+                  href={`#${item.id}`}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  <AppIcon name={icon} size={17} />
+                  <span>{item.label}</span>
+                </a>
+              );
+            })}
+          </div>
+        ) : null}
       </nav>
 
       <HeroCarousel ctaHref={platformHref} />

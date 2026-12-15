@@ -855,7 +855,24 @@
   }
 
   .topMeta {
+    gap: 10px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .topMeta span {
     display: none;
+  }
+
+  .topMeta a {
+    gap: 4px;
+    min-height: 40px;
+    padding: 8px 2px;
+  }
+
+  .topMeta a svg {
+    width: 13px;
+    height: 13px;
   }
 
   .grid {
@@ -887,8 +904,8 @@
     position: relative;
     left: auto;
     top: auto;
-    width: min(260px, 66vw);
-    margin: -4px auto -18px;
+    width: min(200px, 52vw);
+    margin: -4px auto -14px;
     transform: none;
   }
 
@@ -930,6 +947,14 @@
   .foot {
     position: static;
     padding: 0 20px calc(24px + env(safe-area-inset-bottom, 0px));
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .legal a {
+    display: inline-block;
+    padding: 8px 3px;
+    margin: -8px 0;
   }
 }
 
