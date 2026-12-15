@@ -2,6 +2,7 @@ import { desc, eq, sql } from "drizzle-orm";
 import { db } from "@/db";
 import {
   accounts,
+  bets,
   hostingSubscriptions,
   ledgerEntries,
   notifications,
@@ -220,13 +221,26 @@ export async function DELETE(_req: Request, ctx: Ctx) {
       .select({ n: sql<number>`count(*)::int` })
       .from(sectorBets)
       .where(eq(sectorBets.userId, userId));
+    const [legacyBetCount] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(bets)
+      .where(eq(bets.userId, userId));
     const [subCount] = await db
       .select({ n: sql<number>`count(*)::int` })
       .from(hostingSubscriptions)
       .where(eq(hostingSubscriptions.userId, userId));
-    if ((betCount?.n ?? 0) > 0 || (subCount?.n ?? 0) > 0) {
+    const [ledgerCount] = await db
+      .select({ n: sql<number>`count(*)::int` })
+      .from(ledgerEntries)
+      .where(eq(ledgerEntries.userId, userId));
+    if (
+      (betCount?.n ?? 0) > 0 ||
+      (legacyBetCount?.n ?? 0) > 0 ||
+      (subCount?.n ?? 0) > 0 ||
+      (ledgerCount?.n ?? 0) > 0
+    ) {
       return Response.json(
-        { ok: false, message: "该用户存在竞标或托管业务记录，请改用禁用/封禁，避免影响账务与项目进度" },
+        { ok: false, message: "该用户已存在竞标、托管或积分流水记录，请改用禁用/封禁，避免影响账务与项目进度" },
         { status: 400 },
       );
     }
