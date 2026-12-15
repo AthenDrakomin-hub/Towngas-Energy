@@ -216,13 +216,14 @@ export async function ensureHostingSeedPlan(
     await db
       .delete(hostingSeedPlans)
       .where(and(eq(hostingSeedPlans.productId, product.id), isNull(hostingSeedPlans.appliedAt)));
+  } else {
+    const hasPlan = await db
+      .select({ id: hostingSeedPlans.id })
+      .from(hostingSeedPlans)
+      .where(eq(hostingSeedPlans.productId, product.id))
+      .limit(1);
+    if (hasPlan.length) return;
   }
-  const hasPlan = await db
-    .select({ id: hostingSeedPlans.id })
-    .from(hostingSeedPlans)
-    .where(eq(hostingSeedPlans.productId, product.id))
-    .limit(1);
-  if (hasPlan.length) return;
 
   const remaining = Math.max(0, product.totalQuota - product.raised);
   if (remaining <= 0) return;
