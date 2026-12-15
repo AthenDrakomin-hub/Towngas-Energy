@@ -37,10 +37,7 @@ export function PortfolioPanel({
   const balanceText = typeof me?.balance === "number" ? fmtInt(me.balance) : "—";
   const usedText = overviewReady ? fmtInt(used) : "—";
   const limitText = overviewReady ? fmtInt(limit) : "—";
-  const principalText = overviewReady ? fmtInt(overview?.hosting.principalLocked ?? 0) : "—";
-  const yieldText = overviewReady ? fmtInt(overview?.hosting.totalYield ?? 0) : "—";
   const activeBetsText = snapshot ? String(snapshot.myBets.length > 0 ? 1 : 0) : "—";
-  const activeHostingText = overviewReady ? String(overview?.hosting.activeCount ?? 0) : "—";
 
   return (
     <HoloPanel
@@ -79,12 +76,8 @@ export function PortfolioPanel({
               <b className="num">{usedText}</b>
             </div>
             <div className={s.portfolioTile}>
-              <span>托管认购本金</span>
-              <b className="num">{principalText}</b>
-            </div>
-            <div className={s.portfolioTile}>
-              <span>累计效益分享</span>
-              <b className={`num ${s.txtUp}`}>{yieldText}</b>
+              <span>本期竞标单</span>
+              <b className="num">{activeBetsText}</b>
             </div>
           </div>
 
@@ -115,7 +108,7 @@ export function PortfolioPanel({
 
           <div className={s.portfolioFoot}>
             <span>
-              进行中竞标 <b className="num">{activeBetsText}</b> 笔 · 托管持仓 <b className="num">{activeHostingText}</b> 个
+              本期竞标单 <b className="num">{activeBetsText}</b> 单 · 每期仅 1 个中标结果
             </span>
             <Link href="/me" className={s.textLink}>
               我的账户 →

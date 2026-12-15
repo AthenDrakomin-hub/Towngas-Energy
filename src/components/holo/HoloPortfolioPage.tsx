@@ -336,7 +336,7 @@ export function HoloPortfolioPage() {
                 <div className={sub.emptyState}>
                   暂无节能托管持仓。
                   <br />
-                  <Link href="/signal?view=hosting" className={holo.textLinkBtn}>
+                  <Link href="/invest/hosting" className={holo.textLinkBtn}>
                     去节能托管查看项目 →
                   </Link>
                 </div>
@@ -552,7 +552,7 @@ export function HoloPortfolioPage() {
               全球情报
               <span className={sub.quickCardSub}>航运 / 地缘 / 能源 / 政策情报</span>
             </Link>
-            <Link href="/signal?view=hosting" className={sub.quickCard}>
+            <Link href="/invest/hosting" className={sub.quickCard}>
               节能托管项目
               <span className={sub.quickCardSub}>按发行计划逐日推进 · 查看项目详情</span>
             </Link>

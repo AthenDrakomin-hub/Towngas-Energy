@@ -1516,7 +1516,7 @@
   right: 20px;
   bottom: 14px;
   display: grid;
-  grid-template-columns: 1.08fr 0.78fr 1fr 1.38fr;
+  grid-template-columns: 1.08fr 0.78fr 1.38fr;
   gap: 10px;
   z-index: 3;
 }
@@ -3471,6 +3471,10 @@
     grid-template-columns: 1fr 1fr;
     padding: 10px;
     gap: 8px;
+  }
+
+  .mainFlow .kpiStrip > :last-child {
+    grid-column: 1 / -1;
   }
 
   .mainFlow .stageHead {

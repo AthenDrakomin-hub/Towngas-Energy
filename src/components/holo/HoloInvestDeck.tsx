@@ -1,7 +1,7 @@
-﻿"use client";
+"use client";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import s from "./holo.module.css";
 import { useSession } from "@/components/Shell";
 import { IntelProvider, useIntel } from "@/components/invest/world-intel-context";
@@ -16,9 +16,7 @@ import { SectorRankingPanel } from "./SectorRankingPanel";
 import { IndexMarketPanel } from "./IndexMarketPanel";
 import { GlobeStage } from "./GlobeStage";
 import { TradeDock } from "./TradeDock";
-import { HostingRadarPanel } from "./HostingRadarPanel";
 import { PortfolioPanel } from "./PortfolioPanel";
-import { HoloDrawer } from "./HoloDrawer";
 import { BootOverlay } from "./BootOverlay";
 import { HoloToast } from "./HoloToast";
 import { formatClock } from "./ui";
@@ -46,12 +44,12 @@ type BootState = "idle" | "playing" | "done";
 
 function DeckInner() {
   const {
-    catalog,
     overview,
     snapshot,
     energy,
     unauthorized,
   } = useHoloInvestData();
+  const router = useRouter();
   const session = useSession();
   const me = session.data?.data ?? null;
   const authLoading = session.isLoading;
@@ -61,7 +59,13 @@ function DeckInner() {
   const fit = useAutoFit(1920, 1080);
 
   const searchParams = useSearchParams();
-  const activeNav = parseHoloView(searchParams.get("view"));
+  const rawView = searchParams.get("view");
+  const activeNav = parseHoloView(rawView);
+
+  // 节能托管已独立成页：旧链接 /signal?view=hosting 统一跳转
+  useEffect(() => {
+    if (rawView === "hosting") router.replace("/invest/hosting");
+  }, [rawView, router]);
   const setAutoRotate = useHoloDeckStore((st) => st.setAutoRotate);
   const clearFocus = useHoloDeckStore((st) => st.clearFocus);
   const [boot, setBoot] = useState<BootState>("idle");
@@ -110,10 +114,13 @@ function DeckInner() {
     setBoot("done");
   }, []);
 
-  // 视图切换：overview 回顶部并清焦点；sector/hosting 在流式/移动端滚动到对应面板，
-  // 宽屏舞台下通过根节点 data-holo-view 高亮对应面板（顶栏/底栏 active 同步 URL 查询参数）
+  // 视图切换：overview 回顶部并清焦点；sector 滚动到竞标榜面板
   const applyView = useCallback(
     (nav: HoloNavKey) => {
+      if (nav === "hosting") {
+        router.push("/invest/hosting");
+        return;
+      }
       if (nav === "overview") {
         clearFocus();
         if (typeof window !== "undefined" && document.documentElement.scrollHeight > window.innerHeight + 40) {
@@ -121,16 +128,15 @@ function DeckInner() {
         }
         return;
       }
-      if (nav !== "sector" && nav !== "hosting") return;
+      if (nav !== "sector") return;
       window.setTimeout(() => {
-        const selector = nav === "sector" ? ".panelRanking" : ".panelHosting";
-        const el = document.querySelector(selector);
+        const el = document.querySelector(".panelRanking");
         if (el && typeof el.scrollIntoView === "function") {
           el.scrollIntoView({ behavior: "smooth", block: "start", inline: "nearest" });
         }
       }, 80);
     },
-    [clearFocus],
+    [clearFocus, router],
   );
 
   useEffect(() => {
@@ -144,7 +150,6 @@ function DeckInner() {
     [applyView],
   );
 
-  const hosting = catalog.data?.hosting ?? [];
   const snap = snapshot.data ?? null;
   const overviewData = overview.data;
 
@@ -191,8 +196,6 @@ function DeckInner() {
               snapshotLoading={snapshot.isLoading}
               snapshotError={snapshot.error}
               onRetrySnapshot={() => void snapshot.refetch()}
-              hosting={hosting}
-              hostingLoading={catalog.isLoading}
             />
           </div>
 
@@ -204,12 +207,6 @@ function DeckInner() {
               onRetry={() => void snapshot.refetch()}
               me={me}
               authLoading={authLoading}
-            />
-            <HostingRadarPanel
-              hosting={hosting}
-              loading={catalog.isLoading}
-              error={catalog.error}
-              onRetry={() => void catalog.refetch()}
             />
             <PortfolioPanel
               me={me}
@@ -234,7 +231,6 @@ function DeckInner() {
         />
       </div>
 
-      <HoloDrawer hosting={hosting} />
       <HoloToast />
 
       {boot === "playing" ? <BootOverlay onDone={finishBoot} /> : null}

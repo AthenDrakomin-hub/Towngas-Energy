@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import s from "./holo.module.css";
 import { GlobeCanvas } from "./GlobeCanvas";
 import { NodeCallout } from "./NodeCallout";
-import { formatCompact } from "./ui";
 import { fmtCountdown, useServerCountdown } from "@/components/invest/useCountdown";
 import { useIntel } from "@/components/invest/world-intel-context";
 
@@ -15,7 +14,6 @@ import {
 } from "./scene-data";
 import { useHoloDeckStore, type HoloLayers } from "./store";
 import type { HoloSectorSnapshot } from "./useHoloInvestData";
-import type { HostingCard } from "@/components/invest/types";
 
 const LAYER_ORDER: (keyof HoloLayers)[] = ["flow", "capital", "risk", "parks"];
 
@@ -24,15 +22,11 @@ export function GlobeStage({
   snapshotLoading,
   snapshotError,
   onRetrySnapshot,
-  hosting,
-  hostingLoading,
 }: {
   snapshot: HoloSectorSnapshot | null;
   snapshotLoading: boolean;
   snapshotError: unknown;
   onRetrySnapshot: () => void;
-  hosting: HostingCard[];
-  hostingLoading: boolean;
 }) {
   const { signals, source } = useIntel();
   const focusedSignalId = useHoloDeckStore((st) => st.focusedSignalId);
@@ -62,7 +56,8 @@ export function GlobeStage({
     }
   };
 
-  const parks = useMemo(() => mergeParks(hosting), [hosting]);
+  // 竞标页仅保留园区地理节点；节能托管项目独立在 /invest/hosting 展示
+  const parks = useMemo(() => mergeParks([]), []);
   const maxPicks = snapshot?.maxPicks ?? 5;
   const snap = snapshot;
   const phase = snap?.phase ?? null;
@@ -80,12 +75,6 @@ export function GlobeStage({
     phase === "betting" ? "距封盘" : phase === "locked" || phase === "drawing" ? "距结算" : "本期状态";
   const phaseText =
     phase === "betting" ? "竞标中" : phase === "locked" ? "已封盘" : phase === "drawing" ? "结算中" : phase === "settled" ? "已结算" : "等待开盘";
-
-  const hostingStats = useMemo(() => {
-    const raised = hosting.reduce((sum, p) => sum + (Number(p.raised) || 0), 0);
-    const quota = hosting.reduce((sum, p) => sum + (Number(p.totalQuota) || 0), 0);
-    return { count: hosting.length, raised, quota, pct: quota > 0 ? (raised / quota) * 100 : null };
-  }, [hosting]);
 
   const topIntelLines = useMemo(() => {
     return signals
@@ -214,21 +203,6 @@ export function GlobeStage({
             {remaining !== null ? fmtCountdown(remaining) : snap ? "—" : "--:--"}
           </span>
           <span className={s.kpiSub}>阶段：{phaseText} · 服务器时间校准</span>
-        </div>
-        <div className={s.kpiCard}>
-          <span className={s.kpiLabel}>节能托管募集进度</span>
-          <span className={`${s.kpiValue} ${s.kpiGreen} num`}>
-            {hostingStats.pct !== null ? `${hostingStats.pct.toFixed(1)}%` : hostingLoading ? "…" : "—"}
-          </span>
-          <span className={s.progressTrack}>
-            <span
-              className={s.progressFill}
-              style={{ width: `${Math.max(2, Math.min(100, hostingStats.pct ?? 0))}%` }}
-            />
-          </span>
-          <span className={s.kpiSub}>
-            {hostingStats.count} 个托管项目 · 已募 {formatCompact(hostingStats.raised)} / {formatCompact(hostingStats.quota)} 积分
-          </span>
         </div>
         <div className={s.kpiCard}>
           <span className={s.kpiLabel}>情报 → 决策 映射</span>

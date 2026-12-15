@@ -1,0 +1,192 @@
+"use client";
+
+import Link from "next/link";
+import holo from "./holo.module.css";
+import sub from "./subpage.module.css";
+import styles from "./hosting-list.module.css";
+import { HoloPageShell } from "./HoloPageShell";
+import { HoloPanel, Pill, SkeletonRows } from "./ui";
+import { useCatalog } from "@/components/invest/hooks";
+import { HOSTING_STATUS_TEXT } from "./scene-data";
+import { fmtInt } from "@/lib/format";
+import type { HostingCard } from "@/components/invest/types";
+
+function badgeOf(code: string, name: string): string {
+  const hay = `${code} ${name}`;
+  if (/HZ|空调|冷站|群控/i.test(hay)) return "空调";
+  if (/PUMP|泵|变频/i.test(hay)) return "水泵";
+  if (/ROOF|光伏|储能/i.test(hay)) return "光储";
+  return "节能";
+}
+
+const RISK_TEXT: Record<string, string> = { low: "低风险", mid: "中风险", high: "高风险" };
+
+function statusTone(status: string): "green" | "cyan" | "amber" | "mute" {
+  if (status === "funding") return "green";
+  if (status === "running") return "cyan";
+  if (status === "terminated") return "amber";
+  return "mute";
+}
+
+function sortProjects(list: HostingCard[]): HostingCard[] {
+  const order: Record<string, number> = { funding: 0, running: 1, matured: 2, terminated: 3 };
+  return [...list].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || a.id - b.id);
+}
+
+export function HostingListPage() {
+  const catalog = useCatalog();
+  const products = sortProjects(catalog.data?.hosting ?? []);
+  const funding = products.filter((p) => p.status === "funding").length;
+  const raised = products.reduce((sum, p) => sum + (Number(p.raised) || 0), 0);
+  const quota = products.reduce((sum, p) => sum + (Number(p.totalQuota) || 0), 0);
+
+  return (
+    <HoloPageShell active="hosting">
+      <div className={`${sub.pageHead} ${styles.pageHead}`}>
+        <div>
+          <span className={sub.eyebrow}>ENERGY HOSTING · EMC PROJECTS</span>
+          <h1 className={sub.pageTitle}>节能托管</h1>
+          <p className={sub.pageDesc}>
+            港华能源零碳园区合同能源管理（EMC）项目：按发行计划逐日推进募集，真实认购同步叠加；到期按规则返还认购本金，节能效益按月度考核分享。
+          </p>
+        </div>
+        <div className={sub.headActions}>
+          <Link href="/me" className={holo.secondaryBtn}>
+            我的托管持仓 →
+          </Link>
+        </div>
+      </div>
+
+      <div className={sub.statGrid}>
+        <div className={sub.statCard}>
+          <div className={sub.statLabel}>托管项目</div>
+          <div className={`${sub.statValue} num`}>{catalog.isLoading ? "—" : products.length}</div>
+          <div className={sub.statSub}>零碳园区节能改造项目</div>
+        </div>
+        <div className={sub.statCard}>
+          <div className={sub.statLabel}>募集中</div>
+          <div className={`${sub.statValue} num`}>{catalog.isLoading ? "—" : funding}</div>
+          <div className={sub.statSub}>当前可参与认购</div>
+        </div>
+        <div className={sub.statCard}>
+          <div className={sub.statLabel}>累计已募集</div>
+          <div className={`${sub.statValue} num`}>{catalog.isLoading ? "—" : fmtInt(raised)}</div>
+          <div className={sub.statSub}>积分</div>
+        </div>
+        <div className={sub.statCard}>
+          <div className={sub.statLabel}>项目总规模</div>
+          <div className={`${sub.statValue} num`}>{catalog.isLoading ? "—" : fmtInt(quota)}</div>
+          <div className={sub.statSub}>
+            {catalog.isLoading || quota <= 0 ? "—" : `整体进度 ${((raised / quota) * 100).toFixed(1)}%`}
+          </div>
+        </div>
+      </div>
+
+      <HoloPanel
+        title="托管项目列表"
+        en="EMC PROJECTS"
+        right={<Pill tone="cyan">{products.length} 个项目</Pill>}
+      >
+        {catalog.isLoading && products.length === 0 ? (
+          <SkeletonRows rows={4} />
+        ) : catalog.error && products.length === 0 ? (
+          <div className={styles.emptyState}>
+            托管项目读取失败
+            <br />
+            <button type="button" className={holo.textLinkBtn} onClick={() => void catalog.refetch()}>
+              重试
+            </button>
+          </div>
+        ) : products.length === 0 ? (
+          <div className={styles.emptyState}>暂无节能托管项目，敬请期待。</div>
+        ) : (
+          <div className={styles.grid}>
+            {products.map((p) => {
+              const pct = Math.max(2, Math.min(100, (Number(p.progressBp) || 0) / 100));
+              return (
+                <Link key={p.id} href={`/invest/hosting/${p.code}`} className={styles.card}>
+                  <div className={styles.cardTop}>
+                    <span className={styles.badge} aria-hidden>
+                      {badgeOf(p.code, p.name)}
+                    </span>
+                    <span className={styles.cardTitleWrap}>
+                      <h2 className={styles.cardTitle} title={p.name}>
+                        {p.name}
+                      </h2>
+                      <div className={styles.cardSite}>
+                        {p.siteName} · {p.code}
+                      </div>
+                    </span>
+                    <span className={styles.cardStatus}>
+                      <Pill tone={statusTone(p.status)}>{HOSTING_STATUS_TEXT[p.status] ?? p.status}</Pill>
+                    </span>
+                  </div>
+
+                  <p className={styles.tagline}>{p.tagline}</p>
+
+                  <div className={styles.progressBlock}>
+                    <div className={styles.progressHead}>
+                      <span>
+                        已募集 {fmtInt(p.raised)} / {fmtInt(p.totalQuota)} 积分
+                      </span>
+                      <span className={`${styles.progressPct} num`}>{(Number(p.progressBp) / 100).toFixed(2)}%</span>
+                    </div>
+                    <div className={styles.progressTrack}>
+                      <span className={styles.progressFill} style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+
+                  <div className={styles.metrics}>
+                    <div className={styles.metric}>
+                      <span className={styles.metricLabel}>目标节能率</span>
+                      <span className={`${styles.metricValue} num`}>{p.targetRatePct}%</span>
+                    </div>
+                    <div className={styles.metric}>
+                      <span className={styles.metricLabel}>效益分享</span>
+                      <span className={`${styles.metricValue} num`}>{p.investorSharePct}%</span>
+                    </div>
+                    <div className={styles.metric}>
+                      <span className={styles.metricLabel}>托管期限</span>
+                      <span className={`${styles.metricValue} num`}>{p.termDays} 天</span>
+                    </div>
+                    <div className={styles.metric}>
+                      <span className={styles.metricLabel}>测算年化</span>
+                      <span className={`${styles.metricValue} ${styles.metricUp} num`}>{p.estimatedAnnualPct}%</span>
+                    </div>
+                  </div>
+
+                  <div className={styles.cardFoot}>
+                    <span>
+                      起投 {fmtInt(p.minAmount)} 积分 · 剩余额度 {fmtInt(p.remaining)} 积分 · {RISK_TEXT[p.riskLevel] ?? "中风险"}
+                    </span>
+                    <span className={styles.cardCta}>查看项目详情 →</span>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+      </HoloPanel>
+
+      <HoloPanel title="参与说明" en="HOW IT WORKS">
+        <div className={styles.rules}>
+          <div className={styles.ruleItem}>
+            <div className={styles.ruleTitle}>合同能源管理（EMC）</div>
+            <p className={styles.ruleDesc}>面向零碳园区节能改造项目，按项目份额参与，募集满额后转入运行。</p>
+          </div>
+          <div className={styles.ruleItem}>
+            <div className={styles.ruleTitle}>月度节能考核</div>
+            <p className={styles.ruleDesc}>按目标节能率与实际节能率对应的考核档位，计算当月节能效益分享。</p>
+          </div>
+          <div className={styles.ruleItem}>
+            <div className={styles.ruleTitle}>到期与积分说明</div>
+            <p className={styles.ruleDesc}>认购本金到期按项目规则返还；平台内碳积分不可提现、不可转让、不具货币属性。</p>
+          </div>
+        </div>
+        <p className={styles.note}>
+          测算年化按目标节能率、约定分享比例与托管期限测算，不构成收益承诺；实际效益分享以月度考核结果为准。
+        </p>
+      </HoloPanel>
+    </HoloPageShell>
+  );
+}

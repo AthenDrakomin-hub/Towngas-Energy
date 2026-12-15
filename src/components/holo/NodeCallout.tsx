@@ -247,9 +247,9 @@ export function NodeCallout({
             </>
           ) : (
             <>
-              <p className={s.calloutMuted}>香港总部为港华能源全球投资与结算节点，可前往全息舱查看全部节能托管项目。</p>
+              <p className={s.calloutMuted}>香港总部为港华能源全球投资与结算节点，可前往节能托管项目页查看全部项目。</p>
               <div className={s.calloutActions}>
-                <Link href="/signal?view=hosting" className={s.primaryBtn}>
+                <Link href="/invest/hosting" className={s.primaryBtn}>
                   查看全部托管 →
                 </Link>
                 <button type="button" className={s.ghostBtn} onClick={clearFocus}>

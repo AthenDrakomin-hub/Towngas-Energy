@@ -2,7 +2,7 @@
 
 import { useQuery } from "@tanstack/react-query";
 import { apiGet, isUnauthorized } from "@/components/invest/api";
-import { investKeys, useCatalog, useEnergyIndex, useOverview } from "@/components/invest/hooks";
+import { investKeys, useEnergyIndex, useOverview } from "@/components/invest/hooks";
 import type { Catalog, Overview } from "@/components/invest/types";
 
 /**
@@ -82,14 +82,12 @@ export function useSectorHistory(limit = 6) {
 }
 
 export function useHoloInvestData() {
-  const catalog = useCatalog();
   const overview = useOverview("5m");
   const snapshot = useSectorSnapshot("5m");
   const history = useSectorHistory(5);
   const energy = useEnergyIndex("5m");
 
   return {
-    catalog,
     overview,
     snapshot,
     history,

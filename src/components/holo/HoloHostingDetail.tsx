@@ -96,7 +96,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
           </p>
         </div>
         <div className={sub.headActions}>
-          <Link href="/signal?view=hosting" className={sub.heroBack}>
+          <Link href="/invest/hosting" className={sub.heroBack}>
             ← 返回节能托管
           </Link>
         </div>
@@ -114,7 +114,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
               <button type="button" className={holo.secondaryBtn} onClick={() => void detailQ.refetch()}>
                 重试
               </button>
-              <Link href="/signal?view=hosting" className={holo.secondaryBtn}>
+              <Link href="/invest/hosting" className={holo.secondaryBtn}>
                 返回节能托管
               </Link>
             </div>
@@ -128,7 +128,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
             <div className={sub.heroOverlay} />
             <div className={sub.heroContent}>
               <div className={sub.heroTop}>
-                <Link href="/signal?view=hosting" className={sub.heroBack}>
+                <Link href="/invest/hosting" className={sub.heroBack}>
                   ← 节能托管
                 </Link>
                 <span className={sub.muted}>/</span>

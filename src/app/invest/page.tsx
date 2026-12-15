@@ -7,5 +7,5 @@ export default async function InvestPage({
   searchParams: Promise<{ tab?: string }>;
 }) {
   const { tab } = await searchParams;
-  redirect(tab === "hosting" ? "/signal?view=hosting" : "/signal");
+  redirect(tab === "hosting" ? "/invest/hosting" : "/signal");
 }
