@@ -477,10 +477,6 @@ export default function LoginPage() {
                 {cooling > 0 ? `${cooling}s 重發` : sending ? "發送中…" : "發送驗證碼"}
               </button>
             </div>
-            <p style={{ margin: "6px 2px 0", fontSize: 11, opacity: 0.65, textAlign: "right" }}>
-              模擬短信通道 · 每 {smsInterval} 秒可重發
-            </p>
-
             <button className={styles.submit} type="submit" disabled={busy || code.length !== 6}>
               {busy ? "處理中…" : "驗證並登入"}
               <span aria-hidden="true">→</span>

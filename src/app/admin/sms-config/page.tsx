@@ -71,7 +71,7 @@ export default function AdminSmsConfigPage() {
               />
             </label>
             <p className="text-[11px] leading-relaxed text-gray-400">
-              登录页会自动读取该间隔并展示“每 N 秒可重发”；点击发送后按钮按该间隔倒计时。当前短信通道按要求保留 mock，验证码通过登录页模拟短信横幅展示，不真实发送短信。
+              登录页会自动读取该间隔并据此进行重发倒计时；当前短信通道按要求保留 mock，验证码通过登录页短信通知横幅展示，不真实发送短信。
             </p>
             <div className="flex items-center gap-3">
               <Button variant="primary" disabled={saving} onClick={() => void save()}>
