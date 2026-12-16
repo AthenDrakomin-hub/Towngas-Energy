@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import { LoginSequence } from "@/components/login/LoginSequence";
 import { AppIcon } from "@/components/AppIcon";
 import { safeNextPath } from "@/lib/safe-next";
@@ -73,6 +74,7 @@ const DEFAULT_SMS_INTERVAL = 60;
 
 export default function LoginPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -281,6 +283,16 @@ export default function LoginPage() {
         } catch {
           /* 忽略 */
         }
+        queryClient.setQueryData(["session"], {
+          ok: true,
+          data: {
+            id: json.data.id,
+            nickname: json.data.nickname ?? "",
+            role: json.data.role ?? "user",
+            username: json.data.username ?? "",
+            balance: json.data.balance ?? 0,
+          },
+        });
         router.push(resolveNext());
         router.refresh();
         return;

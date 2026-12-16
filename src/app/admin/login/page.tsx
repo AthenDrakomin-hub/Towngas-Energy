@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSession } from "@/components/Shell";
 import { AppIcon } from "@/components/AppIcon";
@@ -21,6 +22,7 @@ function resolveAdminNext(raw: string | null): string {
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { data, isLoading } = useSession();
   const me = data?.data ?? null;
   const isStaff = Boolean(me && ADMIN_ROLES.includes(me.role));
@@ -77,6 +79,16 @@ export default function AdminLoginPage() {
         } catch {
           /* 忽略 */
         }
+        queryClient.setQueryData(["session"], {
+          ok: true,
+          data: {
+            id: json.data.id,
+            nickname: json.data.nickname ?? name,
+            role,
+            username: json.data.username ?? name,
+            balance: json.data.balance ?? 0,
+          },
+        });
         router.replace(nextPath);
         router.refresh();
         return;
