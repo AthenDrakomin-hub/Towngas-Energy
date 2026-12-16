@@ -508,26 +508,6 @@
   transform: translateX(100%);
 }
 
-.cardHead {
-  text-align: center;
-  margin-bottom: 18px;
-}
-
-.cardBadge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-bottom: 10px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  border: 1px solid rgba(86, 196, 240, 0.28);
-  background: rgba(41, 171, 226, 0.08);
-  color: var(--cyan);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-}
-
 .cardTitle {
   margin: 0;
   text-align: center;
@@ -537,7 +517,7 @@
 }
 
 .cardSub {
-  margin: 8px 0 0;
+  margin: 8px 0 20px;
   text-align: center;
   font-size: 13px;
   color: var(--muted);
@@ -947,11 +927,7 @@
 
   .cardSub {
     font-size: 13px;
-    margin: 8px 0 0;
-  }
-
-  .cardHead {
-    margin-bottom: 16px;
+    margin: 8px 0 16px;
   }
 
   .codeRow {

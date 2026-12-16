@@ -131,7 +131,7 @@ export default function AdminLoginPage() {
         <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-[0_18px_50px_rgba(15,35,66,0.10)] sm:p-8">
           <p className="text-[11px] font-semibold tracking-[0.18em] text-[#1a6fb4]">TOWNGAS ENERGY · ADMIN CONSOLE</p>
           <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">管理后台登录</h1>
-          <p className="mt-2 text-sm leading-6 text-slate-500">请使用授权管理员账号与密码登录，客户端用户请前往客户端入口。</p>
+          <p className="mt-2 text-sm leading-6 text-slate-500">请使用授权管理员账号与密码登录。</p>
 
           <form className="mt-6 space-y-3" onSubmit={submit}>
             <label className="flex h-[54px] items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50/60 px-3.5 transition-colors focus-within:border-[#1a6fb4] focus-within:bg-white">
@@ -195,7 +195,7 @@ export default function AdminLoginPage() {
           <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 text-[11px] text-slate-400">
             <Link href="/login" className="inline-flex items-center gap-1 hover:text-[#1a6fb4]">
               <AppIcon name="arrowLeft" size={12} />
-              客户端登录入口
+              返回客户端
             </Link>
             <span className="inline-flex items-center gap-1">
               <AppIcon name="shield" size={12} />

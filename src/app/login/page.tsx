@@ -428,14 +428,8 @@ export default function LoginPage() {
 
         <section className={styles.cardWrap} aria-label="登入">
           <form className={styles.card} onSubmit={submit}>
-            <div className={styles.cardHead}>
-              <span className={styles.cardBadge}>
-                <AppIcon name="user" size={12} />
-                客戶端入口
-              </span>
-              <h2 className={styles.cardTitle}>手機號登入</h2>
-              <p className={styles.cardSub}>驗證手機號，進入港華能源零碳智慧園區運營平台</p>
-            </div>
+            <h2 className={styles.cardTitle}>歡迎登入</h2>
+            <p className={styles.cardSub}>驗證手機號，登入港華能源零碳智慧園區運營平台</p>
 
             <label className={styles.field}>
               <span className={styles.fieldIcon}>
@@ -494,7 +488,7 @@ export default function LoginPage() {
 
             <p className={styles.accountHint}>
               <AppIcon name="spark" size={12} />
-              未註冊手機號驗證後將自動開通帳號
+              未註冊手機號驗證後將自動註冊帳號
             </p>
 
             <p className={styles.error} role="alert">
