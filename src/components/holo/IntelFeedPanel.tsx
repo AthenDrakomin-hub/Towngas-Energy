@@ -19,7 +19,7 @@ export function IntelFeedPanel() {
     <HoloPanel
       id="holo-intel"
       title="全球情报流"
-      en="WORLD INTEL"
+      en="ENERGY INTELLIGENCE"
       className="panelIntel"
       right={
         <Pill tone={source === "static" || degraded ? "amber" : "green"}>

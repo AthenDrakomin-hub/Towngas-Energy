@@ -139,7 +139,7 @@ function WorldContent() {
         {/* 左：情报流 */}
         <HoloPanel
           title="全球情报流"
-          en="WORLD INTEL"
+          en="ENERGY INTELLIGENCE"
           right={<Pill tone={source === "static" || degraded ? "amber" : "green"}>{sourceLabel}</Pill>}
           className={sub.worldPanel}
           bodyClassName={sub.worldPanelBody}

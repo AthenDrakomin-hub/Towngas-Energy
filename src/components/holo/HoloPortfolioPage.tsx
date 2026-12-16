@@ -284,7 +284,7 @@ export function HoloPortfolioPage() {
           <div className={sub.twoCol}>
             <HoloPanel
               title="10 选 5 竞标记录"
-              en="SECTOR TICKETS"
+              en="SECTOR RECORDS"
               right={<Pill tone={openBets.length > 0 ? "amber" : "cyan"}>待公布 {openBets.length} 单</Pill>}
             >
               {sectorBetsQ.isLoading ? (

@@ -197,7 +197,7 @@ export function TradeDock({
     <HoloPanel
       id="holo-tradedock"
       title="本期板块竞标台"
-      en="TRADE DOCK"
+      en="SECTOR BIDDING"
       className="panelTrade"
       right={
         <span className={s.tradeCount}>
