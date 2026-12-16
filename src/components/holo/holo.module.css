@@ -3471,12 +3471,14 @@
   }
 
   .mainFlow .colCenterFlow {
-    order: 1;
+    order: 2;
     width: 100%;
+    flex-direction: column;
+    gap: 8px;
   }
 
   .mainFlow :global(.panelTrade) {
-    order: 2;
+    order: 1;
   }
   .mainFlow :global(.panelIntel) {
     order: 3;
@@ -3492,6 +3494,10 @@
   }
   .mainFlow :global(.panelPortfolio) {
     order: 7;
+  }
+
+  .mainFlow .mapCollapsedMobile .globeStage {
+    display: none !important;
   }
 
   .mainFlow .colLeftFlow > *,
@@ -4142,6 +4148,10 @@
   display: none;
 }
 
+.mobileMapToggle {
+  display: none;
+}
+
 @media (max-width: 900px) {
   .mobileTradeBar {
     position: fixed;
@@ -4159,6 +4169,30 @@
     background: rgba(4, 16, 31, 0.96);
     box-shadow: 0 10px 32px rgba(0, 0, 0, 0.48);
     backdrop-filter: blur(10px);
+  }
+
+  .mobileMapToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 9px;
+    background: rgba(8, 26, 47, 0.78);
+    color: var(--text2);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .mobileMapToggle span:last-child {
+    flex: none;
+    color: var(--cyan-bright);
+    font-size: 11px;
+    font-weight: 500;
   }
 }
 

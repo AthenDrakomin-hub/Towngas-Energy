@@ -153,6 +153,7 @@ export function HoloPortfolioPage() {
     refetchInterval: 15000,
   });
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [ledgerFilter, setLedgerFilter] = useState<"all" | "sector" | "hosting" | "other">("all");
 
   const profile = profileQ.data?.data;
   const kycStatus = (profile?.kycStatus ?? "unverified") as KycStatus;
@@ -168,6 +169,14 @@ export function HoloPortfolioPage() {
   };
   const sectorBets = sectorBetsQ.data?.data ?? [];
   const ledger = ledgerQ.data?.data ?? [];
+  const isSectorLedger = (type: string) => ["bet", "payout", "refund", "rake"].includes(type);
+  const isHostingLedger = (type: string) => type.startsWith("hosting_");
+  const filteredLedger = ledger.filter((row) => {
+    if (ledgerFilter === "all") return true;
+    if (ledgerFilter === "sector") return isSectorLedger(row.type);
+    if (ledgerFilter === "hosting") return isHostingLedger(row.type);
+    return !isSectorLedger(row.type) && !isHostingLedger(row.type);
+  });
   const subscriptions = overview?.hosting.subscriptions ?? [];
   const openBets = sectorBets.filter((b) => b.status === "open");
   const openStake = openBets.reduce((sum, b) => sum + b.totalStake, 0);
@@ -178,6 +187,9 @@ export function HoloPortfolioPage() {
     overview && overview.budget.limit > 0
       ? Math.min(100, Math.round((overview.budget.used / overview.budget.limit) * 1000) / 10)
       : 0;
+
+  const kycStepIndex = kycStatus === "verified" ? 2 : kycStatus === "pending" || kycStatus === "rejected" ? 1 : 0;
+  const KYC_STEPS = ["提交资料", "平台审核", "认证结果"];
 
   return (
     <HoloPageShell active="portfolio">
@@ -217,7 +229,22 @@ export function HoloPortfolioPage() {
         </HoloPanel>
       ) : (
         <>
-          <div className={sub.accountBanner}>
+          <nav className={sub.anchorNav} aria-label="我的持仓页内导航">
+            {[
+              ["me-overview", "账户概览"],
+              ["me-bets", "竞标记录"],
+              ["me-hosting", "托管持仓"],
+              ["me-stats", "历史表现"],
+              ["me-ledger", "积分流水"],
+              ["me-kyc", "实名认证"],
+            ].map(([id, label]) => (
+              <a key={id} href={`#${id}`} className={sub.anchorLink}>
+                {label}
+              </a>
+            ))}
+          </nav>
+
+          <div id="me-overview" className={sub.accountBanner}>
             <BrandAvatar size={46} />
             <div className={sub.accountInfo}>
               <div className={sub.accountName}>{profile?.nickname ?? me?.nickname ?? "港华用户"}</div>
@@ -283,6 +310,7 @@ export function HoloPortfolioPage() {
 
           <div className={sub.twoCol}>
             <HoloPanel
+              id="me-bets"
               title="板块竞标记录"
               en="SECTOR RECORDS"
               right={<Pill tone={openBets.length > 0 ? "amber" : "cyan"}>待公布 {openBets.length} 单</Pill>}
@@ -350,6 +378,7 @@ export function HoloPortfolioPage() {
             </HoloPanel>
 
             <HoloPanel
+              id="me-hosting"
               title="节能托管持仓"
               en="ENERGY HOSTING"
               right={<Pill tone="cyan">{overview?.hosting.activeCount ?? 0} 笔持有</Pill>}
@@ -398,7 +427,7 @@ export function HoloPortfolioPage() {
           </div>
 
           <div className={sub.twoColEven}>
-            <HoloPanel title="能源板块竞标表现" en="SECTOR STATS">
+            <HoloPanel id="me-stats" title="能源板块竞标表现" en="SECTOR STATS">
               {overview ? (
                 <div className={sub.profileList}>
                   <div className={sub.profileRow}>
@@ -440,11 +469,29 @@ export function HoloPortfolioPage() {
               )}
             </HoloPanel>
 
-            <HoloPanel title="积分流水" en="LEDGER" right={<Pill tone="cyan">最近 {ledger.length} 条</Pill>}>
+            <HoloPanel id="me-ledger" title="积分流水" en="LEDGER" right={<Pill tone="cyan">最近 {filteredLedger.length} 条</Pill>}>
+              <div className={sub.ledgerFilter} role="group" aria-label="积分流水类型筛选">
+                {[
+                  ["all", "全部"],
+                  ["sector", "竞标"],
+                  ["hosting", "节能托管"],
+                  ["other", "其他"],
+                ].map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    className={`${sub.ledgerChip} ${ledgerFilter === key ? sub.ledgerChipActive : ""}`}
+                    aria-pressed={ledgerFilter === key}
+                    onClick={() => setLedgerFilter(key as "all" | "sector" | "hosting" | "other")}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
               {ledgerQ.isLoading ? (
                 <div className={sub.emptyState}>正在读取积分流水…</div>
-              ) : ledger.length === 0 ? (
-                <div className={sub.emptyState}>暂无积分流水。</div>
+              ) : filteredLedger.length === 0 ? (
+                <div className={sub.emptyState}>{ledger.length === 0 ? "暂无积分流水。" : "当前类型下暂无积分流水。"}</div>
               ) : (
                 <div className={`${sub.scrollArea}`} style={{ maxHeight: 300 }}>
                   <table className={sub.dataTable}>
@@ -458,7 +505,7 @@ export function HoloPortfolioPage() {
                       </tr>
                     </thead>
                     <tbody>
-                      {ledger.slice(0, 30).map((row) => (
+                      {filteredLedger.slice(0, 30).map((row) => (
                         <tr key={row.id}>
                           <td className={`${sub.mono} ${sub.muted}`}>{formatTime(row.createdAt)}</td>
                           <td>{LEDGER_TYPE_TEXT[row.type] ?? row.type}</td>
@@ -484,10 +531,33 @@ export function HoloPortfolioPage() {
 
           <div className={sub.twoColEven}>
             <HoloPanel
+              id="me-kyc"
               title="实名认证"
               en="KYC VERIFICATION"
               right={<Pill tone={KYC_TONE[kycStatus]}>{KYC_STATUS_TEXT[kycStatus]}</Pill>}
             >
+              {kycStatus === "rejected" && profile?.kycReviewNote ? (
+                <div className={sub.kycReject}>驳回原因：{profile.kycReviewNote}</div>
+              ) : null}
+              <div className={sub.kycSteps} aria-label="实名认证进度">
+                {KYC_STEPS.map((label, i) => (
+                  <div
+                    key={label}
+                    className={`${sub.kycStep} ${
+                      kycStatus === "rejected" && i === 1
+                        ? sub.kycStepRejected
+                        : i < kycStepIndex
+                          ? sub.kycStepDone
+                          : i === kycStepIndex
+                            ? sub.kycStepActive
+                            : ""
+                    }`}
+                  >
+                    <span className={sub.kycStepDot}>{kycStatus === "rejected" && i === 1 ? "!" : i < kycStepIndex ? "✓" : i + 1}</span>
+                    <span>{label}</span>
+                  </div>
+                ))}
+              </div>
               <div className={sub.profileList}>
                 <div className={sub.profileRow}>
                   <span>认证状态</span>

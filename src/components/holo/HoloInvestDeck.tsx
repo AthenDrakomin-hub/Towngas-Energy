@@ -69,6 +69,7 @@ function DeckInner() {
   const setAutoRotate = useHoloDeckStore((st) => st.setAutoRotate);
   const clearFocus = useHoloDeckStore((st) => st.clearFocus);
   const [boot, setBoot] = useState<BootState>("idle");
+  const [mobileMapOpen, setMobileMapOpen] = useState(false);
 
   // 视口模式：>=1600 且横向比例 >=1.45 使用 1920×1080 等比舞台，其余走流式布局
   useEffect(() => {
@@ -190,7 +191,20 @@ function DeckInner() {
             />
           </aside>
 
-          <div className={`${s.colCenter} ${mode === "flow" ? s.colCenterFlow : ""}`}>
+          <div
+            className={`${s.colCenter} ${mode === "flow" ? s.colCenterFlow : ""} ${
+              mobileMapOpen ? "" : s.mapCollapsedMobile
+            }`}
+          >
+            <button
+              type="button"
+              className={s.mobileMapToggle}
+              aria-expanded={mobileMapOpen}
+              onClick={() => setMobileMapOpen((v) => !v)}
+            >
+              <span>零碳智慧园区能源流运营沙盘</span>
+              <span>{mobileMapOpen ? "收起地图" : "展开地图（背景参考）"}</span>
+            </button>
             <GlobeStage
               snapshot={snap}
               snapshotLoading={snapshot.isLoading}

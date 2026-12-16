@@ -44,6 +44,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
   const subscribe = useSubscribe();
 
   const [amountInput, setAmountInput] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "err" | "info"; text: string } | null>(null);
 
   const detail = detailQ.data;
@@ -75,6 +76,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
             text: `认购成功：${fmtInt(amountNum)} 积分，已募集 ${fmtInt(result.raised)} / ${fmtInt(product.totalQuota)}。`,
           });
           setAmountInput(null);
+          setConfirmOpen(false);
         },
         onError: (err) => {
           setMsg({
@@ -170,6 +172,33 @@ export function HoloHostingDetail({ code }: { code: string }) {
               </div>
             </div>
           </section>
+
+          <div className={sub.detailStickyBar}>
+            <div className={sub.detailStickyInfo}>
+              <b>{product.name}</b>
+              <span>
+                年效益参考 {product.estimatedAnnualPct}% · 剩余额度 {fmtInt(remaining)} 积分 · 托管 {product.termDays} 天
+              </span>
+            </div>
+            {product.status === "funding" ? (
+              me ? (
+                <a href="#subscribe" className={`${holo.primaryBtn} ${sub.detailStickyBtn}`}>
+                  立即认购
+                </a>
+              ) : (
+                <Link
+                  href={`/login?next=${encodeURIComponent(`/invest/hosting/${code}`)}`}
+                  className={`${holo.primaryBtn} ${sub.detailStickyBtn}`}
+                >
+                  登录后认购
+                </Link>
+              )
+            ) : (
+              <Link href="/me" className={`${holo.secondaryBtn} ${sub.detailStickyBtn}`}>
+                查看持仓
+              </Link>
+            )}
+          </div>
 
           <div className={sub.twoCol}>
             <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
@@ -272,7 +301,12 @@ export function HoloHostingDetail({ code }: { code: string }) {
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 12, minWidth: 0 }}>
-              <HoloPanel title="参与认购" en="SUBSCRIBE" right={<Pill tone={product.status === "funding" ? "green" : "mute"}>{statusMeta.label}</Pill>}>
+              <HoloPanel
+                id="subscribe"
+                title="参与认购"
+                en="SUBSCRIBE"
+                right={<Pill tone={product.status === "funding" ? "green" : "mute"}>{statusMeta.label}</Pill>}
+              >
                 {!me ? (
                   <div className={sub.emptyState}>
                     <div style={{ color: "var(--text1)", marginBottom: 6 }}>登录后参与节能托管认购</div>
@@ -352,7 +386,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                     {msg ? (
                       <div className={`${sub.toastBox} ${msg.tone === "ok" ? sub.toastOk : msg.tone === "err" ? sub.toastErr : ""}`}>
                         {msg.text}
-                        {msg.tone === "err" ? (
+                        {msg.tone === "ok" || msg.tone === "err" ? (
                           <Link href="/me" className={holo.textLinkBtn} style={{ marginLeft: 8 }}>
                             查看我的持仓
                           </Link>
@@ -360,17 +394,64 @@ export function HoloHostingDetail({ code }: { code: string }) {
                       </div>
                     ) : null}
 
-                    <button
-                      type="button"
-                      className={`${holo.primaryBtn} ${holo.primaryBtnWide}`}
-                      disabled={!validAmount || subscribe.isPending}
-                      onClick={doSubscribe}
-                    >
-                      {subscribe.isPending ? "提交中…" : `确认认购${validAmount ? ` ${fmtInt(amountNum)} 积分` : ""}`}
-                    </button>
-                    <p className={sub.note}>
-                      提交前请确认份额与期限；认购后份额按项目规则锁定至到期，节能效益按月度考核分享。平台积分不可提现、不可转让。
-                    </p>
+                    {confirmOpen && validAmount ? (
+                      <div className={sub.confirmBox}>
+                        <div className={sub.confirmTitle}>确认认购信息</div>
+                        <div className={sub.summaryBox}>
+                          <div className={sub.summaryRow}>
+                            <span>认购项目</span>
+                            <span>{product.name}</span>
+                          </div>
+                          <div className={sub.summaryRow}>
+                            <span>认购份额</span>
+                            <span className={`${sub.mono}`}>{fmtInt(amountNum)} 积分</span>
+                          </div>
+                          <div className={sub.summaryRow}>
+                            <span>托管期限</span>
+                            <span className={`${sub.mono}`}>{product.termDays} 天</span>
+                          </div>
+                          <div className={sub.summaryRow}>
+                            <span>年效益参考</span>
+                            <span className={`${sub.mono}`}>{product.estimatedAnnualPct}%（不构成收益承诺）</span>
+                          </div>
+                        </div>
+                        <p className={sub.note}>
+                          提交后份额按项目规则锁定至到期，节能效益按月度考核分享；平台积分不可提现、不可转让。
+                        </p>
+                        <div className={sub.actionRow}>
+                          <button
+                            type="button"
+                            className={holo.secondaryBtn}
+                            disabled={subscribe.isPending}
+                            onClick={() => setConfirmOpen(false)}
+                          >
+                            返回修改
+                          </button>
+                          <button
+                            type="button"
+                            className={holo.primaryBtn}
+                            disabled={subscribe.isPending}
+                            onClick={doSubscribe}
+                          >
+                            {subscribe.isPending ? "提交中…" : "确认提交认购"}
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <>
+                        <button
+                          type="button"
+                          className={`${holo.primaryBtn} ${holo.primaryBtnWide}`}
+                          disabled={!validAmount || subscribe.isPending}
+                          onClick={() => setConfirmOpen(true)}
+                        >
+                          {validAmount ? `确认认购 ${fmtInt(amountNum)} 积分` : "确认认购"}
+                        </button>
+                        <p className={sub.note}>
+                          提交前请确认份额与期限；认购后份额按项目规则锁定至到期，节能效益按月度考核分享。平台积分不可提现、不可转让。
+                        </p>
+                      </>
+                    )}
                   </div>
                 )}
               </HoloPanel>

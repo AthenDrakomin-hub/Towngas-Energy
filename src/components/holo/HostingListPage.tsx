@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import holo from "./holo.module.css";
 import sub from "./subpage.module.css";
@@ -34,12 +35,36 @@ function sortProjects(list: HostingCard[]): HostingCard[] {
   return [...list].sort((a, b) => (order[a.status] ?? 9) - (order[b.status] ?? 9) || a.id - b.id);
 }
 
+const STATUS_TABS = [
+  { key: "all", label: "全部" },
+  { key: "funding", label: "募集中" },
+  { key: "running", label: "运行中" },
+  { key: "ended", label: "已到期/终止" },
+] as const;
+
+type StatusTab = (typeof STATUS_TABS)[number]["key"];
+type SortKey = "default" | "annual" | "progress" | "term";
+
 export function HostingListPage() {
   const catalog = useCatalog();
+  const [statusTab, setStatusTab] = useState<StatusTab>("all");
+  const [sortBy, setSortBy] = useState<SortKey>("default");
   const products = sortProjects(catalog.data?.hosting ?? []);
   const funding = products.filter((p) => p.status === "funding").length;
   const raised = products.reduce((sum, p) => sum + (Number(p.raised) || 0), 0);
   const quota = products.reduce((sum, p) => sum + (Number(p.totalQuota) || 0), 0);
+  const visibleProducts = products
+    .filter((p) => {
+      if (statusTab === "all") return true;
+      if (statusTab === "ended") return p.status === "matured" || p.status === "terminated";
+      return p.status === statusTab;
+    })
+    .sort((a, b) => {
+      if (sortBy === "annual") return Number(b.estimatedAnnualPct) - Number(a.estimatedAnnualPct);
+      if (sortBy === "progress") return Number(b.progressBp) - Number(a.progressBp);
+      if (sortBy === "term") return Number(a.termDays) - Number(b.termDays);
+      return 0;
+    });
 
   return (
     <HoloPageShell active="hosting">
@@ -87,8 +112,35 @@ export function HostingListPage() {
       <HoloPanel
         title="托管项目列表"
         en="EMC PROJECTS"
-        right={<Pill tone="cyan">{products.length} 个项目</Pill>}
+        right={<Pill tone="cyan">{visibleProducts.length} / {products.length} 个项目</Pill>}
       >
+        <div className={styles.filterBar}>
+          <div className={styles.filterTabs} role="group" aria-label="项目状态筛选">
+            {STATUS_TABS.map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                className={`${styles.filterTab} ${statusTab === tab.key ? styles.filterTabActive : ""}`}
+                aria-pressed={statusTab === tab.key}
+                onClick={() => setStatusTab(tab.key)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          <select
+            aria-label="项目排序"
+            className={styles.sortSelect}
+            value={sortBy}
+            onChange={(e) => setSortBy(e.target.value as SortKey)}
+          >
+            <option value="default">默认排序</option>
+            <option value="annual">年效益参考最高</option>
+            <option value="progress">募集进度最高</option>
+            <option value="term">托管期限最短</option>
+          </select>
+        </div>
+
         {catalog.isLoading && products.length === 0 ? (
           <SkeletonRows rows={4} />
         ) : catalog.error && products.length === 0 ? (
@@ -101,9 +153,17 @@ export function HostingListPage() {
           </div>
         ) : products.length === 0 ? (
           <div className={styles.emptyState}>暂无节能托管项目，敬请期待。</div>
+        ) : visibleProducts.length === 0 ? (
+          <div className={styles.emptyState}>
+            当前筛选条件下暂无项目。
+            <br />
+            <button type="button" className={holo.textLinkBtn} onClick={() => setStatusTab("all")}>
+              查看全部项目
+            </button>
+          </div>
         ) : (
           <div className={styles.grid}>
-            {products.map((p) => {
+            {visibleProducts.map((p) => {
               const pct = Math.max(2, Math.min(100, (Number(p.progressBp) || 0) / 100));
               return (
                 <Link key={p.id} href={`/invest/hosting/${p.code}`} className={styles.card}>
