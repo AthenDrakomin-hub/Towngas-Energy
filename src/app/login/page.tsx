@@ -352,7 +352,7 @@ export default function LoginPage() {
           </span>
         </div>
         <div className={styles.topMeta}>
-          <a href="/faq"><AppIcon name="book" size={14} />幫助中心</a>
+          <a href="/faq" target="_blank" rel="noreferrer"><AppIcon name="book" size={14} />幫助中心</a>
           <span aria-hidden="true">|</span>
           <a href="/"><AppIcon name="external" size={14} />返回官網</a>
         </div>

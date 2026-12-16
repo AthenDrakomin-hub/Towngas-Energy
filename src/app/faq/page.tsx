@@ -1,64 +1,108 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import styles from "./faq.module.css";
 
-import { HoloPageShell } from "@/components/holo/HoloPageShell";
-import { HoloPanel } from "@/components/holo/ui";
-import sub from "@/components/holo/subpage.module.css";
+export const metadata: Metadata = {
+  title: "幫助中心 · 港華能源",
+  description: "港華能源・零碳智慧園區能源運營平台常見問題與參與說明。",
+};
 
 const QA = [
   {
-    q: "港华能源是做什么的？",
-    a: "港华能源是香港中华煤气集团核心成员、港华智慧能源（01083.HK）可再生能源业务品牌，定位全球领先的「气派」能源互联网聚合服务商。以「零碳智慧工业园区」为核心场景，提供分布式光伏、新型储能、充换电、多能联供等能源基础设施投资、建设与运营，以及能效管理、碳管理、绿电交易、资产托管等智慧增值服务。",
+    q: "港華能源是做什麼的？",
+    a: "港華能源是香港中華煤氣集團核心成員、港華智慧能源（01083.HK）可再生能源業務品牌，定位全球領先的「氣派」能源互聯網聚合服務商。以「零碳智慧工業園區」為核心場景，提供分佈式光伏、新型儲能、充換電、多能聯供等能源基礎設施投資、建設與運營，以及能效管理、碳管理、綠電交易、資產託管等智慧增值服務。",
   },
   {
-    q: "这个平台现在主要做什么？",
-    a: "港华能源·零碳智慧园区能源运营平台围绕两条主线：一是 10 选 5 能源板块竞标，每 5 分钟一期，每期公布 1 个中标板块，可选 1–5 个板块；二是节能托管，面向零碳智慧工业园区与低碳工厂的合同能源管理（EMC）及能源费用托管项目，按计划募集并按月度节能考核分享效益。",
+    q: "這個平台現在主要做什麼？",
+    a: "港華能源・零碳智慧園區能源運營平台圍繞兩條主線：一是 10 選 5 能源板塊競標，每 5 分鐘一期，每期公佈 1 個中標板塊，可選 1–5 個板塊；二是節能託管，面向零碳智慧工業園區與低碳工廠的合同能源管理（EMC）及能源費用託管項目，按計劃募集並按月度節能考核分享效益。",
   },
   {
-    q: "港华能源有哪些业务品牌？",
-    a: "港华能源围绕「光储售碳综」核心赛道布局七星服务：港华绿电（绿电与绿证交易）、港华碳资产（碳盘查、碳信用交易及开发、碳中和认证）、港华数能（零碳科技与数智化能源管理）、港华储能（新型储能投资、建设与运营）、港华综能（虚拟电厂与综合能源服务）、港华建能（工程管理）、港华能科（智慧运维与能效服务）。",
+    q: "港華能源有哪些業務品牌？",
+    a: "港華能源圍繞「光儲售碳綜」核心賽道布局七星服務：港華綠電（綠電與綠證交易）、港華碳資產（碳盤查、碳信用交易及開發、碳中和認證）、港華數能（零碳科技與數智化能源管理）、港華儲能（新型儲能投資、建設與運營）、港華綜能（虛擬電廠與綜合能源服務）、港華建能（工程管理）、港華能科（智慧運維與能效服務）。",
   },
   {
-    q: "10 选 5 怎么参与？",
-    a: "每期 5 分钟，前 4 分钟可提交，最后 30 秒截止。每期每人可提交 1 张竞标单，选择 1–5 个板块，每个板块各占 1 份份额；只要所选板块包含本期唯一中标板块，整单全部板块中标，按选中数量对应倍数结算（选 5 个 ×1.95、4 个 ×2.4375、3 个 ×3.25、2 个 ×4.875、1 个 ×9.75）；若所选板块未包含中标板块，全部参与份额不返还。",
+    q: "10 選 5 怎麼參與？",
+    a: "每期 5 分鐘，前 4 分鐘可提交，最後 30 秒截止。每期每人可提交 1 張競標單，選擇 1–5 個板塊，每個板塊各佔 1 份份額；只要所選板塊包含本期唯一中標板塊，整單全部板塊中標，按選中數量對應倍數結算（選 5 個 ×1.95、4 個 ×2.4375、3 個 ×3.25、2 個 ×4.875、1 個 ×9.75）；若所選板塊未包含中標板塊，全部參與份額不返還。",
   },
   {
-    q: "平台积分是什么？",
-    a: "平台积分仅用于记录园区节能贡献、参与板块竞标与兑换能效权益，不可提现、不可转让、不具货币属性。",
+    q: "平台積分是什麼？",
+    a: "平台積分僅用於記錄園區節能貢獻、參與板塊競標與兌換能效權益，不可提現、不可轉讓、不具貨幣屬性。",
   },
   {
-    q: "积分充值怎么操作？",
-    a: "登录后在「我的持仓 → 充值通道」选择可用通道并完成转账，平台核对后入账积分。",
+    q: "積分充值怎麼操作？",
+    a: "登入後在「我的持倉 → 充值通道」選擇可用通道並完成轉賬，平台核對後入賬積分。",
   },
   {
-    q: "实名认证流程是什么？",
-    a: "登录后在「我的持仓 → 实名认证」提交真实姓名与身份证号，平台校验后进入审核；审核通过或驳回会同步到本页，驳回后可修改重新提交。",
+    q: "實名認證流程是什麼？",
+    a: "登入後在「我的持倉 → 實名認證」提交真實姓名與身份證號，平台校驗後進入審核；審核通過或駁回會同步到本頁，駁回後可修改重新提交。",
   },
   {
-    q: "全球情报会影响竞标结果或托管结算吗？",
-    a: "不会。全球情报仅作为零碳智慧园区能源运营与行业研究背景参考，不参与 10 选 5 竞标结果判定，也不改变节能托管考核结算。",
+    q: "全球情報會影響競標結果或託管結算嗎？",
+    a: "不會。全球情報僅作為零碳智慧園區能源運營與行業研究背景參考，不參與 10 選 5 競標結果判定，也不改變節能託管考核結算。",
   },
 ];
 
 export default function FaqPage() {
   return (
-    <HoloPageShell active="portfolio">
-      <div className={sub.pageHead}>
-        <div>
-          <span className={sub.eyebrow}>HELP CENTER · PLATFORM GUIDE</span>
-          <h1 className={sub.pageTitle}>帮助中心</h1>
-          <p className={sub.pageDesc}>平台参与说明：10 选 5 能源板块竞标与节能托管常见问题。</p>
+    <div className={styles.root}>
+      <header className={styles.topbar}>
+        <Link href="/" className={styles.brand} aria-label="港華能源 官網">
+          <img className={styles.mark} src="/brand/tse/mark-energy.png" alt="" width={62} height={52} />
+          <span className={styles.brandText}>
+            <b>港華能源</b>
+            <i>Towngas Energy</i>
+          </span>
+        </Link>
+        <nav className={styles.topMeta} aria-label="頁面導航">
+          <Link href="/login">返回登入</Link>
+          <span aria-hidden="true">|</span>
+          <Link href="/">返回官網</Link>
+        </nav>
+      </header>
+
+      <main className={styles.main}>
+        <span className={styles.eyebrow}>HELP CENTER · TOWNGAS ENERGY</span>
+        <h1 className={styles.title}>幫助中心</h1>
+        <p className={styles.desc}>港華能源・零碳智慧園區能源運營平台常見問題與參與說明。</p>
+
+        <div className={styles.notice}>
+          <span className={styles.noticeDot} aria-hidden="true" />
+          <span>以下內容涵蓋平台業務、10 選 5 能源板塊競標、節能託管、平台積分與實名認證。</span>
         </div>
-      </div>
-      <HoloPanel title="常见问题" en="FAQ">
-        <div className={sub.profileList}>
-          {QA.map((item) => (
-            <div key={item.q} style={{ padding: "12px 0", borderBottom: "1px dashed rgba(56,189,248,0.12)" }}>
-              <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text1)", marginBottom: 6 }}>{item.q}</div>
-              <div style={{ fontSize: 11.5, lineHeight: 1.75, color: "var(--text2)" }}>{item.a}</div>
-            </div>
+
+        <div className={styles.list}>
+          {QA.map((item, index) => (
+            <details key={item.q} className={styles.item} open={index === 0}>
+              <summary className={styles.summary}>
+                <span>{item.q}</span>
+                <span className={styles.chevron} aria-hidden="true" />
+              </summary>
+              <div className={styles.answer}>
+                <p>{item.a}</p>
+              </div>
+            </details>
           ))}
         </div>
-      </HoloPanel>
-    </HoloPageShell>
+
+        <div className={styles.actions}>
+          <Link href="/login" className={styles.primaryBtn}>
+            登入平台
+          </Link>
+          <Link href="/" className={styles.secondaryBtn}>
+            返回官網
+          </Link>
+        </div>
+      </main>
+
+      <footer className={styles.footer}>
+        <div className={styles.footerInner}>
+          <span>© 2026 Towngas Energy. All Rights Reserved. 港華能源投資有限公司</span>
+          <span className={styles.footerLinks}>
+            <Link href="/terms">用戶協議</Link>
+            <Link href="/privacy">隱私政策</Link>
+          </span>
+        </div>
+      </footer>
+    </div>
   );
 }
