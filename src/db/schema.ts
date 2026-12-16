@@ -830,3 +830,55 @@ export const sectorBets = pgTable(
     uniqueIndex("sector_bets_round_user_sector_uq").on(t.roundId, t.userId, t.sectorKey),
   ],
 );
+
+/** 短信发送记录：用于模拟短信通道的手机号/小时与 IP 配额防护 */
+export const smsSendLogs = pgTable(
+  "sms_send_logs",
+  {
+    id: serial("id").primaryKey(),
+    phone: varchar("phone", { length: 20 }).notNull(),
+    ip: varchar("ip", { length: 64 }).notNull().default("unknown"),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("sms_send_logs_phone_idx").on(t.phone, t.createdAt),
+    index("sms_send_logs_ip_idx").on(t.ip, t.createdAt),
+    index("sms_send_logs_created_idx").on(t.createdAt),
+  ],
+);
+
+/** 客户端在线客服会话：登录用户按 userId 归属，未登录访客按 visitorKey 归属 */
+export const supportConversations = pgTable(
+  "support_conversations",
+  {
+    id: serial("id").primaryKey(),
+    userId: integer("user_id"),
+    visitorKey: varchar("visitor_key", { length: 64 }),
+    // open=待客服回复 / replied=客服已回复 / closed=已关闭
+    status: text("status").notNull().default("open"),
+    lastMessageAt: timestamp("last_message_at", { withTimezone: true }).defaultNow().notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [
+    index("support_conversations_user_idx").on(t.userId),
+    index("support_conversations_visitor_idx").on(t.visitorKey),
+    index("support_conversations_updated_idx").on(t.updatedAt),
+  ],
+);
+
+/** 客服消息 */
+export const supportMessages = pgTable(
+  "support_messages",
+  {
+    id: serial("id").primaryKey(),
+    conversationId: integer("conversation_id").notNull(),
+    // user | support
+    senderRole: text("sender_role").notNull(),
+    senderId: integer("sender_id"),
+    content: text("content").notNull(),
+    readAt: timestamp("read_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (t) => [index("support_messages_conversation_idx").on(t.conversationId, t.createdAt)],
+);

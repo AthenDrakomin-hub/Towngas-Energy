@@ -1,6 +1,6 @@
 import { and, desc, eq, like, or, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { accounts, userPhones, users } from "@/db/schema";
+import { accounts, sessions, userPhones, users } from "@/db/schema";
 import { errorResponse, ok, requireScope, hashPassword } from "@/lib/auth";
 import { writeAdminLog } from "@/lib/admin";
 import { applyLedger } from "@/lib/ledger";
@@ -52,6 +52,7 @@ export async function GET(req: Request) {
         balance: accounts.balance,
         frozen: accounts.frozen,
         phone: sql<string | null>`(select phone from ${userPhones} where ${userPhones.userId} = ${users.id} order by id desc limit 1)`,
+        lastIp: sql<string | null>`(select ip from ${sessions} where ${sessions.userId} = ${users.id} order by created_at desc limit 1)`,
       })
       .from(users)
       .leftJoin(accounts, eq(accounts.userId, users.id))

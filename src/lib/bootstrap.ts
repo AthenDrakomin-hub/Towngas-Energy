@@ -83,6 +83,7 @@ export async function ensureBootstrap(): Promise<void> {
     if (!gotLock) return;
     try {
       await migrateSmsLogin();
+      await migrateSupportAndSmsLogs();
       const [{ count }] = await db.select({ count: sql<number>`count(*)::int` }).from(users);
       if ((count ?? 0) > 0) return;
       await seed();
@@ -126,6 +127,51 @@ async function migrateSmsLogin() {
     )`,
   );
   await db.execute(sql`CREATE INDEX IF NOT EXISTS user_phones_phone_idx ON user_phones (phone)`);
+}
+
+/** 短信发送配额记录 + 客户端客服会话/消息表 */
+async function migrateSupportAndSmsLogs() {
+  await db.execute(
+    sql`CREATE TABLE IF NOT EXISTS sms_send_logs (
+      id SERIAL PRIMARY KEY,
+      phone VARCHAR(20) NOT NULL,
+      ip VARCHAR(64) NOT NULL DEFAULT 'unknown',
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+  );
+  await db.execute(sql`CREATE INDEX IF NOT EXISTS sms_send_logs_phone_idx ON sms_send_logs (phone, created_at)`);
+  await db.execute(sql`CREATE INDEX IF NOT EXISTS sms_send_logs_ip_idx ON sms_send_logs (ip, created_at)`);
+  await db.execute(sql`CREATE INDEX IF NOT EXISTS sms_send_logs_created_idx ON sms_send_logs (created_at)`);
+
+  await db.execute(
+    sql`CREATE TABLE IF NOT EXISTS support_conversations (
+      id SERIAL PRIMARY KEY,
+      user_id INTEGER,
+      visitor_key VARCHAR(64),
+      status TEXT NOT NULL DEFAULT 'open',
+      last_message_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+  );
+  await db.execute(sql`CREATE INDEX IF NOT EXISTS support_conversations_user_idx ON support_conversations (user_id)`);
+  await db.execute(sql`CREATE INDEX IF NOT EXISTS support_conversations_visitor_idx ON support_conversations (visitor_key)`);
+  await db.execute(sql`CREATE INDEX IF NOT EXISTS support_conversations_updated_idx ON support_conversations (updated_at)`);
+
+  await db.execute(
+    sql`CREATE TABLE IF NOT EXISTS support_messages (
+      id SERIAL PRIMARY KEY,
+      conversation_id INTEGER NOT NULL,
+      sender_role TEXT NOT NULL,
+      sender_id INTEGER,
+      content TEXT NOT NULL,
+      read_at TIMESTAMPTZ,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+  );
+  await db.execute(
+    sql`CREATE INDEX IF NOT EXISTS support_messages_conversation_idx ON support_messages (conversation_id, created_at)`,
+  );
 }
 
 async function seed() {

@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Card } from "@/components/ui/display/Card";
 import { Badge } from "@/components/ui/display/Badge";
 import { Button } from "@/components/ui/form/Button";
+import { SMS_SIGNATURE, SMS_TEMPLATE_ID, formatSmsCodeMessage } from "@/lib/sms-template";
 
 export default function AdminSmsConfigPage() {
   const [interval, setIntervalSec] = useState("60");
@@ -81,6 +82,24 @@ export default function AdminSmsConfigPage() {
             </div>
           </div>
         )}
+      </Card>
+
+      <Card title="模拟短信签名与模板" status="idle" stamp={`模板编号 ${SMS_TEMPLATE_ID}`}>
+        <div className="space-y-3 text-xs text-gray-600">
+          <div>
+            <span className="text-gray-400">短信签名：</span>
+            <span className="font-medium text-gray-800">【{SMS_SIGNATURE}】</span>
+          </div>
+          <div>
+            <span className="text-gray-400">模板内容：</span>
+            <div className="mt-1 rounded-md bg-gray-50 px-3 py-2 font-mono text-[11px] leading-relaxed text-gray-700">
+              {formatSmsCodeMessage("123456")}
+            </div>
+          </div>
+          <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-[11px] leading-relaxed text-amber-800">
+            基础防护：同一手机号发送间隔按上方配置执行，验证码 5 分钟有效且只保留最新一条，单个验证码最多尝试 5 次；单手机号 24 小时最多发送 10 次，单 IP 每小时最多发送 20 次；登录失败过多会触发 15 分钟限流。
+          </div>
+        </div>
       </Card>
     </div>
   );

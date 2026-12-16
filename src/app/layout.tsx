@@ -4,6 +4,7 @@ import "./globals.css";
 import { PLATFORM } from "@/lib/constants";
 import { Providers } from "@/components/providers";
 import { PlatformDisclaimer } from "@/components/PlatformDisclaimer";
+import { SupportWidget } from "@/components/SupportWidget";
 
 export const metadata: Metadata = {
   title: `${PLATFORM.fullName}`,
@@ -37,7 +38,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="zh-CN">
       <body className="min-h-screen antialiased">
-        <Providers>{children}</Providers>
+        <Providers>
+          {children}
+          <SupportWidget />
+        </Providers>
         <PlatformDisclaimer />
       </body>
     </html>

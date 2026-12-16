@@ -143,7 +143,16 @@ export const NAMING = {
 export const ROLES = {
   super: { key: "super", name: "管理员", scope: ["*"] },
   admin: { key: "admin", name: "管理员", scope: ["*"] },
+  ops: {
+    key: "ops",
+    name: "运营管理员",
+    scope: ["dashboard", "rounds", "hosting", "users", "support", "points", "content", "logs"],
+  },
+  finance: { key: "finance", name: "财务管理员", scope: ["dashboard", "finance", "points", "logs"] },
+  observer: { key: "observer", name: "观察员", scope: ["dashboard", "logs", "users"] },
+  support: { key: "support", name: "客服", scope: ["dashboard", "support", "users", "logs"] },
   user: { key: "user", name: "普通用户", scope: [] },
+  bot: { key: "bot", name: "机器人", scope: [] },
   system: { key: "system", name: "系统账户", scope: [] },
 } as const;
 

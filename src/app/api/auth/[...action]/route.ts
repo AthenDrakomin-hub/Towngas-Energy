@@ -35,7 +35,7 @@ export async function POST(req: Request, ctx: Ctx) {
     if (action === "sms/send") {
       const body = (await req.json().catch(() => ({}))) as { phone?: string };
       const result = await sendSmsCode(String(body.phone ?? ""), req);
-      return ok(result);
+      return ok(result, { headers: { "Cache-Control": "no-store" } });
     }
 
     if (action === "sms/verify") {
@@ -49,13 +49,18 @@ export async function POST(req: Request, ctx: Ctx) {
       }
       const user = result.user;
       const store = await cookies();
+      const isHttps = (req.headers.get("x-forwarded-proto") ?? "").split(",")[0].trim() === "https";
       store.set(SESSION_COOKIE, result.token, {
         httpOnly: true,
         sameSite: "lax",
         path: "/",
+        secure: isHttps,
         maxAge: 60 * 60 * 24 * 7,
       });
-      return ok({ id: user.id, nickname: user.nickname, role: user.role, username: user.username, phone: user.phone });
+      return ok(
+        { id: user.id, nickname: user.nickname, role: user.role, username: user.username, phone: user.phone },
+        { headers: { "Cache-Control": "no-store" } },
+      );
     }
 
     if (action === "login") {
@@ -96,17 +101,18 @@ export async function POST(req: Request, ctx: Ctx) {
         return Response.json({ ok: false, code: "NO_ADMIN_ACCESS", message: "此帳號無管理後台權限" }, { status: 403 });
       }
       await recordLoginAttempt(ip, username, true, userAgent);
-      const hdrs = await headers();
-      const token = await createSession(user.id, hdrs.get("x-forwarded-for") ?? undefined, hdrs.get("user-agent") ?? undefined);
+      const token = await createSession(user.id, ip, userAgent);
       await db.update(users).set({ lastLoginAt: new Date(), lastSeenAt: new Date() }).where(eq(users.id, user.id));
       const store = await cookies();
+      const isHttps = (req.headers.get("x-forwarded-proto") ?? "").split(",")[0].trim() === "https";
       store.set(SESSION_COOKIE, token, {
         httpOnly: true,
         sameSite: "lax",
         path: "/",
+        secure: isHttps,
         maxAge: 60 * 60 * 24 * 7,
       });
-      await logTerminal("info", "節點", `節點 ${user.username} 接入平台 | 角色=${user.role}`);
+      await logTerminal("info", "節點", `節點 ${user.username} 登入管理後台 | 角色=${user.role} | IP=${ip}`);
       return ok({ id: user.id, nickname: user.nickname, role: user.role, username: user.username });
     }
 

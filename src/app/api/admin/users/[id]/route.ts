@@ -55,6 +55,7 @@ export async function GET(_req: Request, ctx: Ctx) {
         frozen: accounts.frozen,
         lifetimeGrant: accounts.lifetimeGrant,
         phone: sql<string | null>`(select phone from ${userPhones} where ${userPhones.userId} = ${users.id} order by id desc limit 1)`,
+        lastIp: sql<string | null>`(select ip from ${sessions} where ${sessions.userId} = ${users.id} order by created_at desc limit 1)`,
       })
       .from(users)
       .leftJoin(accounts, eq(accounts.userId, users.id))

@@ -7,6 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { LoginSequence } from "@/components/login/LoginSequence";
 import { AppIcon } from "@/components/AppIcon";
 import { LanguageToggle } from "@/components/LanguageProvider";
+import { SMS_SIGNATURE } from "@/lib/sms-template";
 import { safeNextPath } from "@/lib/safe-next";
 import styles from "./login.module.css";
 
@@ -369,7 +370,7 @@ export default function LoginPage() {
           <div className={styles.smsBody}>
             <p className={styles.smsTitle}>新短信 · 驗證碼通知</p>
             <p className={styles.smsText}>
-              【港華能源】您的驗證碼是 <b>{devCode}</b>，5 分鐘內有效，請勿泄露。
+              【{SMS_SIGNATURE}】驗證碼：<b>{devCode}</b>，5 分鐘內有效，用於登入零碳智慧園區能源運營平台，請勿泄露。
             </p>
             <p className={styles.smsMeta}>{maskedPhone || phone} · 剛剛</p>
           </div>

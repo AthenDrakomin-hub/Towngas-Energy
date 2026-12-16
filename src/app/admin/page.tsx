@@ -148,11 +148,13 @@ export default function AdminDashboardPage() {
                 ["/admin/hosting", "项目管理", "hosting"],
                 ["/admin/kyc", "实名认证审核", "kyc"],
                 ["/admin/users", "用户管理", "users"],
+                ["/admin/support", "在线客服", "mail"],
                 ["/admin/points", "积分控制台", "points"],
                 ["/admin/payment-config", "充值通道配置", "payment"],
                 ["/admin/sms-config", "短信配置", "sms"],
                 ["/admin/system-config", "系统配置", "settings"],
                 ["/admin/logs", "管理日志", "logs"],
+                ["/admin/login-logs", "登录日志", "shield"],
               ] as [string, string, IconName][]).map(([href, label, icon]) => (
                 <Link
                   key={href}

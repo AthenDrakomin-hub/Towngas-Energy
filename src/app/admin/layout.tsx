@@ -16,11 +16,13 @@ const NAV: { href: string; label: string; scope: string; icon: IconName; exact?:
   { href: "/admin/hosting", label: "项目管理", scope: "hosting", icon: "hosting" },
   { href: "/admin/kyc", label: "实名审核", scope: "users", icon: "kyc" },
   { href: "/admin/users", label: "用户管理", scope: "users", icon: "users" },
+  { href: "/admin/support", label: "在线客服", scope: "support", icon: "mail" },
   { href: "/admin/points", label: "积分控制台", scope: "points", icon: "points" },
   { href: "/admin/payment-config", label: "充值通道", scope: "finance", icon: "payment" },
   { href: "/admin/sms-config", label: "短信配置", scope: "content", icon: "sms" },
   { href: "/admin/system-config", label: "系统配置", scope: "content", icon: "settings" },
   { href: "/admin/logs", label: "管理日志", scope: "logs", icon: "logs" },
+  { href: "/admin/login-logs", label: "登录日志", scope: "logs", icon: "shield" },
   { href: "/admin/errors", label: "错误日志", scope: "logs", icon: "errors" },
 ];
 
@@ -32,11 +34,13 @@ const PAGE_TITLES: Record<string, string> = {
   "/admin/hosting": "节能托管项目管理",
   "/admin/kyc": "实名认证审核",
   "/admin/users": "用户管理",
+  "/admin/support": "在线客服",
   "/admin/points": "积分控制台",
   "/admin/payment-config": "充值通道配置",
   "/admin/sms-config": "短信配置",
   "/admin/system-config": "系统配置",
   "/admin/logs": "管理日志",
+  "/admin/login-logs": "登录日志",
   "/admin/errors": "错误日志",
 };
 

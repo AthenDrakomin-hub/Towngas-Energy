@@ -31,6 +31,7 @@ type UserRow = {
   balance: number | null;
   frozen: number | null;
   phone: string | null;
+  lastIp: string | null;
 };
 
 type DetailData = {
@@ -42,7 +43,14 @@ type DetailData = {
   recentSectorBets: { id: number; roundCode: string; sectorKey: string; stake: number; status: string; payout: number; createdAt: string }[];
   subscriptions: { id: number; productId: number; amount: number; status: string; lockedUntil: string; createdAt: string }[];
   recentLedger: { id: number; type: string; amount: number; balanceAfter: number | null; remark: string | null; createdAt: string }[];
-  loginSessions: { id: number; createdAt: string; expiresAt: string }[];
+  loginSessions: {
+    id: string;
+    ip: string | null;
+    userAgent: string | null;
+    revokedAt: string | null;
+    createdAt: string;
+    expiresAt: string;
+  }[];
 };
 
 const ROLE_TONE: Record<string, "danger" | "primary" | "success" | "warning" | "mute"> = {
@@ -50,6 +58,8 @@ const ROLE_TONE: Record<string, "danger" | "primary" | "success" | "warning" | "
   admin: "primary",
   ops: "warning",
   finance: "success",
+  support: "primary",
+  observer: "mute",
   user: "mute",
   bot: "mute",
   system: "mute",
@@ -381,7 +391,7 @@ export default function AdminUsersPage() {
         ) : (
           <>
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[1000px] text-left text-xs">
+              <table className="w-full min-w-[1120px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-gray-200 text-gray-400">
                     <th className="py-2 pr-3">ID</th>
@@ -391,6 +401,7 @@ export default function AdminUsersPage() {
                     <th className="py-2 pr-3">实名</th>
                     <th className="py-2 pr-3">状态</th>
                     <th className="py-2 pr-3">注册时间</th>
+                    <th className="py-2 pr-3">最近登录 IP</th>
                     <th className="sticky right-0 z-10 w-[148px] bg-white py-2 pl-2 text-right shadow-[-10px_0_12px_-8px_rgba(15,23,42,0.16)]">操作</th>
                   </tr>
                 </thead>
@@ -426,6 +437,9 @@ export default function AdminUsersPage() {
                           <Badge tone={STATUS_TONE[u.status] ?? "mute"}>{labelOf(USER_STATUS_LABEL, u.status)}</Badge>
                         </td>
                         <td className="whitespace-nowrap py-2 pr-3 text-[11px] text-gray-400">{fmtTime(u.createdAt)}</td>
+                        <td className="whitespace-nowrap py-2 pr-3 font-mono text-[11px] text-gray-600">
+                          {u.lastIp || "—"}
+                        </td>
                         <td className="sticky right-0 z-10 bg-white py-2 pl-2 align-top shadow-[-10px_0_12px_-8px_rgba(15,23,42,0.16)]">
                           <div className="ml-auto flex w-[148px] flex-wrap justify-end gap-1">
                             <button type="button" className="rounded bg-gray-100 px-2 py-1 text-[11px] text-gray-600 hover:bg-gray-200" onClick={() => setDetailId(u.id)}>
@@ -519,6 +533,8 @@ export default function AdminUsersPage() {
                       <div><span className="text-gray-400">积分余额：</span>{fmtInt(u.balance ?? 0)}</div>
                       <div><span className="text-gray-400">实名状态：</span>{KYC_STATUS_TEXT[kyc as KycStatus]} · {u.realName || "—"} {u.idCard ? `/ ${maskIdCard(u.idCard)}` : ""}</div>
                       <div><span className="text-gray-400">注册时间：</span>{fmtTime(u.createdAt)}</div>
+                      <div><span className="text-gray-400">最近登录时间：</span>{fmtTime(u.lastLoginAt)}</div>
+                      <div><span className="text-gray-400">最近登录 IP：</span><span className="font-mono">{u.lastIp || "—"}</span></div>
                       {u.kycReviewNote ? <div className="col-span-2"><span className="text-gray-400">实名备注：</span>{u.kycReviewNote}</div> : null}
                     </div>
                     <div className="grid grid-cols-2 gap-3">
@@ -560,6 +576,43 @@ export default function AdminUsersPage() {
                             ))}
                           </tbody>
                         </table>
+                        </div>
+                      )}
+                    </div>
+                    <div>
+                      <div className="mb-2 font-semibold text-gray-700">最近登录会话</div>
+                      {d.loginSessions.length === 0 ? (
+                        <div className="text-gray-400">暂无登录会话</div>
+                      ) : (
+                        <div className="overflow-x-auto">
+                          <table className="w-full min-w-[520px] text-left">
+                            <thead className="text-gray-400">
+                              <tr>
+                                <th className="py-1">登录时间</th>
+                                <th>IP 地址</th>
+                                <th>设备</th>
+                                <th>状态</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {d.loginSessions.map((s) => {
+                                const expired = new Date(s.expiresAt).getTime() <= Date.now();
+                                const state = s.revokedAt ? "已退出" : expired ? "已过期" : "有效";
+                                return (
+                                  <tr key={s.id} className="border-t border-gray-100">
+                                    <td className="py-1 whitespace-nowrap">{fmtTime(s.createdAt)}</td>
+                                    <td className="py-1 font-mono text-[11px]">{s.ip || "—"}</td>
+                                    <td className="max-w-[220px] truncate py-1 text-[11px] text-gray-500" title={s.userAgent ?? ""}>
+                                      {s.userAgent || "—"}
+                                    </td>
+                                    <td className="py-1 whitespace-nowrap">
+                                      <Badge tone={state === "有效" ? "success" : "mute"}>{state}</Badge>
+                                    </td>
+                                  </tr>
+                                );
+                              })}
+                            </tbody>
+                          </table>
                         </div>
                       )}
                     </div>

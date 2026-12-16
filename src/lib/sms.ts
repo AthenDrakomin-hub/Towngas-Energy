@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomInt } from "node:crypto";
-import { and, eq, gte, lt } from "drizzle-orm";
+import { and, eq, gte, lt, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { userPhones, smsCodes, smsThrottle, users } from "@/db/schema";
+import { userPhones, smsCodes, smsSendLogs, smsThrottle, users } from "@/db/schema";
 import { checkLoginRateLimit, getClientIp, createSession, hashPassword, recordLoginAttempt } from "./auth";
 import { ensureBootstrap } from "./bootstrap";
 import { getConfig } from "./config";
@@ -39,6 +39,9 @@ export interface SendSmsCodeResult {
 const CODE_TTL_SECONDS = 300;
 const DEFAULT_INTERVAL_SEC = 60;
 const MAX_ATTEMPTS = 5;
+/** 模拟短信通道基础防护：单手机号 24 小时最多 10 次，单 IP 每小时最多 20 次 */
+const MAX_SENDS_PER_PHONE_DAY = 10;
+const MAX_SENDS_PER_IP_HOUR = 20;
 
 async function smsIntervalSec(): Promise<number> {
   try {
@@ -68,34 +71,61 @@ function hashCode(code: string, phone: string): string {
 }
 
 async function cleanupExpiredCodes() {
-  await db.delete(smsCodes).where(lt(smsCodes.expiresAt, new Date()));
+  const now = new Date();
+  await db.delete(smsCodes).where(lt(smsCodes.expiresAt, now));
+  const staleBefore = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000);
+  await db.delete(smsSendLogs).where(lt(smsSendLogs.createdAt, staleBefore));
 }
 
-async function acquireThrottle(phone: string): Promise<boolean> {
-  await db
-    .insert(smsThrottle)
-    .values({ phone, sentAt: new Date() })
-    .onConflictDoUpdate({
-      target: smsThrottle.phone,
-      set: { sentAt: new Date() },
-    });
-  return true;
-}
-
-async function throttleAllowed(phone: string, intervalSec: number): Promise<{ allowed: boolean; retryInSec: number }> {
+/** 原子占用发送节流：并发请求下也只允许一个成功 */
+async function acquireThrottle(
+  phone: string,
+  intervalSec: number,
+): Promise<{ allowed: boolean; retryInSec: number }> {
+  const res = await db.execute<{ phone: string }>(sql`
+    INSERT INTO sms_throttle (phone, sent_at)
+    VALUES (${phone}, NOW())
+    ON CONFLICT (phone) DO UPDATE SET sent_at = NOW()
+    WHERE sms_throttle.sent_at <= NOW() - (${intervalSec} * INTERVAL '1 second')
+    RETURNING phone
+  `);
+  if ((res.rows?.length ?? 0) > 0) return { allowed: true, retryInSec: 0 };
   const rows = await db.select().from(smsThrottle).where(eq(smsThrottle.phone, phone)).limit(1);
   const row = rows[0];
-  if (!row) return { allowed: true, retryInSec: 0 };
-  const elapsed = (Date.now() - row.sentAt.getTime()) / 1000;
-  if (elapsed >= intervalSec) return { allowed: true, retryInSec: 0 };
-  return { allowed: false, retryInSec: Math.ceil(intervalSec - elapsed) };
+  const elapsed = row ? (Date.now() - row.sentAt.getTime()) / 1000 : intervalSec;
+  return { allowed: false, retryInSec: Math.max(1, Math.ceil(intervalSec - elapsed)) };
 }
 
-async function sendSms(phone: string, code: string): Promise<SmsSendResult> {
+async function sendQuotaAllowed(
+  phone: string,
+  ip: string,
+): Promise<{ allowed: boolean; message?: string }> {
+  const now = Date.now();
+  const dayAgo = new Date(now - 24 * 60 * 60 * 1000);
+  const hourAgo = new Date(now - 60 * 60 * 1000);
+  const [phoneCount] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(smsSendLogs)
+    .where(and(eq(smsSendLogs.phone, phone), gte(smsSendLogs.createdAt, dayAgo)));
+  if ((phoneCount?.n ?? 0) >= MAX_SENDS_PER_PHONE_DAY) {
+    return { allowed: false, message: "该手机号今日验证码发送次数已达上限，请明日再试" };
+  }
+  const [ipCount] = await db
+    .select({ n: sql<number>`count(*)::int` })
+    .from(smsSendLogs)
+    .where(and(eq(smsSendLogs.ip, ip), gte(smsSendLogs.createdAt, hourAgo)));
+  if ((ipCount?.n ?? 0) >= MAX_SENDS_PER_IP_HOUR) {
+    return { allowed: false, message: "当前网络验证码请求过于频繁，请稍后再试" };
+  }
+  return { allowed: true };
+}
+
+async function sendSms(phone: string): Promise<SmsSendResult> {
   try {
     const provider = "mock" as SmsProvider;
     if (provider === "mock") {
-      logTerminal("info", "短信", `[SMS][mock] ${maskPhone(phone)} → ${code}（${CODE_TTL_SECONDS / 60} 分钟有效）`).catch(() => {});
+      // 不在服务端日志写入完整验证码，避免日志查看者直接复用验证码
+      logTerminal("info", "短信", `[SMS][mock] ${maskPhone(phone)} 验证码已生成（${CODE_TTL_SECONDS / 60} 分钟有效）`).catch(() => {});
       return { provider, ok: true };
     }
     return { provider, ok: false, detail: "unknown provider" };
@@ -114,20 +144,24 @@ export async function sendSmsCode(rawPhone: string, req?: Request): Promise<Send
     return { sent: false, expiresIn: 0, intervalSec, message: "手机号格式不正确" };
   }
 
-  const throttle = await throttleAllowed(phone, intervalSec);
-  if (!throttle.allowed) {
-    return { sent: false, expiresIn: 0, intervalSec, message: `发送过于频繁，请 ${throttle.retryInSec} 秒后重试` };
-  }
-
   const ip = req ? getClientIp(req) : "unknown";
   const rate = await checkLoginRateLimit(ip, phone);
   if (rate.blocked) {
     return { sent: false, expiresIn: 0, intervalSec, message: "当前网络发送失败次数过多，请稍后再试" };
   }
 
-  const code = String(randomInt(100000, 999999));
-  await acquireThrottle(phone);
   await cleanupExpiredCodes();
+  const quota = await sendQuotaAllowed(phone, ip);
+  if (!quota.allowed) {
+    return { sent: false, expiresIn: 0, intervalSec, message: quota.message };
+  }
+
+  const throttle = await acquireThrottle(phone, intervalSec);
+  if (!throttle.allowed) {
+    return { sent: false, expiresIn: 0, intervalSec, message: `发送过于频繁，请 ${throttle.retryInSec} 秒后重试` };
+  }
+
+  const code = String(randomInt(100000, 999999));
 
   // 同一手机号只保留最新一条有效验证码
   await db.delete(smsCodes).where(and(eq(smsCodes.phone, phone), gte(smsCodes.expiresAt, new Date())));
@@ -138,9 +172,14 @@ export async function sendSmsCode(rawPhone: string, req?: Request): Promise<Send
     expiresAt: new Date(Date.now() + CODE_TTL_SECONDS * 1000),
   });
 
-  const result = await sendSms(phone, code);
+  const result = await sendSms(phone);
   if (!result.ok) {
     return { sent: false, expiresIn: 0, intervalSec, message: "短信发送失败，请稍后重试" };
+  }
+  try {
+    await db.insert(smsSendLogs).values({ phone, ip });
+  } catch {
+    /* 发送记录失败不阻断验证码下发 */
   }
 
   return { sent: true, expiresIn: CODE_TTL_SECONDS, intervalSec, devCode: code };
@@ -166,6 +205,11 @@ export async function verifySmsLogin(
 
   const ip = req ? getClientIp(req) : "unknown";
   const userAgent = req?.headers.get("user-agent") ?? undefined;
+
+  const rate = await checkLoginRateLimit(ip, phone);
+  if (rate.blocked) {
+    return { ok: false, code: "RATE_LIMITED", message: "验证失败次数过多，请 15 分钟后再试" };
+  }
 
   const rows = await db.select().from(smsCodes).where(and(eq(smsCodes.phone, phone), gte(smsCodes.expiresAt, new Date())));
   const record = rows[rows.length - 1];
@@ -233,7 +277,7 @@ export async function verifySmsLogin(
       amount: cfg.newPlayerGrant,
       type: "grant",
       refId: "sms-register:grant",
-      remark: "手机号注册初始碳积分",
+      remark: "手机号注册初始平台积分",
     });
     await logTerminal("info", "节点", `手机号 ${maskPhone(phone)} 完成注册 | 初始积分=${cfg.newPlayerGrant}`).catch(() => {});
   } else if (user.status === "banned") {
@@ -245,8 +289,7 @@ export async function verifySmsLogin(
   await recordLoginAttempt(ip, phone, true, userAgent);
   await db.update(users).set({ lastLoginAt: new Date(), lastSeenAt: new Date() }).where(eq(users.id, user.id));
 
-  const hdrs = req ? { get: (n: string) => req.headers.get(n) ?? null } : undefined;
-  const token = await createSession(user.id, hdrs?.get("x-forwarded-for") ?? undefined, hdrs?.get("user-agent") ?? undefined);
+  const token = await createSession(user.id, ip, userAgent);
   return {
     ok: true,
     token,

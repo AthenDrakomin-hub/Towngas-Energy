@@ -206,11 +206,18 @@ export async function cleanupOldLoginAttempts() {
   await db.delete(loginAttempts).where(sql`${loginAttempts.createdAt} < ${cutoff}`);
 }
 
-/** 从请求中获取客户端 IP */
+/** 从请求中获取客户端 IP：优先 nginx 设置的 X-Real-IP，避免伪造 X-Forwarded-For */
 export function getClientIp(req: Request): string {
-  const forwarded = req.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  const realIp = req.headers.get("x-real-ip");
+  const realIp = req.headers.get("x-real-ip")?.trim();
   if (realIp) return realIp;
+  const forwarded = req.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const parts = forwarded
+      .split(",")
+      .map((part) => part.trim())
+      .filter(Boolean);
+    // 反向代理会把自己观察到的客户端地址追加在末尾
+    if (parts.length) return parts[parts.length - 1];
+  }
   return "unknown";
 }
