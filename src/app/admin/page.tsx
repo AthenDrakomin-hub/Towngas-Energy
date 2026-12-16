@@ -145,7 +145,6 @@ export default function AdminDashboardPage() {
             <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-4">
               {([
                 ["/admin/sector", "10选5 控盘", "target"],
-                ["/admin/sector-history", "历史中标与趋势", "trend"],
                 ["/admin/hosting", "项目管理", "hosting"],
                 ["/admin/kyc", "实名认证审核", "kyc"],
                 ["/admin/users", "用户管理", "users"],

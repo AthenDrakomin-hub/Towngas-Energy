@@ -236,6 +236,22 @@
   align-items: center;
 }
 
+.selectControl {
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 5px;
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  background: rgba(11, 30, 56, 0.65);
+  color: var(--text1);
+  font-family: inherit;
+  font-size: 11px;
+  outline: none;
+}
+
+.selectControl:focus {
+  border-color: var(--cyan);
+}
+
 /* ── 通用卡片 / 表格 ─────────────────────────────── */
 .statGrid {
   display: grid;

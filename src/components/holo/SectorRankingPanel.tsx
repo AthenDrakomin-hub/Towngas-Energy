@@ -1,6 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import s from "./holo.module.css";
+import { AppIcon } from "@/components/AppIcon";
 import { HoloPanel, PHASE_TEXT, PHASE_TONE, Pill, SkeletonRows } from "./ui";
 import { fmtCountdown, useServerCountdown } from "@/components/invest/useCountdown";
 import { useIntel } from "@/components/invest/world-intel-context";
@@ -166,6 +168,12 @@ export function SectorRankingPanel({
           </span>
         ) : null}
       </div>
+
+      <Link href="/history" className={s.rankHistoryLink}>
+        <AppIcon name="history" size={12} />
+        历史指标 · 中标频次与滚动趋势
+        <AppIcon name="arrowRight" size={12} />
+      </Link>
     </HoloPanel>
   );
 }

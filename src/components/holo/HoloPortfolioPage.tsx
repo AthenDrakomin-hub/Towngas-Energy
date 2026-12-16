@@ -578,6 +578,13 @@ export function HoloPortfolioPage() {
               </span>
               <span className={sub.quickCardSub}>按发行计划逐日推进 · 查看项目详情</span>
             </Link>
+            <Link href="/history" className={sub.quickCard}>
+              <span className={sub.quickCardTitle}>
+                <span className={sub.quickCardIcon}><AppIcon name="history" size={15} /></span>
+                历史指标
+              </span>
+              <span className={sub.quickCardSub}>10 选 5 历史中标 · 频次与滚动趋势</span>
+            </Link>
             <Link href="/kyc" className={sub.quickCard}>
               <span className={sub.quickCardTitle}>
                 <span className={sub.quickCardIcon}><AppIcon name="kyc" size={15} /></span>
