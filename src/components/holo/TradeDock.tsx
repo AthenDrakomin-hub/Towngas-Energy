@@ -163,7 +163,7 @@ export function TradeDock({
   useEffect(() => {
     if (confirmOpen && phase && phase !== "betting") {
       setConfirmOpen(false);
-      if (!submit.isPending) showToast("本期已封盘，确认弹窗已关闭", "warning");
+      if (!submit.isPending) showToast("本期已截止，确认弹窗已关闭", "warning");
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [confirmOpen, phase]);
@@ -173,10 +173,10 @@ export function TradeDock({
   const primaryContent = (() => {
     if (authLoading) return { label: "读取账户中…", mode: "disabled" as const };
     if (!loggedIn) return { label: "登录后参与竞标", mode: "login" as const };
-    if (!snapshot) return { label: loading ? "读取本期快照…" : "本期暂未开盘", mode: "disabled" as const };
+    if (!snapshot) return { label: loading ? "读取本期数据…" : "本期暂未开始", mode: "disabled" as const };
     if (!betting) {
       return {
-        label: phase === "settled" ? "本期已结算 · 等待下一期" : "本期已封盘 · 等待结果公布",
+        label: phase === "settled" ? "本期已结算 · 等待下一期" : "本期已截止 · 等待结果公布",
         mode: "disabled" as const,
       };
     }
@@ -236,7 +236,7 @@ export function TradeDock({
       </div>
 
       <p className={s.tradeNote}>
-        10 选 5 · 每 5 分钟一期：每期从光伏、储能、充换电等 10 个能源业务板块中开出 1 个中标板块；所选含中标板块即整单中标，选中越少倍数越高（当前{pickCount > 0 ? `选 ${pickCount} 个 · ×${ticketOdds}` : "可选 1–5 个"}）。
+        10 选 5 · 每 5 分钟一期：每期从光伏、储能、充换电等 10 个能源业务板块中公布 1 个中标板块；所选板块包含该中标板块即整单中标，选中板块越少，激励倍数越高（当前{pickCount > 0 ? `选 ${pickCount} 个 · ×${ticketOdds}` : "可选 1–5 个"}）。
       </p>
 
       <div className={s.stakeBlock}>
@@ -308,7 +308,7 @@ export function TradeDock({
           <b className="num">{fmtInt(totalStake)} 积分</b>
         </div>
         <div className={s.tradeSummaryRow}>
-          <span>全部中标预计激励</span>
+          <span>整单中标预计激励</span>
           <b className={`num ${s.txtUp}`}>
             {pickCount > 0 ? `${fmtInt(winReturn)} 积分（×${ticketOdds}）` : "选择板块后显示"}
           </b>
@@ -332,7 +332,7 @@ export function TradeDock({
 
       {error && !snapshot ? (
         <div className={s.tradeInlineError}>
-          本期快照读取失败
+          本期数据读取失败
           <button type="button" className={s.textLinkBtn} onClick={onRetry}>
             重试
           </button>
@@ -340,14 +340,14 @@ export function TradeDock({
       ) : null}
       {error && snapshot ? (
         <div className={s.tradeInlineError}>
-          快照刷新失败，当前显示上次数据
+          数据刷新失败，当前显示上次数据
           <button type="button" className={s.textLinkBtn} onClick={onRetry}>
             重试
           </button>
         </div>
       ) : null}
 
-      <p className={s.tradeFoot}>提交前确认 · 截止后不可修改 · 结算以平台口径为准</p>
+      <p className={s.tradeFoot}>提交前确认 · 截止后不可修改 · 结算以平台规则为准</p>
 
       {confirmOpen && typeof document !== "undefined"
         ? createPortal(
@@ -393,12 +393,12 @@ export function TradeDock({
                     <b className="num">{fmtInt(totalStake)} 积分</b>
                   </div>
                   <div>
-                    <span>全部中标预计激励</span>
+                    <span>整单中标预计激励</span>
                     <b className={`num ${s.txtUp}`}>{fmtInt(winReturn)} 积分</b>
                   </div>
                 </div>
                 <p className={s.modalNote}>
-                  每期只开出 1 个中标板块；若该板块不在所选范围内，全部参与份额不予返还。提交后本期截止前不可撤销。
+                  每期仅公布 1 个中标板块；若所选板块未包含该板块，全部参与份额不予返还。提交后本期截止前不可撤销。
                 </p>
                 <div className={s.modalActions}>
                   <button
@@ -416,14 +416,14 @@ export function TradeDock({
                     disabled={submit.isPending || !betting || !canSubmit}
                     onClick={() => {
                       if (!betting) {
-                        showToast("本期已封盘，停止提交", "warning");
+                        showToast("本期已截止，停止提交", "warning");
                         setConfirmOpen(false);
                         return;
                       }
                       submit.mutate();
                     }}
                   >
-                    {submit.isPending ? "提交中…" : !betting ? "本期已封盘" : `确认提交 ${selected.length} 个板块`}
+                    {submit.isPending ? "提交中…" : !betting ? "本期已截止" : `确认提交 ${selected.length} 个板块`}
                   </button>
                 </div>
               </div>

@@ -35,7 +35,7 @@ export function BottomDock({
   });
   const tickerText =
     items.length > 0 ? `情报 → 决策｜${items.join("　·　")}` : "情报 → 决策｜当前无显著情报影响";
-  const prefix = source === "static" ? "【静态兜底】" : "";
+  const prefix = source === "static" ? "【情报参考】" : "";
 
   return (
     <footer className={s.bottomDock}>
@@ -70,7 +70,7 @@ export function BottomDock({
       </Link>
 
       <p className={s.dockDisclaimer}>
-        情报仅作背景参考，不构成投资建议或收益承诺 · 结算以平台规则为准
+        情报仅作背景参考，不构成任何决策建议 · 结算以平台规则为准
         <span className={s.dockTime}>{generatedAt ? `更新 ${updatedLabel}` : "等待情报同步"}</span>
       </p>
     </footer>

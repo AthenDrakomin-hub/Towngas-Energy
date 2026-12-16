@@ -110,7 +110,7 @@ export function IndexMarketPanel({
       </div>
 
       <p className={s.panelFoot}>
-        口径：EEI 来自 car_results 采集 · 小卡为情报统计 · 缺失显示「—」
+        综合能源指数来自平台能源数据采集 · 小卡为情报统计 · 暂无数据显示「—」
         {error && index ? (
           <>
             {" · "}

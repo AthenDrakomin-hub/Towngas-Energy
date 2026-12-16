@@ -76,7 +76,7 @@ export function BrandLanding() {
   const { data } = useSession();
   const me = data?.data ?? null;
   const platformHref = me ? "/signal" : "/login?next=%2Fsignal";
-  const platformLabel = me ? "進入能源運營艙" : "登入 / 註冊";
+  const platformLabel = me ? "進入運營平台" : "登入 / 註冊";
 
   const reduce = useReducedMotion();
   const [solid, setSolid] = useState(false);

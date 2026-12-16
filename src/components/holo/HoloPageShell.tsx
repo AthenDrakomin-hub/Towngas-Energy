@@ -54,14 +54,14 @@ export function HoloPageShell({
           <img src="/brand/tse/towngas-energy-white.png" alt="港华能源 Towngas Energy" className={`${holo.logo} ${sub.logo}`} />
           <span className={`${holo.brandDivider} ${sub.brandDivider}`} aria-hidden />
           <span className={holo.brandText}>
-            <span className={`${holo.brandTitle} ${sub.brandTitle}`}>港华能源 · 零碳智慧园区全息运营舱</span>
+            <span className={`${holo.brandTitle} ${sub.brandTitle}`}>港华能源 · 零碳智慧园区能源运营平台</span>
             <span className={`${holo.brandSub} ${sub.brandSub}`}>
-              TOWNGAS ENERGY · ZERO-CARBON PARK HOLO-DECK
+              TOWNGAS ENERGY · ZERO-CARBON PARK OPERATIONS
             </span>
           </span>
         </Link>
 
-        <nav className={`${holo.topNav} ${sub.topNav}`} aria-label="全息舱导航">
+        <nav className={`${holo.topNav} ${sub.topNav}`} aria-label="平台导航">
           {HOLO_NAV.map((item) => (
             <Link
               key={item.key}
@@ -75,9 +75,9 @@ export function HoloPageShell({
         </nav>
 
         <div className={`${holo.topMeta} ${sub.topMeta}`}>
-          <span className={`${holo.statusItem} ${sub.hideSm}`} title="全息舱服务运行中">
+          <span className={holo.statusItem} title="平台服务运行中">
             <i className={`${holo.statusDot} ${holo.dotGreen}`} aria-hidden />
-            <span className={holo.statusText}>全息舱在线</span>
+            <span className={holo.statusText}>平台运行中</span>
           </span>
           <span className={`${holo.clock} ${holo.statusText} ${sub.hideSm}`}>{clock}</span>
           {authLoading ? (
@@ -102,7 +102,7 @@ export function HoloPageShell({
         </div>
       </header>
 
-      <nav className={sub.mobileNav} aria-label="全息舱快捷导航">
+      <nav className={sub.mobileNav} aria-label="平台快捷导航">
         {HOLO_NAV.map((item) => (
           <Link
             key={item.key}
@@ -120,7 +120,7 @@ export function HoloPageShell({
 
       <footer className={sub.subFooter}>
         <span>{PLATFORM.disclaimer}</span>
-        <span>港华能源 · 零碳智慧园区全息运营舱</span>
+        <span>港华能源 · 零碳智慧园区能源运营平台</span>
       </footer>
     </div>
   );

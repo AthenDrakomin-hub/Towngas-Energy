@@ -6,7 +6,7 @@ export type HoloNavLinkKey = "overview" | "sector" | "hosting" | "world" | "port
 export type HoloDeckView = "overview" | "sector";
 
 export const HOLO_NAV: { key: HoloNavLinkKey; label: string; href: string; icon: IconName }[] = [
-  { key: "overview", label: "投资总览", href: "/signal", icon: "overview" },
+  { key: "overview", label: "运营总览", href: "/signal", icon: "overview" },
   { key: "sector", label: "板块竞标", href: "/signal?view=sector", icon: "target" },
   { key: "hosting", label: "节能托管", href: "/invest/hosting", icon: "leaf" },
   { key: "world", label: "全球情报", href: "/world", icon: "globe" },

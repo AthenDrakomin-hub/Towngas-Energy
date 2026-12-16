@@ -74,6 +74,7 @@ const KYC_TONE: Record<KycStatus, "cyan" | "amber" | "green" | "red"> = {
 };
 
 const LEDGER_TYPE_TEXT: Record<string, string> = {
+  grant: "积分发放",
   bet: "竞标参与",
   payout: "竞标激励",
   refund: "份额退回",
@@ -81,6 +82,7 @@ const LEDGER_TYPE_TEXT: Record<string, string> = {
   deposit: "积分入账",
   withdraw: "积分转出",
   hosting_subscribe: "托管认购",
+  hosting_refund: "托管认购退回",
   hosting_yield: "节能效益分享",
   hosting_principal: "托管本金返还",
   signin: "签到奖励",
@@ -88,6 +90,15 @@ const LEDGER_TYPE_TEXT: Record<string, string> = {
   invite: "邀请奖励",
   adjust: "平台调整",
 };
+
+function clientLedgerRemark(type: string, remark: string | null | undefined) {
+  const text = (remark ?? "").trim().replace(/碳积分/g, "平台积分");
+  if (!text) return LEDGER_TYPE_TEXT[type] ?? "积分变动";
+  if (/后台|管理端|管理员|平台管理员|测试|模拟|mock|admin/i.test(text)) {
+    return LEDGER_TYPE_TEXT[type] ?? "积分变动";
+  }
+  return text;
+}
 
 const BET_STATUS: Record<string, { label: string; cls: string }> = {
   open: { label: "待公布", cls: sub.tagGold },
@@ -172,7 +183,7 @@ export function HoloPortfolioPage() {
     <HoloPageShell active="portfolio">
       <div className={sub.pageHead}>
         <div>
-          <span className={sub.eyebrow}>MY PORTFOLIO · HOLOGRAPHIC DESK</span>
+          <span className={sub.eyebrow}>MY ACCOUNT · ENERGY OPERATIONS</span>
           <h1 className={sub.pageTitle}>我的持仓</h1>
           <p className={sub.pageDesc}>
             港华能源 10 选 5 能源板块竞标记录（每期 1 个中标结果，可选 1–5 个板块）、零碳智慧工业园区节能托管项目权益与积分流水集中展示。
@@ -181,7 +192,7 @@ export function HoloPortfolioPage() {
         <div className={sub.headActions}>
           <Link href="/signal" className={holo.secondaryBtn}>
             <AppIcon name="arrowLeft" size={14} />
-            返回全息舱
+            返回运营总览
           </Link>
           <Link href="/world" className={holo.secondaryBtn}>
             <AppIcon name="globe" size={14} />
@@ -198,7 +209,7 @@ export function HoloPortfolioPage() {
         <HoloPanel title="登录后查看持仓" en="LOGIN REQUIRED">
           <div className={sub.emptyState}>
             <div style={{ fontSize: 13, color: "var(--text1)", marginBottom: 6 }}>尚未登录，登录后可查看积分、竞标记录与节能托管权益</div>
-            <div style={{ marginBottom: 14 }}>未登录也可浏览全息舱与全球情报</div>
+            <div style={{ marginBottom: 14 }}>未登录也可浏览运营总览与全球情报</div>
             <Link href="/login?next=%2Fme" className={holo.primaryBtn}>
               登录 / 注册
             </Link>
@@ -458,9 +469,9 @@ export function HoloPortfolioPage() {
                           <td className={`${sub.r} ${sub.mono}`}>
                             {typeof row.balanceAfter === "number" ? fmtInt(row.balanceAfter) : "—"}
                           </td>
-                          <td className={sub.muted} title={row.remark ?? ""}>
-                            {(row.remark ?? "—").slice(0, 26)}
-                            {(row.remark ?? "").length > 26 ? "…" : ""}
+                          <td className={sub.muted} title={clientLedgerRemark(row.type, row.remark)}>
+                            {clientLedgerRemark(row.type, row.remark).slice(0, 26)}
+                            {clientLedgerRemark(row.type, row.remark).length > 26 ? "…" : ""}
                           </td>
                         </tr>
                       ))}
@@ -508,7 +519,7 @@ export function HoloPortfolioPage() {
               {channelsQ.isLoading ? (
                 <div className={sub.emptyState}>正在读取充值通道…</div>
               ) : channels.length === 0 ? (
-                <div className={sub.emptyState}>管理员尚未配置充值通道，请联系平台运营人员。</div>
+                <div className={sub.emptyState}>充值通道暂未开放，请稍后再试。</div>
               ) : (
                 <>
                   <div className={`${sub.scrollArea}`} style={{ maxHeight: 280 }}>
@@ -549,7 +560,7 @@ export function HoloPortfolioPage() {
                     ))}
                   </div>
                   <p className={sub.note} style={{ marginTop: 8 }}>
-                    充值通道由平台运营配置展示；按通道信息完成转账后，由平台运营核对并入账积分。
+                    选择充值通道并完成转账后，平台核对后入账积分。
                   </p>
                 </>
               )}
@@ -560,9 +571,9 @@ export function HoloPortfolioPage() {
             <Link href="/signal?view=sector" className={sub.quickCard}>
               <span className={sub.quickCardTitle}>
                 <span className={sub.quickCardIcon}><AppIcon name="target" size={15} /></span>
-                10 选 5 行动台
+                10 选 5 竞标
               </span>
-              <span className={sub.quickCardSub}>5 分钟一期 · 每期开出 1 个中标板块</span>
+              <span className={sub.quickCardSub}>5 分钟一期 · 每期公布 1 个中标板块</span>
             </Link>
             <Link href="/world" className={sub.quickCard}>
               <span className={sub.quickCardTitle}>
@@ -576,7 +587,7 @@ export function HoloPortfolioPage() {
                 <span className={sub.quickCardIcon}><AppIcon name="leaf" size={15} /></span>
                 节能托管项目
               </span>
-              <span className={sub.quickCardSub}>按发行计划逐日推进 · 查看项目详情</span>
+              <span className={sub.quickCardSub}>按计划逐日推进 · 查看项目详情</span>
             </Link>
             <Link href="/history" className={sub.quickCard}>
               <span className={sub.quickCardTitle}>

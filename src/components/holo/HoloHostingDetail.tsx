@@ -90,10 +90,10 @@ export function HoloHostingDetail({ code }: { code: string }) {
     <HoloPageShell active="hosting">
       <div className={sub.pageHead}>
         <div>
-          <span className={sub.eyebrow}>ENERGY HOSTING · HOLOGRAPHIC DESK</span>
+          <span className={sub.eyebrow}>ENERGY HOSTING · EMC PROJECTS</span>
           <h1 className={sub.pageTitle}>节能托管</h1>
           <p className={sub.pageDesc}>
-            面向零碳智慧工业园区与低碳工厂的合同能源管理（EMC）及能源费用托管项目：按发行计划逐日推进募集，真实认购同步叠加；到期按规则返还认购本金，节能效益按月度考核分享。
+            面向零碳智慧工业园区与低碳工厂的合同能源管理（EMC）及能源费用托管项目：按计划逐日推进募集，到期按规则返还认购本金，节能效益按月度考核分享。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -163,9 +163,9 @@ export function HoloHostingDetail({ code }: { code: string }) {
                   <div className={sub.statSub}>到期按规则返还认购本金</div>
                 </div>
                 <div className={sub.statCard}>
-                  <div className={sub.statLabel}>测算年化</div>
+                  <div className={sub.statLabel}>年效益参考</div>
                   <div className={`${sub.statValue} num ${sub.up}`}>{product.estimatedAnnualPct}%</div>
-                  <div className={sub.statSub}>按目标满额达成测算 · 非收益承诺</div>
+                  <div className={sub.statSub}>按目标节能率与分享比例测算 · 不构成收益承诺</div>
                 </div>
               </div>
             </div>
@@ -203,7 +203,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                     </div>
                   </div>
                   <p className={sub.note}>
-                    项目募集按发行计划逐日推进，真实认购同步叠加，募集满额后自动转入运行；实际进度以项目页公示为准。
+                    项目按计划逐日推进募集，募集满额后转入运行；实际进度以项目页公示为准。
                   </p>
                 </div>
               </HoloPanel>

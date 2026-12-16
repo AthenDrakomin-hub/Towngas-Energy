@@ -73,9 +73,9 @@ export function NodeCallout({
         else break;
       }
       if (added > 0) {
-        showToast(`已将 ${added} 个相关板块加入行动台`, "success");
+        showToast(`已将 ${added} 个相关板块加入竞标台`, "success");
       } else if (relatedKeys.every((x) => selectedSectorKeys.includes(x.key))) {
-        showToast("相关板块已在行动台选中", "info");
+        showToast("相关板块已在竞标台选中", "info");
       } else {
         showToast(`每期最多选 ${maxPicks} 个板块，已满`, "warning");
       }
@@ -152,7 +152,7 @@ export function NodeCallout({
             </button>
           ) : null}
           <button type="button" className={s.ghostBtn} onClick={goDock}>
-            在行动台查看
+            在竞标台查看
           </button>
           <Link href="/world" className={s.ghostBtn}>
             更多情报 →
@@ -205,7 +205,7 @@ export function NodeCallout({
                   <b className="num">{product.termDays} 天</b>
                 </div>
                 <div>
-                  <span>测算年化</span>
+                  <span>年效益参考</span>
                   <b className="num">{product.estimatedAnnualPct}%</b>
                 </div>
               </div>
@@ -235,7 +235,7 @@ export function NodeCallout({
                   ))}
                 </div>
               ) : null}
-              <p className={s.calloutNote}>测算年化为理论测算，不构成收益承诺；节能效益分享以月度考核为准。</p>
+              <p className={s.calloutNote}>年效益参考为理论测算，不构成收益承诺；节能效益分享以月度考核为准。</p>
               <div className={s.calloutActions}>
                 <Link href={`/invest/hosting/${product.code}`} className={s.primaryBtn}>
                   查看并认购 →

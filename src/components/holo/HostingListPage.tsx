@@ -48,7 +48,7 @@ export function HostingListPage() {
           <span className={sub.eyebrow}>ENERGY HOSTING · EMC PROJECTS</span>
           <h1 className={sub.pageTitle}>节能托管</h1>
           <p className={sub.pageDesc}>
-            港华能源面向零碳智慧工业园区与低碳工厂的合同能源管理（EMC）及能源费用托管项目：按发行计划逐日推进募集，真实认购同步叠加；到期按规则返还认购本金，节能效益按月度考核分享。
+            港华能源面向零碳智慧工业园区与低碳工厂的合同能源管理（EMC）及能源费用托管项目：按计划逐日推进募集，到期按规则返还认购本金，节能效益按月度考核分享。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -152,7 +152,7 @@ export function HostingListPage() {
                       <span className={`${styles.metricValue} num`}>{p.termDays} 天</span>
                     </div>
                     <div className={styles.metric}>
-                      <span className={styles.metricLabel}>测算年化</span>
+                      <span className={styles.metricLabel}>年效益参考</span>
                       <span className={`${styles.metricValue} ${styles.metricUp} num`}>{p.estimatedAnnualPct}%</span>
                     </div>
                   </div>
@@ -186,7 +186,7 @@ export function HostingListPage() {
           </div>
         </div>
         <p className={styles.note}>
-          测算年化按目标节能率、约定分享比例与托管期限测算，不构成收益承诺；实际效益分享以月度考核结果为准。
+          年效益参考按目标节能率、约定分享比例与托管期限测算，不构成收益承诺；实际效益分享以月度考核结果为准。
         </p>
       </HoloPanel>
     </HoloPageShell>

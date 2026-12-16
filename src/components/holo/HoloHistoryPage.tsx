@@ -152,7 +152,7 @@ export function HoloHistoryPage() {
         type: "value",
         ...AXIS,
         minInterval: 1,
-        name: "滚动中标次数",
+        name: `近 ${data.summary.trendWindow} 期中标次数`,
         nameTextStyle: { fontSize: 9, color: "#7f9ab3" },
       },
       series: data.topKeys.map((key, index) => ({
@@ -174,7 +174,7 @@ export function HoloHistoryPage() {
           <span className={sub.eyebrow}>SECTOR HISTORY · 10 选 5</span>
           <h1 className={sub.pageTitle}>历史指标</h1>
           <p className={sub.pageDesc}>
-            港华能源 10 选 5 能源板块竞标历史：中标频次、当前遗漏、热门板块滚动趋势与历史结果；历史指标仅作统计参考，不参与当期开奖判定。
+            港华能源 10 选 5 能源板块竞标历史统计：中标次数、连续未中标期数、板块走势与历史结果。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -236,12 +236,12 @@ export function HoloHistoryPage() {
                 统计期数
               </div>
               <div className={`${sub.statValue} num`}>{fmtInt(data.summary.totalRounds)}</div>
-              <div className={sub.statSub}>滚动趋势窗口 {data.summary.trendWindow} 期</div>
+              <div className={sub.statSub}>走势统计窗口 {data.summary.trendWindow} 期</div>
             </div>
             <div className={sub.statCard}>
               <div className={sub.statLabel}>
                 <AppIcon name="trend" size={13} />
-                最热板块
+                中标最多板块
               </div>
               <div className={`${sub.statValue} num`}>{data.summary.hot?.short ?? "—"}</div>
               <div className={sub.statSub}>
@@ -253,12 +253,12 @@ export function HoloHistoryPage() {
             <div className={sub.statCard}>
               <div className={sub.statLabel}>
                 <AppIcon name="target" size={13} />
-                最冷板块
+                中标最少板块
               </div>
               <div className={`${sub.statValue} num`}>{data.summary.cold?.short ?? "—"}</div>
               <div className={sub.statSub}>
                 {data.summary.cold
-                  ? `${data.summary.cold.count} 次 · 当前遗漏 ${data.summary.cold.missStreak} 期`
+                  ? `${data.summary.cold.count} 次 · 连续未中标 ${data.summary.cold.missStreak} 期`
                   : "暂无数据"}
               </div>
             </div>
@@ -282,8 +282,8 @@ export function HoloHistoryPage() {
 
           <div className={sub.twoColEven}>
             <HoloPanel
-              title="板块中标频次"
-              en="FREQUENCY"
+              title="板块中标次数"
+              en="WIN COUNT"
               right={<Pill tone="cyan">最近 {data.summary.totalRounds} 期</Pill>}
             >
               {barOption ? (
@@ -293,9 +293,9 @@ export function HoloHistoryPage() {
               )}
             </HoloPanel>
             <HoloPanel
-              title="热门板块滚动趋势"
-              en="ROLLING TREND"
-              right={<Pill tone="cyan">TOP 6 · {data.summary.trendWindow} 期滚动</Pill>}
+              title="板块中标走势"
+              en="WIN TREND"
+              right={<Pill tone="cyan">前 6 板块 · {data.summary.trendWindow} 期滚动</Pill>}
             >
               {trendOption ? (
                 <EChart option={trendOption} height={280} />
@@ -315,7 +315,7 @@ export function HoloHistoryPage() {
                       <th>板块</th>
                       <th className={sub.r}>中标次数</th>
                       <th className={sub.r}>出现率</th>
-                      <th className={sub.r}>当前遗漏</th>
+                      <th className={sub.r}>连续未中标</th>
                       <th>最近中标</th>
                     </tr>
                   </thead>
@@ -372,7 +372,7 @@ export function HoloHistoryPage() {
           </div>
 
           <p className={sub.note}>
-            历史指标基于已结算的 5 分钟竞标期次汇总，仅反映过去结果，不代表后续走势；每期仍以当期唯一中标板块与平台规则为准。
+            历史指标仅基于已结算的 5 分钟竞标期次汇总，不代表后续走势，也不参与当期结果判定。
           </p>
         </>
       )}

@@ -389,11 +389,6 @@ export default function LoginPage() {
           <span className={`${styles.orbRing} ${styles.orbRing2}`} />
           <img className={styles.orb} src="/login/globe.png" alt="" width={900} height={900} />
           {intro === "done" ? <LoginSequence className={styles.sequence} /> : null}
-          <div className={styles.beats}>
-            <span className={styles.beatA}>佈局全國 24 個省 · 自治區 · 直轄市</span>
-            <span className={styles.beatB}>超過 3,500 個智慧能源項目</span>
-            <span className={styles.beatC}>落實發展 128 個零碳智慧工業園區</span>
-          </div>
         </div>
 
         <section className={styles.copy}>

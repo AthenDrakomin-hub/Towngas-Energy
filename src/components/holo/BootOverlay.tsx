@@ -20,20 +20,20 @@ export function BootOverlay({ onDone }: { onDone: () => void }) {
   }, [onDone]);
 
   return (
-    <div className={s.boot} role="status" aria-live="polite" aria-label="正在进入零碳智慧园区全息运营舱">
+    <div className={s.boot} role="status" aria-live="polite" aria-label="正在进入零碳智慧园区能源运营平台">
       <div className={s.bootScan} aria-hidden />
       <div className={s.bootInner}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/tse/towngas-energy-white.png" alt="港华能源 Towngas Energy" className={s.bootLogo} />
-        <h1 className={s.bootTitle}>零碳智慧园区全息运营舱</h1>
-        <p className={s.bootSub}>TOWNGAS ENERGY · ZERO-CARBON INDUSTRIAL PARK HOLO-DECK INITIALIZING</p>
+        <h1 className={s.bootTitle}>零碳智慧园区能源运营平台</h1>
+        <p className={s.bootSub}>TOWNGAS ENERGY · ZERO-CARBON PARK OPERATIONS PLATFORM</p>
         <div className={s.bootProgress} aria-hidden>
           <span />
         </div>
         <div className={s.bootSteps} aria-hidden>
-          <span>同步全球情报</span>
+          <span>同步能源数据</span>
           <span>读取本期竞标</span>
-          <span>校准服务器时钟</span>
+          <span>校准平台时间</span>
         </div>
         <button type="button" className={s.bootSkip} onClick={onDone}>
           跳过启动

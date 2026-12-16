@@ -58,7 +58,7 @@ export function PortfolioPanel({
             <p className={s.portfolioLoginTitle}>
               {sessionExpired ? "登录状态已失效，请重新登录" : "登录后查看积分、额度与持仓"}
             </p>
-            <p className={s.portfolioLoginSub}>未登录也可浏览全息沙盘与公开行情</p>
+            <p className={s.portfolioLoginSub}>未登录也可浏览运营总览与公开行情</p>
           </div>
           <Link href="/login?next=%2Fsignal" className={`${s.primaryBtn} ${s.primaryBtnWide}`}>
             登录 / 注册

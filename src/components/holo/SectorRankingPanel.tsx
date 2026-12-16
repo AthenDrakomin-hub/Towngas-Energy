@@ -46,7 +46,7 @@ export function SectorRankingPanel({
   const remaining =
     phase === "betting" ? lockLeft : phase === "locked" || phase === "drawing" ? drawLeft : null;
   const countdownLabel =
-    phase === "betting" ? "距封盘" : phase === "locked" || phase === "drawing" ? "距结算" : "本期已结算";
+    phase === "betting" ? "距截止" : phase === "locked" || phase === "drawing" ? "距结算" : "本期已结算";
 
   const ranking = snap?.ranking ?? [];
   const maxAbs = Math.max(1, ...ranking.map((r) => Math.abs(r.delta)));
@@ -93,7 +93,7 @@ export function SectorRankingPanel({
         <SkeletonRows rows={6} />
       ) : !snap ? (
         <div className={s.panelState}>
-          <p>{error ? "本期竞标快照读取失败" : "本期尚未开盘"}</p>
+          <p>{error ? "本期竞标数据读取失败" : "本期竞标尚未开始"}</p>
           <button type="button" className={s.ghostBtn} onClick={onRetry}>
             重试
           </button>
@@ -156,7 +156,7 @@ export function SectorRankingPanel({
 
       <div className={s.rankFoot}>
         <span>
-          每期 1 个中标板块 · 选 1–5 个 · 倍数 ×1.95–9.75 · 封盘前 30s 截止
+          每期 1 个中标板块 · 选 1–5 个 · 倍数 ×1.95–9.75 · 截止前 30s 停止提交
         </span>
         {error && snap ? (
           <button type="button" className={`${s.textLinkBtn} ${s.txtWarn}`} onClick={onRetry}>

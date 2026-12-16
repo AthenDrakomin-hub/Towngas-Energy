@@ -30,7 +30,7 @@ export const HERO_LINES = ["零碳先行", "從一座園區開始", "走向每�
 export const HERO_SUB =
   "分佈式光伏 · 新型儲能 · 充換電 · 多能聯供，疊加能效管理、碳管理、綠電交易與資產托管，以「源網荷儲」一體化與數智化運營，全面打造零碳智慧工業園區與低碳工廠。";
 
-export const HERO_CTA = "進入全息艙";
+export const HERO_CTA = "進入運營平台";
 
 export type Slide = {
   id: string;

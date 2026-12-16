@@ -52,12 +52,12 @@ export function TopBar({
         <img src="/brand/tse/towngas-energy-white.png" alt="港华能源 Towngas Energy" className={s.logo} />
         <span className={s.brandDivider} aria-hidden />
         <span className={s.brandText}>
-          <span className={s.brandTitle}>港华能源 · 零碳智慧园区全息运营舱</span>
-          <span className={s.brandSub}>TOWNGAS ENERGY · ZERO-CARBON PARK HOLO-DECK</span>
+          <span className={s.brandTitle}>港华能源 · 零碳智慧园区能源运营平台</span>
+          <span className={s.brandSub}>TOWNGAS ENERGY · ZERO-CARBON PARK OPERATIONS</span>
         </span>
       </Link>
 
-      <nav className={s.topNav} aria-label="全息舱导航">
+      <nav className={s.topNav} aria-label="平台导航">
         {HOLO_NAV.map((item) => {
           const active = activeNav === item.key;
           return (
@@ -78,13 +78,13 @@ export function TopBar({
       </nav>
 
       <div className={s.topMeta}>
-        <span className={s.statusItem} title={energyOk ? "ES-77 采集数据在线" : "ES-77 数据等待接入"}>
+        <span className={s.statusItem} title={energyOk ? "能源数据采集服务运行中" : "能源数据同步中"}>
           <i className={`${s.statusDot} ${energyOk ? s.dotGreen : s.dotAmber}`} aria-hidden />
-          <span className={s.statusText}>ES-77 {energyOk ? "在线" : "待连"}</span>
+          <span className={s.statusText}>能源数据 · {energyOk ? "在线" : "同步中"}</span>
         </span>
-        <span className={s.statusItem} title={intelOnline ? "全球情报服务在线" : "全球情报使用静态兜底"}>
+        <span className={s.statusItem} title={intelOnline ? "全球情报服务运行中" : "全球情报缓存数据"}>
           <i className={`${s.statusDot} ${intelOnline ? s.dotCyan : s.dotAmber}`} aria-hidden />
-          <span className={s.statusText}>WORLD INTEL · {intelOnline ? "运营情报" : "静态兜底"}</span>
+          <span className={s.statusText}>全球情报 · {intelOnline ? "实时" : "缓存"}</span>
         </span>
         <span className={`${s.clock} ${s.statusText}`}>{clock}</span>
 

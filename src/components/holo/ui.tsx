@@ -163,7 +163,7 @@ export function formatCompact(n: number): string {
 
 export const PHASE_TEXT: Record<string, string> = {
   betting: "竞标中",
-  locked: "已封盘",
+  locked: "已截止",
   drawing: "结算中",
   settled: "已结算",
 };

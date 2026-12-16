@@ -23,7 +23,7 @@ export function IntelFeedPanel() {
       className="panelIntel"
       right={
         <Pill tone={source === "static" || degraded ? "amber" : "green"}>
-          {source === "static" || degraded ? "静态兜底" : source === "mixed" ? "混合源" : "运营情报"}
+          {source === "static" || degraded ? "行业情报" : source === "mixed" ? "综合情报" : "实时情报"}
         </Pill>
       }
       bodyClassName={s.intelBody}
@@ -72,7 +72,7 @@ export function IntelFeedPanel() {
       </div>
       <div className={s.intelFoot}>
         <span>
-          {source === "static" || degraded ? "静态兜底" : "运营情报"} {signals.length} 条 · 更新 {updatedLabel}
+          {source === "static" || degraded ? "行业情报" : "实时情报"} {signals.length} 条 · 更新 {updatedLabel}
         </span>
         <Link href="/world" className={s.textLink}>
           全部情报 →

@@ -329,9 +329,9 @@ export const IMPACT_LABEL: Record<IntelImpact, string> = {
 };
 
 export const SOURCE_LABEL: Record<IntelSource, string> = {
-  operator: "运营情报",
-  "market-feed": "市场适配",
-  internal: "内部数据",
-  static: "静态兜底",
-  "world-monitor": "World Monitor",
+  operator: "行业情报",
+  "market-feed": "市场公开数据",
+  internal: "平台研究",
+  static: "行业情报",
+  "world-monitor": "国际资讯",
 };

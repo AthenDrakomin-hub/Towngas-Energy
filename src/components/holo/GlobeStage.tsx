@@ -72,9 +72,9 @@ export function GlobeStage({
   const drawLeft = useServerCountdown(drawTarget, snap?.serverTime);
   const remaining = phase === "betting" ? lockLeft : phase === "locked" || phase === "drawing" ? drawLeft : null;
   const countdownLabel =
-    phase === "betting" ? "距封盘" : phase === "locked" || phase === "drawing" ? "距结算" : "本期状态";
+    phase === "betting" ? "距截止" : phase === "locked" || phase === "drawing" ? "距结算" : "本期状态";
   const phaseText =
-    phase === "betting" ? "竞标中" : phase === "locked" ? "已封盘" : phase === "drawing" ? "结算中" : phase === "settled" ? "已结算" : "等待开盘";
+    phase === "betting" ? "竞标中" : phase === "locked" ? "已截止" : phase === "drawing" ? "结算中" : phase === "settled" ? "已结算" : "待开始";
 
   const topIntelLines = useMemo(() => {
     return signals
@@ -98,7 +98,7 @@ export function GlobeStage({
   const countdownCritical = remaining !== null && remaining <= 30;
 
   return (
-    <section id="holo-stage" className={s.globeStage} aria-label="零碳智慧园区能源流全息沙盘">
+    <section id="holo-stage" className={s.globeStage} aria-label="零碳智慧园区能源流运营沙盘">
       <span className={`${s.corner} ${s.tl}`} aria-hidden />
       <span className={`${s.corner} ${s.tr}`} aria-hidden />
       <span className={`${s.corner} ${s.bl}`} aria-hidden />
@@ -120,8 +120,8 @@ export function GlobeStage({
         />
 
         <div className={s.stageHead}>
-          <h2 className={s.stageTitle}>零碳智慧园区能源流全息沙盘</h2>
-          <p className={s.stageSub}>HOLOGRAPHIC ENERGY FLOW · CARBON PARK OPERATIONS · PROJECT NODES</p>
+          <h2 className={s.stageTitle}>零碳智慧园区能源流运营沙盘</h2>
+          <p className={s.stageSub}>ENERGY FLOW · CARBON PARK OPERATIONS · PROJECT NODES</p>
         </div>
 
         <div className={s.layerBar} role="group" aria-label="沙盘图层">
@@ -160,7 +160,7 @@ export function GlobeStage({
 
         {snapshotError && snap ? (
           <button type="button" className={s.stageStale} onClick={onRetrySnapshot}>
-            快照刷新失败 · 当前显示上次数据 · 重试
+            数据刷新失败 · 当前显示上次数据 · 重试
           </button>
         ) : null}
 
@@ -183,7 +183,7 @@ export function GlobeStage({
 
         {!snapshotLoading && !snap && snapshotError ? (
           <div className={s.globeError} role="alert">
-            本期竞标快照暂未读取
+            本期竞标数据暂未读取
             <button type="button" className={s.ghostBtn} onClick={onRetrySnapshot}>
               重试
             </button>
@@ -195,7 +195,7 @@ export function GlobeStage({
         <div className={s.kpiCard}>
           <span className={s.kpiLabel}>本期期号</span>
           <span className={`${s.kpiValue} ${s.kpiCode} num`}>{snap?.round.code ?? "—"}</span>
-          <span className={s.kpiSub}>10 选 5 · 5 分钟一期 · 封盘 30s</span>
+          <span className={s.kpiSub}>10 选 5 · 5 分钟一期 · 截止前 30s</span>
         </div>
         <div className={`${s.kpiCard} ${countdownCritical ? s.kpiCardDanger : ""}`}>
           <span className={s.kpiLabel}>{countdownLabel}</span>
@@ -212,7 +212,7 @@ export function GlobeStage({
           <span className={s.kpiIntelLines}>
             {topIntelLines.length > 0
               ? topIntelLines.map((line) => <span key={line}>{line}</span>)
-              : <span>{source === "static" ? "静态兜底：当前无显著情报影响" : "当前无显著情报影响"}</span>}
+              : <span>当前无显著情报影响</span>}
           </span>
         </div>
       </div>

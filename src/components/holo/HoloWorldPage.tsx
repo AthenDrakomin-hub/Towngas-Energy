@@ -87,16 +87,16 @@ function WorldContent() {
     setFocusedSignalId(null);
   };
 
-  const sourceLabel = source === "static" || degraded ? "静态兜底" : source === "mixed" ? "混合源" : "运营情报";
+  const sourceLabel = source === "static" || degraded ? "行业情报" : source === "mixed" ? "综合情报" : "实时情报";
 
   return (
     <HoloPageShell active="world">
       <div className={sub.pageHead}>
         <div>
-          <span className={sub.eyebrow}>WORLD INTELLIGENCE · HOLOGRAPHIC DESK</span>
+          <span className={sub.eyebrow}>WORLD INTELLIGENCE · INDUSTRY INSIGHTS</span>
           <h1 className={sub.pageTitle}>全球情报</h1>
           <p className={sub.pageDesc}>
-            港华能源全球运营情报：航运、地缘、能源与政策信息叠加全息地球；点击情报或节点查看详情。
+            港华能源全球能源与政策情报：航运、地缘、能源与政策信息叠加全球能源地图；点击情报或节点查看详情。
             情报仅作零碳智慧园区能源运营与行业研究背景参考，不参与 10 选 5 竞标结果判定，也不改变节能托管考核结算。
           </p>
         </div>
@@ -107,7 +107,7 @@ function WorldContent() {
           </span>
           <Link href="/signal" className={holo.secondaryBtn}>
             <AppIcon name="arrowLeft" size={13} />
-            返回全息舱
+            返回运营总览
           </Link>
         </div>
       </div>
@@ -116,7 +116,7 @@ function WorldContent() {
         <div className={sub.statCard}>
           <div className={sub.statLabel}>有效情报</div>
           <div className={`${sub.statValue} num`}>{stats.total}</div>
-          <div className={sub.statSub}>运营情报实时快照</div>
+          <div className={sub.statSub}>情报实时汇总</div>
         </div>
         <div className={sub.statCard}>
           <div className={sub.statLabel}>利好情报</div>
@@ -178,8 +178,8 @@ function WorldContent() {
 
         {/* 中：全息地球 */}
         <HoloPanel
-          title="全球能源情报全息沙盘"
-          en="HOLO INTELLIGENCE"
+          title="全球能源情报沙盘"
+          en="ENERGY INTELLIGENCE"
           className={`${sub.worldPanel} ${sub.worldGlobePanel}`}
           bodyClassName={`${sub.worldPanelBody} ${sub.worldGlobeBody}`}
           right={
@@ -226,7 +226,7 @@ function WorldContent() {
                 setFocusedNodeId(null);
               }}
             />
-            <span className={sub.globeHint}>点击情报热点或园区节点查看详情 · 拖拽旋转地球</span>
+            <span className={sub.globeHint}>点击情报热点或园区节点查看详情 · 拖拽旋转地图</span>
           </div>
         </HoloPanel>
 
@@ -239,7 +239,7 @@ function WorldContent() {
                   <span className={`${sub.tag} ${focusedSignal.impact === "up" ? sub.tagRed : focusedSignal.impact === "down" ? sub.tagGreen : ""}`}>
                     {CATEGORY_LABEL[focusedSignal.category]} · {IMPACT_LABEL[focusedSignal.impact]}
                   </span>
-                  <span className={sub.tag}>{SOURCE_LABEL[focusedSignal.source] ?? "运营情报"}</span>
+                  <span className={sub.tag}>{SOURCE_LABEL[focusedSignal.source] ?? "行业情报"}</span>
                 </div>
                 <h2 className={sub.detailTitle}>{focusedSignal.title}</h2>
                 <p className={sub.detailSummary}>{focusedSignal.summary}</p>
@@ -301,7 +301,7 @@ function WorldContent() {
 
                 <div className={sub.actionRow}>
                   <Link href="/signal?view=sector" className={holo.primaryBtn}>
-                    前往 10 选 5 行动台 →
+                    前往 10 选 5 竞标 →
                   </Link>
                   <button
                     type="button"
@@ -368,7 +368,7 @@ function WorldContent() {
                 <div className={sub.actionRow}>
                   <Link href="/signal" className={holo.secondaryBtn}>
                     <AppIcon name="arrowLeft" size={13} />
-                    返回全息舱
+                    返回运营总览
                   </Link>
                   <button type="button" className={holo.ghostBtn} onClick={() => setFocusedNodeId(null)}>
                     关闭详情
@@ -377,7 +377,7 @@ function WorldContent() {
               </>
             ) : (
               <div className={sub.emptyState}>
-                点击左侧情报或全息地球上的热点 / 节点查看详情。
+                点击地图上的情报热点或园区节点查看详情。
                 <br />
                 当前共 {signals.length} 条情报，覆盖 {stats.sectors} 个板块。
               </div>
