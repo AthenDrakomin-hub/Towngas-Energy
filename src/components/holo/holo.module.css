@@ -4152,6 +4152,16 @@
   display: none;
 }
 
+.globePlaceholder {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 320px;
+  height: 100%;
+  color: var(--text3);
+  font-size: 12px;
+}
+
 @media (max-width: 900px) {
   .mobileTradeBar {
     position: fixed;

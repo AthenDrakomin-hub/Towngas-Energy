@@ -42,6 +42,7 @@ export type IconName =
   | "search"
   | "external"
   | "book"
+  | "bell"
   | "mail"
   | "logout"
   | "spark";
@@ -294,6 +295,12 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <path d="M4 5a2 2 0 0 1 2-2h13v17H6a2 2 0 0 0-2 2V5Z" />
       <path d="M4 20a2 2 0 0 1 2-2h13" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9" />
+      <path d="M13.73 21a2 2 0 0 1-3.46 0" />
     </>
   ),
   mail: (

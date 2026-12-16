@@ -2,11 +2,20 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import type { EChartsOption } from "echarts";
 import { HoloPageShell } from "./HoloPageShell";
 import { HoloPanel, Pill } from "./ui";
-import { EChart } from "@/components/EChart";
+
+const EChart = dynamic(() => import("@/components/EChart").then((mod) => mod.EChart), {
+  ssr: false,
+  loading: () => (
+    <div style={{ height: 280, display: "grid", placeItems: "center", fontSize: 12, color: "var(--text3)" }}>
+      图表加载中…
+    </div>
+  ),
+});
 import { AppIcon } from "@/components/AppIcon";
 import { fmtInt } from "@/lib/format";
 import { sectorLabel } from "./scene-data";

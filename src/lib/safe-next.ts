@@ -11,6 +11,7 @@ const EXACT_PATHS = new Set([
   "/me",
   "/kyc",
   "/faq",
+  "/notices",
   "/history",
   "/leaderboard",
 ]);

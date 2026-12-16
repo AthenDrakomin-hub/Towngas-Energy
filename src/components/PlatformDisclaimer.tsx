@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { PLATFORM } from "@/lib/constants";
 
 /** 這些頁面有自己的頁腳與深色版式，不需要全站免責條 */
-const HIDDEN = new Set(["/", "/login", "/terms", "/privacy", "/signal", "/me", "/world", "/kyc", "/faq", "/history"]);
+const HIDDEN = new Set(["/", "/login", "/terms", "/privacy", "/signal", "/me", "/world", "/kyc", "/faq", "/history", "/notices"]);
 
 /**
  * 平台合规提示条。

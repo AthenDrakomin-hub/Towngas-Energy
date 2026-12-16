@@ -151,6 +151,7 @@ export default function AdminDashboardPage() {
                 ["/admin/support", "在线客服", "mail"],
                 ["/admin/points", "积分控制台", "points"],
                 ["/admin/payment-config", "充值通道配置", "payment"],
+                ["/admin/announcements", "平台公告", "bell"],
                 ["/admin/sms-config", "短信配置", "sms"],
                 ["/admin/system-config", "系统配置", "settings"],
                 ["/admin/logs", "管理日志", "logs"],

@@ -1615,3 +1615,46 @@
     gap: 4px;
   }
 }
+
+/* ── UX：平台公告中心 ─────────────────────────────────── */
+.noticeList {
+  display: grid;
+  gap: 10px;
+}
+
+.noticeCard {
+  padding: 13px 15px;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 9px;
+  background: linear-gradient(180deg, rgba(10, 31, 54, 0.88), rgba(5, 18, 34, 0.82));
+}
+
+.noticeHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.noticeTime {
+  font-size: 10.5px;
+  color: var(--text3);
+  font-family: var(--mono);
+}
+
+.noticeTitle {
+  margin: 9px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text1);
+  line-height: 1.4;
+}
+
+.noticeBody {
+  margin: 7px 0 0;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text2);
+  white-space: pre-wrap;
+  word-break: break-word;
+}

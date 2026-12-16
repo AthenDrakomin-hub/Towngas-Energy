@@ -1,6 +1,7 @@
 "use client";
 
 import { Suspense, useCallback, useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
 import s from "./holo.module.css";
 import { useSession } from "@/components/Shell";
@@ -14,8 +15,12 @@ import { BottomDock } from "./BottomDock";
 import { IntelFeedPanel } from "./IntelFeedPanel";
 import { SectorRankingPanel } from "./SectorRankingPanel";
 import { IndexMarketPanel } from "./IndexMarketPanel";
-import { GlobeStage } from "./GlobeStage";
 import { TradeDock } from "./TradeDock";
+
+const GlobeStage = dynamic(() => import("./GlobeStage").then((mod) => mod.GlobeStage), {
+  ssr: false,
+  loading: () => <div className={s.globePlaceholder}>正在加载能源沙盘…</div>,
+});
 import { PortfolioPanel } from "./PortfolioPanel";
 import { BootOverlay } from "./BootOverlay";
 import { HoloToast } from "./HoloToast";
@@ -70,6 +75,8 @@ function DeckInner() {
   const clearFocus = useHoloDeckStore((st) => st.clearFocus);
   const [boot, setBoot] = useState<BootState>("idle");
   const [mobileMapOpen, setMobileMapOpen] = useState(false);
+  const [viewportReady, setViewportReady] = useState(false);
+  const [isMobileView, setIsMobileView] = useState(false);
 
   // 视口模式：>=1600 且横向比例 >=1.45 使用 1920×1080 等比舞台，其余走流式布局
   useEffect(() => {
@@ -88,6 +95,16 @@ function DeckInner() {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (mq.matches || window.innerWidth < 1200) setAutoRotate(false);
   }, [setAutoRotate]);
+
+  // 移动端默认不加载 3D 沙盘资源，展开后再按需加载
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1199px)");
+    const apply = () => setIsMobileView(mq.matches);
+    apply();
+    setViewportReady(true);
+    mq.addEventListener?.("change", apply);
+    return () => mq.removeEventListener?.("change", apply);
+  }, []);
 
   // 启动序列：每次会话只播放一次；减少动效偏好直接跳过
   useEffect(() => {
@@ -205,12 +222,14 @@ function DeckInner() {
               <span>零碳智慧园区能源流运营沙盘</span>
               <span>{mobileMapOpen ? "收起地图" : "展开地图（背景参考）"}</span>
             </button>
-            <GlobeStage
-              snapshot={snap}
-              snapshotLoading={snapshot.isLoading}
-              snapshotError={snapshot.error}
-              onRetrySnapshot={() => void snapshot.refetch()}
-            />
+            {viewportReady && (!isMobileView || mobileMapOpen) ? (
+              <GlobeStage
+                snapshot={snap}
+                snapshotLoading={snapshot.isLoading}
+                snapshotError={snapshot.error}
+                onRetrySnapshot={() => void snapshot.refetch()}
+              />
+            ) : null}
           </div>
 
           <aside className={`${s.colRight} ${mode === "flow" ? s.colRightFlow : ""}`}>

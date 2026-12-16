@@ -80,6 +80,10 @@ export function TopBar({
 
       <div className={s.topMeta}>
         <LanguageToggle theme="dark" />
+        <Link href="/notices" className={s.statusItem} title="平台公告与系统通知">
+          <AppIcon name="bell" size={12} />
+          <span className={s.statusText}>平台公告</span>
+        </Link>
         <span className={s.statusItem} title={energyOk ? "能源数据采集服务运行中" : "能源数据同步中"}>
           <i className={`${s.statusDot} ${energyOk ? s.dotGreen : s.dotAmber}`} aria-hidden />
           <span className={s.statusText}>能源数据 · {energyOk ? "在线" : "同步中"}</span>

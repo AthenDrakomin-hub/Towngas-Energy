@@ -77,6 +77,10 @@ export function HoloPageShell({
 
         <div className={`${holo.topMeta} ${sub.topMeta}`}>
           <LanguageToggle theme="dark" />
+          <Link href="/notices" className={`${holo.statusItem} ${sub.hideSm}`} title="平台公告与系统通知">
+            <AppIcon name="bell" size={12} />
+            <span className={holo.statusText}>平台公告</span>
+          </Link>
           <span className={holo.statusItem} title="平台服务运行中">
             <i className={`${holo.statusDot} ${holo.dotGreen}`} aria-hidden />
             <span className={holo.statusText}>平台运行中</span>
@@ -123,6 +127,7 @@ export function HoloPageShell({
       <footer className={sub.subFooter}>
         <span>{PLATFORM.disclaimer}</span>
         <span className={sub.subFooterLinks}>
+          <Link href="/notices">平台公告</Link>
           <Link href="/faq">帮助中心</Link>
           <Link href="/terms">用户协议</Link>
           <Link href="/privacy">隐私政策</Link>
