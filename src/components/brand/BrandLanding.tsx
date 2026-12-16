@@ -8,6 +8,7 @@ import { BusinessGrid } from "./BusinessGrid";
 import { DispatchLab } from "./DispatchLab";
 import { HeroCarousel } from "./HeroCarousel";
 import { ArrowUpRight } from "./icons";
+import { LanguageToggle } from "@/components/LanguageProvider";
 import { useReducedMotion } from "./useReducedMotion";
 import styles from "./brand.module.css";
 
@@ -140,7 +141,7 @@ export function BrandLanding() {
   )}&body=${encodeURIComponent(CONTACT.ctaMailBody.replace(/%0D%0A/g, "\n"))}`;
 
   return (
-    <div className={styles.root} lang="zh-Hant-HK" data-anim={anim ? "ready" : undefined}>
+    <div className={styles.root} data-anim={anim ? "ready" : undefined}>
       <nav className={`${styles.nav} ${solid ? styles.navSolid : ""}`} aria-label="主導航">
         <div className={`${styles.wrap} ${styles.navBar}`}>
           <a className={styles.brand} href="#hero" aria-label={BRAND.name}>
@@ -166,7 +167,7 @@ export function BrandLanding() {
           </div>
 
           <div className={styles.navMeta}>
-
+            <LanguageToggle theme="light" />
             <span className={styles.navTicker}>{BRAND.ticker}</span>
             <button
               type="button"

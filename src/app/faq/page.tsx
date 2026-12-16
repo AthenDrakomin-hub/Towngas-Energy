@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { LanguageToggle } from "@/components/LanguageProvider";
 import styles from "./faq.module.css";
 
 export const metadata: Metadata = {
@@ -14,14 +15,14 @@ const QA = [
   },
   {
     q: "這個平台現在主要做什麼？",
-    a: "港華能源・零碳智慧園區能源運營平台圍繞兩條主線：一是 10 選 5 能源板塊競標，每 5 分鐘一期，每期公佈 1 個中標板塊，可選 1–5 個板塊；二是節能託管，面向零碳智慧工業園區與低碳工廠的合同能源管理（EMC）及能源費用託管項目，按計劃募集並按月度節能考核分享效益。",
+    a: "港華能源・零碳智慧園區能源運營平台圍繞兩條主線：一是能源板塊競標，每 5 分鐘一期，每期公佈 1 個中標板塊，可選 1–5 個板塊；二是節能託管，面向零碳智慧工業園區與低碳工廠的合同能源管理（EMC）及能源費用託管項目，按計劃募集並按月度節能考核分享效益。",
   },
   {
     q: "港華能源有哪些業務品牌？",
     a: "港華能源圍繞「光儲售碳綜」核心賽道布局七星服務：港華綠電（綠電與綠證交易）、港華碳資產（碳盤查、碳信用交易及開發、碳中和認證）、港華數能（零碳科技與數智化能源管理）、港華儲能（新型儲能投資、建設與運營）、港華綜能（虛擬電廠與綜合能源服務）、港華建能（工程管理）、港華能科（智慧運維與能效服務）。",
   },
   {
-    q: "10 選 5 怎麼參與？",
+    q: "能源板塊競標怎麼參與？",
     a: "每期 5 分鐘，前 4 分鐘可提交，最後 30 秒截止。每期每人可提交 1 張競標單，選擇 1–5 個板塊，每個板塊各佔 1 份份額；只要所選板塊包含本期唯一中標板塊，整單全部板塊中標，按選中數量對應倍數結算（選 5 個 ×1.95、4 個 ×2.4375、3 個 ×3.25、2 個 ×4.875、1 個 ×9.75）；若所選板塊未包含中標板塊，全部參與份額不返還。",
   },
   {
@@ -38,7 +39,7 @@ const QA = [
   },
   {
     q: "全球情報會影響競標結果或託管結算嗎？",
-    a: "不會。全球情報僅作為零碳智慧園區能源運營與行業研究背景參考，不參與 10 選 5 競標結果判定，也不改變節能託管考核結算。",
+    a: "不會。全球情報僅作為零碳智慧園區能源運營與行業研究背景參考，不參與能源板塊競標結果判定，也不改變節能託管考核結算。",
   },
 ];
 
@@ -54,6 +55,7 @@ export default function FaqPage() {
           </span>
         </Link>
         <nav className={styles.topMeta} aria-label="頁面導航">
+          <LanguageToggle theme="dark" />
           <Link href="/login">返回登入</Link>
           <span aria-hidden="true">|</span>
           <Link href="/">返回官網</Link>
@@ -67,7 +69,7 @@ export default function FaqPage() {
 
         <div className={styles.notice}>
           <span className={styles.noticeDot} aria-hidden="true" />
-          <span>以下內容涵蓋平台業務、10 選 5 能源板塊競標、節能託管、平台積分與實名認證。</span>
+          <span>以下內容涵蓋平台業務、能源板塊競標、節能託管、平台積分與實名認證。</span>
         </div>
 
         <div className={styles.list}>

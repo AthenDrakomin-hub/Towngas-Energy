@@ -69,7 +69,7 @@ export function SectorRankingPanel({
   return (
     <HoloPanel
       id="holo-ranking"
-      title="能源板块竞标 · 10 选 5"
+      title="能源板块竞标"
       en="SECTORS"
       className="panelRanking"
       right={

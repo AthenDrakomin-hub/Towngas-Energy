@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
+import { useLanguage } from "@/components/LanguageProvider";
 import * as echarts from "echarts/core";
 import { BarChart, CandlestickChart, LineChart, PieChart, GaugeChart, SankeyChart, EffectScatterChart, LinesChart, ScatterChart } from "echarts/charts";
 import {
@@ -73,6 +74,8 @@ export function EChart({
 }) {
   const holder = useRef<HTMLDivElement>(null);
   const chart = useRef<echarts.ECharts | null>(null);
+  const { convertDeep } = useLanguage();
+  const localizedOption = useMemo(() => convertDeep(option), [option, convertDeep]);
 
   useEffect(() => {
     if (!holder.current) return;
@@ -88,8 +91,8 @@ export function EChart({
   }, []);
 
   useEffect(() => {
-    chart.current?.setOption(resolveOptionColors(option) as EChartsOption, true);
-  }, [option]);
+    chart.current?.setOption(resolveOptionColors(localizedOption) as EChartsOption, true);
+  }, [localizedOption]);
 
   return <div ref={holder} className={className} style={{ height, width: "100%" }} />;
 }

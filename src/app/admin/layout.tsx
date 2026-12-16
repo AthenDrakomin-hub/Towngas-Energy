@@ -12,7 +12,7 @@ import { BrandAvatar } from "@/components/BrandAvatar";
 
 const NAV: { href: string; label: string; scope: string; icon: IconName; exact?: boolean }[] = [
   { href: "/admin", label: "数据看板", scope: "dashboard", icon: "dashboard", exact: true },
-  { href: "/admin/sector", label: "10选5 控盘", scope: "rounds", icon: "target" },
+  { href: "/admin/sector", label: "板块竞标控盘", scope: "rounds", icon: "target" },
   { href: "/admin/hosting", label: "项目管理", scope: "hosting", icon: "hosting" },
   { href: "/admin/kyc", label: "实名审核", scope: "users", icon: "kyc" },
   { href: "/admin/users", label: "用户管理", scope: "users", icon: "users" },
@@ -28,7 +28,7 @@ const ADMIN_ROLES = ["admin", "super", "ops", "finance", "observer", "support"];
 
 const PAGE_TITLES: Record<string, string> = {
   "/admin": "数据看板",
-  "/admin/sector": "10选5 控盘",
+  "/admin/sector": "板块竞标控盘",
   "/admin/hosting": "节能托管项目管理",
   "/admin/kyc": "实名认证审核",
   "/admin/users": "用户管理",

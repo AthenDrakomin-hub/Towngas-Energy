@@ -523,7 +523,7 @@ export default function AdminUsersPage() {
                     </div>
                     <div className="grid grid-cols-2 gap-3">
                       <div className="rounded-lg border border-gray-200 p-3">
-                        <div className="mb-2 font-semibold text-gray-700">10选5 统计</div>
+                        <div className="mb-2 font-semibold text-gray-700">板块竞标统计</div>
                         <div className="space-y-1 text-gray-600">
                           <div>参与笔数：{d.stats.sector.total} / 已结算 {d.stats.sector.settled}</div>
                           <div>命中：{d.stats.sector.won} 笔</div>

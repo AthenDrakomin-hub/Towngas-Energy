@@ -42,7 +42,7 @@ export default function AdminDashboardPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-bold text-gray-800">数据看板</h1>
-        <Badge tone="success">主线：10选5 + 节能托管</Badge>
+        <Badge tone="success">主线：板块竞标 + 节能托管</Badge>
         <div className="ml-auto">
           <Button size="sm" variant="secondary" onClick={() => void query.refetch()}>
             刷新
@@ -115,7 +115,7 @@ export default function AdminDashboardPage() {
               </div>
             </Card>
 
-            <Card title="10选5 最近期次" status="live" stamp="5 分钟一期">
+            <Card title="板块竞标最近期次" status="live" stamp="5 分钟一期">
               <div className="overflow-auto">
                 <table className="w-full min-w-[420px] text-left text-xs">
                   <thead className="text-gray-400">
@@ -144,7 +144,7 @@ export default function AdminDashboardPage() {
           <Card title="快捷入口" status="idle">
             <div className="grid grid-cols-2 gap-2 text-xs md:grid-cols-4">
               {([
-                ["/admin/sector", "10选5 控盘", "target"],
+                ["/admin/sector", "板块竞标控盘", "target"],
                 ["/admin/hosting", "项目管理", "hosting"],
                 ["/admin/kyc", "实名认证审核", "kyc"],
                 ["/admin/users", "用户管理", "users"],

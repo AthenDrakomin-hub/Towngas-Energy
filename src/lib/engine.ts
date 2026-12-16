@@ -313,9 +313,9 @@ export async function settleRound(
     await logTerminal(
       "info",
       "结算",
-      `周期 ${round.code} 10选5 结果公布（${hadPreset ? "预设" : "随机"}） | 唯一中标 ${draw.leader ? draw.leader : "-"} | 中标单 ${draw.won} / 未中标单 ${draw.lost} | 激励 ${draw.payout.toLocaleString("en-US")}`,
+      `周期 ${round.code} 板块竞标结果公布（${hadPreset ? "预设" : "随机"}） | 唯一中标 ${draw.leader ? draw.leader : "-"} | 中标单 ${draw.won} / 未中标单 ${draw.lost} | 激励 ${draw.payout.toLocaleString("en-US")}`,
     );
-    return { result: "draw", source, note: "10选5 已公布结果" };
+    return { result: "draw", source, note: "板块竞标已公布结果" };
   }
 
   const windowStart = round.startTime;

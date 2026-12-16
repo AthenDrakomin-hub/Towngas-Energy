@@ -195,7 +195,7 @@ export function GlobeStage({
         <div className={s.kpiCard}>
           <span className={s.kpiLabel}>本期期号</span>
           <span className={`${s.kpiValue} ${s.kpiCode} num`}>{snap?.round.code ?? "—"}</span>
-          <span className={s.kpiSub}>10 选 5 · 5 分钟一期 · 截止前 30s</span>
+          <span className={s.kpiSub}>能源板块竞标 · 5 分钟一期 · 截止前 30s</span>
         </div>
         <div className={`${s.kpiCard} ${countdownCritical ? s.kpiCardDanger : ""}`}>
           <span className={s.kpiLabel}>{countdownLabel}</span>

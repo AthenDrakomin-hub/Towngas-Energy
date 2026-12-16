@@ -92,7 +92,7 @@ export default function AdminSectorControl() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-bold text-gray-800">10 选 5 控盘</h1>
+        <h1 className="text-xl font-bold text-gray-800">板块竞标控盘</h1>
         <Badge tone={snap?.phase === "betting" ? "success" : "warning"} dot>
           {snap?.phase ? labelOf(ROUND_PHASE_LABEL, snap.phase) : labelOf(ROUND_STATUS_LABEL, data?.round.status)}
         </Badge>

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useQueryClient } from "@tanstack/react-query";
 import { LoginSequence } from "@/components/login/LoginSequence";
 import { AppIcon } from "@/components/AppIcon";
+import { LanguageToggle } from "@/components/LanguageProvider";
 import { safeNextPath } from "@/lib/safe-next";
 import styles from "./login.module.css";
 
@@ -308,7 +309,7 @@ export default function LoginPage() {
   const maskedPhone = phone.length === 11 ? `${phone.slice(0, 3)}****${phone.slice(7)}` : phone;
 
   return (
-    <div className={styles.root} lang="zh-Hant-HK">
+    <div className={styles.root}>
       <div className={styles.aurora} aria-hidden="true" />
 
       {intro === "playing" || intro === "fading" ? (
@@ -352,6 +353,7 @@ export default function LoginPage() {
           </span>
         </div>
         <div className={styles.topMeta}>
+          <LanguageToggle theme="dark" />
           <a href="/faq" target="_blank" rel="noreferrer"><AppIcon name="book" size={14} />幫助中心</a>
           <span aria-hidden="true">|</span>
           <a href="/"><AppIcon name="external" size={14} />返回官網</a>

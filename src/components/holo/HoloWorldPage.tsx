@@ -97,7 +97,7 @@ function WorldContent() {
           <h1 className={sub.pageTitle}>全球情报</h1>
           <p className={sub.pageDesc}>
             港华能源全球能源与政策情报：航运、地缘、能源与政策信息叠加全球能源地图；点击情报或节点查看详情。
-            情报仅作零碳智慧园区能源运营与行业研究背景参考，不参与 10 选 5 竞标结果判定，也不改变节能托管考核结算。
+            情报仅作零碳智慧园区能源运营与行业研究背景参考，不参与能源板块竞标结果判定，也不改变节能托管考核结算。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -131,7 +131,7 @@ function WorldContent() {
         <div className={sub.statCard}>
           <div className={sub.statLabel}>覆盖板块</div>
           <div className={`${sub.statValue} num`}>{stats.sectors}</div>
-          <div className={sub.statSub}>10 选 5 概念板块关联</div>
+          <div className={sub.statSub}>能源板块关联</div>
         </div>
       </div>
 
@@ -301,7 +301,7 @@ function WorldContent() {
 
                 <div className={sub.actionRow}>
                   <Link href="/signal?view=sector" className={holo.primaryBtn}>
-                    前往 10 选 5 竞标 →
+                    前往能源板块竞标 →
                   </Link>
                   <button
                     type="button"

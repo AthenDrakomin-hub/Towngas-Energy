@@ -11,6 +11,7 @@ import { fmtInt } from "@/lib/format";
 import { HOLO_NAV, type HoloNavLinkKey } from "./nav";
 import { AppIcon } from "@/components/AppIcon";
 import { BrandAvatar } from "@/components/BrandAvatar";
+import { LanguageToggle } from "@/components/LanguageProvider";
 
 export type HoloPageKey = HoloNavLinkKey;
 
@@ -75,6 +76,7 @@ export function HoloPageShell({
         </nav>
 
         <div className={`${holo.topMeta} ${sub.topMeta}`}>
+          <LanguageToggle theme="dark" />
           <span className={holo.statusItem} title="平台服务运行中">
             <i className={`${holo.statusDot} ${holo.dotGreen}`} aria-hidden />
             <span className={holo.statusText}>平台运行中</span>

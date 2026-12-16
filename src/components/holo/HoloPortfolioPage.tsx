@@ -186,7 +186,7 @@ export function HoloPortfolioPage() {
           <span className={sub.eyebrow}>MY ACCOUNT · ENERGY OPERATIONS</span>
           <h1 className={sub.pageTitle}>我的持仓</h1>
           <p className={sub.pageDesc}>
-            港华能源 10 选 5 能源板块竞标记录（每期 1 个中标结果，可选 1–5 个板块）、零碳智慧工业园区节能托管项目权益与积分流水集中展示。
+            港华能源能源板块竞标记录（每期 1 个中标结果，可选 1–5 个板块）、零碳智慧工业园区节能托管项目权益与积分流水集中展示。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -283,7 +283,7 @@ export function HoloPortfolioPage() {
 
           <div className={sub.twoCol}>
             <HoloPanel
-              title="10 选 5 竞标记录"
+              title="板块竞标记录"
               en="SECTOR RECORDS"
               right={<Pill tone={openBets.length > 0 ? "amber" : "cyan"}>待公布 {openBets.length} 单</Pill>}
             >
@@ -291,7 +291,7 @@ export function HoloPortfolioPage() {
                 <div className={sub.emptyState}>正在读取竞标记录…</div>
               ) : sectorBets.length === 0 ? (
                 <div className={sub.emptyState}>
-                  暂无 10 选 5 竞标记录。
+                  暂无板块竞标记录。
                   <br />
                   <Link href="/signal?view=sector" className={holo.textLinkBtn}>
                     前往板块竞标参与本期 →
@@ -398,7 +398,7 @@ export function HoloPortfolioPage() {
           </div>
 
           <div className={sub.twoColEven}>
-            <HoloPanel title="10 选 5 历史表现" en="SECTOR STATS">
+            <HoloPanel title="能源板块竞标表现" en="SECTOR STATS">
               {overview ? (
                 <div className={sub.profileList}>
                   <div className={sub.profileRow}>
@@ -571,7 +571,7 @@ export function HoloPortfolioPage() {
             <Link href="/signal?view=sector" className={sub.quickCard}>
               <span className={sub.quickCardTitle}>
                 <span className={sub.quickCardIcon}><AppIcon name="target" size={15} /></span>
-                10 选 5 竞标
+                能源板块竞标
               </span>
               <span className={sub.quickCardSub}>5 分钟一期 · 每期公布 1 个中标板块</span>
             </Link>
@@ -594,7 +594,7 @@ export function HoloPortfolioPage() {
                 <span className={sub.quickCardIcon}><AppIcon name="history" size={15} /></span>
                 历史指标
               </span>
-              <span className={sub.quickCardSub}>10 选 5 历史中标 · 频次与滚动趋势</span>
+              <span className={sub.quickCardSub}>能源板块竞标 · 频次与滚动趋势</span>
             </Link>
             <Link href="/kyc" className={sub.quickCard}>
               <span className={sub.quickCardTitle}>

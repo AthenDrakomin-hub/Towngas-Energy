@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import styles from "./legal.module.css";
 import { AppIcon } from "@/components/AppIcon";
+import { LanguageToggle } from "@/components/LanguageProvider";
 
 const LOGO = "/brand/tse/towngas-energy-color.png";
 
@@ -13,15 +14,18 @@ type Props = {
 
 export function LegalShell({ eyebrow, title, updated, children }: Props) {
   return (
-    <div className={styles.root} lang="zh-Hant-HK">
+    <div className={styles.root}>
       <header className={styles.topbar}>
         <a className={styles.brand} href="/" aria-label="港華能源">
           <img className={styles.logo} src={LOGO} alt="港華能源 Towngas Energy" width={196} height={52} />
         </a>
-        <a className={styles.back} href="/login">
-          <AppIcon name="arrowLeft" size={14} />
-          返回登入
-        </a>
+        <div className={styles.topRight}>
+          <LanguageToggle theme="light" />
+          <a className={styles.back} href="/login">
+            <AppIcon name="arrowLeft" size={14} />
+            返回登入
+          </a>
+        </div>
       </header>
 
       <main className={styles.main}>

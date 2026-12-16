@@ -9,6 +9,7 @@ import type { HoloNavKey } from "./store";
 import { HOLO_NAV, isDeckView } from "./nav";
 import { AppIcon } from "@/components/AppIcon";
 import { BrandAvatar } from "@/components/BrandAvatar";
+import { LanguageToggle } from "@/components/LanguageProvider";
 
 function useClock(): string {
   const [text, setText] = useState("--:--:--");
@@ -78,6 +79,7 @@ export function TopBar({
       </nav>
 
       <div className={s.topMeta}>
+        <LanguageToggle theme="dark" />
         <span className={s.statusItem} title={energyOk ? "能源数据采集服务运行中" : "能源数据同步中"}>
           <i className={`${s.statusDot} ${energyOk ? s.dotGreen : s.dotAmber}`} aria-hidden />
           <span className={s.statusText}>能源数据 · {energyOk ? "在线" : "同步中"}</span>

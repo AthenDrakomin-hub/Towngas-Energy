@@ -1,0 +1,53 @@
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  padding: 2px;
+  border-radius: 6px;
+  border: 1px solid rgba(86, 196, 240, 0.28);
+  background: rgba(8, 26, 46, 0.55);
+  line-height: 1;
+}
+
+.option {
+  min-width: 24px;
+  height: 22px;
+  padding: 0 5px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-2, #9fb6cc);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.option:hover {
+  color: #ffffff;
+}
+
+.active {
+  background: rgba(41, 171, 226, 0.24);
+  color: #ffffff;
+}
+
+.light {
+  border-color: rgba(16, 58, 107, 0.22);
+  background: rgba(16, 58, 107, 0.05);
+}
+
+.light .option {
+  color: #56708a;
+}
+
+.light .option:hover {
+  color: #103a6b;
+}
+
+.light .active {
+  background: #103a6b;
+  color: #ffffff;
+}

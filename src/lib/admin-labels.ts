@@ -77,7 +77,7 @@ export const LEDGER_TYPE_LABEL: Record<string, string> = {
 
 export const ADMIN_SCOPE_LABEL: Record<string, string> = {
   dashboard: "数据看板",
-  rounds: "10选5 控盘",
+  rounds: "板块竞标控盘",
   hosting: "节能托管",
   users: "用户与实名",
   finance: "充值通道",
@@ -87,7 +87,7 @@ export const ADMIN_SCOPE_LABEL: Record<string, string> = {
 };
 
 export const ADMIN_ACTION_LABEL: Record<string, string> = {
-  "sector-control": "设置 10选5 预设",
+  "sector-control": "设置板块竞标预设",
   "hosting.control.create": "新建托管项目",
   "hosting.control.update": "编辑托管项目",
   "hosting.control.delete": "删除托管项目",

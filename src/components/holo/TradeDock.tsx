@@ -236,7 +236,7 @@ export function TradeDock({
       </div>
 
       <p className={s.tradeNote}>
-        10 选 5 · 每 5 分钟一期：每期从光伏、储能、充换电等 10 个能源业务板块中公布 1 个中标板块；所选板块包含该中标板块即整单中标，选中板块越少，激励倍数越高（当前{pickCount > 0 ? `选 ${pickCount} 个 · ×${ticketOdds}` : "可选 1–5 个"}）。
+        能源板块竞标 · 每 5 分钟一期：每期从光伏、储能、充换电等 10 个能源业务板块中公布 1 个中标板块；所选板块包含该中标板块即整单中标，选中板块越少，激励倍数越高（当前{pickCount > 0 ? `选 ${pickCount} 个 · ×${ticketOdds}` : "可选 1–5 个"}）。
       </p>
 
       <div className={s.stakeBlock}>

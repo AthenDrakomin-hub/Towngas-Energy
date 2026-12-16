@@ -171,10 +171,10 @@ export function HoloHistoryPage() {
     <HoloPageShell active="sector">
       <div className={sub.pageHead}>
         <div>
-          <span className={sub.eyebrow}>SECTOR HISTORY · 10 选 5</span>
+          <span className={sub.eyebrow}>SECTOR HISTORY</span>
           <h1 className={sub.pageTitle}>历史指标</h1>
           <p className={sub.pageDesc}>
-            港华能源 10 选 5 能源板块竞标历史统计：中标次数、连续未中标期数、板块走势与历史结果。
+            港华能源能源板块竞标历史统计：中标次数、连续未中标期数、板块走势与历史结果。
           </p>
         </div>
         <div className={sub.headActions}>

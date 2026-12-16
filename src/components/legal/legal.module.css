@@ -38,6 +38,12 @@
   display: block;
 }
 
+.topRight {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+}
+
 .back {
   display: inline-flex;
   align-items: center;

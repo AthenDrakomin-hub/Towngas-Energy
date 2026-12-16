@@ -98,7 +98,7 @@ export default function AdminSystemConfigPage() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-bold text-gray-800">系统配置</h1>
-        <Badge tone="success">主线：10选5 + 节能托管</Badge>
+        <Badge tone="success">主线：板块竞标 + 节能托管</Badge>
         {msg && <Badge tone="warning">{msg}</Badge>}
         <div className="ml-auto">
           <Button variant="primary" disabled={saving || !data} onClick={() => void save()}>
@@ -150,7 +150,7 @@ export default function AdminSystemConfigPage() {
                   </label>
                 ))}
                 <p className="text-[11px] leading-relaxed text-gray-400">
-                  短信间隔与短信配置页共用同一配置项；10选5 周期固定为 5 分钟一期（前 4 分钟竞标 + 30 秒封盘）。
+                  短信间隔与短信配置页共用同一配置项；板块竞标周期固定为 5 分钟一期（前 4 分钟竞标 + 30 秒截止）。
                 </p>
               </div>
             </Card>
