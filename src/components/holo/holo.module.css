@@ -4112,3 +4112,120 @@
     inset 0 0 34px rgba(56, 189, 248, 0.1),
     0 0 24px rgba(56, 189, 248, 0.18);
 }
+
+/* ── UX 可读性与移动快捷操作条 ───────────────────────────── */
+.root {
+  --text3: #98b4d2;
+  --text4: #8faac8;
+}
+
+.root :focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 2px;
+}
+
+.panelEn {
+  font-size: 9px;
+  letter-spacing: 0.14em;
+}
+
+.rankFoot,
+.tradeFoot {
+  font-size: 10px;
+}
+
+.tradeCount {
+  font-size: 11px;
+}
+
+.mobileTradeBar {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .mobileTradeBar {
+    position: fixed;
+    left: 10px;
+    right: 10px;
+    bottom: 64px;
+    z-index: 55;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 11px;
+    border: 1px solid rgba(56, 189, 248, 0.34);
+    border-radius: 12px;
+    background: rgba(4, 16, 31, 0.96);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.48);
+    backdrop-filter: blur(10px);
+  }
+}
+
+.mobileTradeInfo {
+  min-width: 0;
+  flex: 1;
+}
+
+.mobileTradeTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text1);
+}
+
+.mobileTradeTop b {
+  color: var(--cyan-bright);
+  font-size: 15px;
+}
+
+.mobileTradeSub {
+  margin-top: 3px;
+  font-size: 10.5px;
+  color: var(--text3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobileTradeDanger {
+  color: var(--red-soft);
+}
+
+.mobileTradeBtn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 92px;
+  height: 38px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #1c9fdb, #1cc9a4);
+  color: #03131f;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.mobileTradeBtn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root *,
+  .root *::before,
+  .root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

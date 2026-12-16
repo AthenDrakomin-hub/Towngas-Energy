@@ -77,7 +77,7 @@ function fmtTime(iso: string | null | undefined) {
 }
 
 export function HoloHistoryPage() {
-  const [limit, setLimit] = useState("60");
+  const [limit, setLimit] = useState("30");
   const query = useQuery<MetricsData>({
     queryKey: ["holo-sector-metrics", limit],
     queryFn: async () => {
@@ -90,6 +90,7 @@ export function HoloHistoryPage() {
     retry: 1,
   });
   const data = query.data;
+  const latestRound = data?.history[0] ?? null;
 
   const barOption = useMemo<EChartsOption | null>(() => {
     if (!data) return null;
@@ -101,9 +102,9 @@ export function HoloHistoryPage() {
         type: "category",
         data: data.frequency.map((f) => f.short),
         ...AXIS,
-        axisLabel: { color: "#8aa4bd", fontSize: 10, interval: 0, rotate: 28 },
+        axisLabel: { color: "#9db7d2", fontSize: 11, interval: 0, rotate: 30 },
       },
-      yAxis: { type: "value", ...AXIS, minInterval: 1 },
+      yAxis: { type: "value", ...AXIS, minInterval: 1, axisLabel: { color: "#9db7d2", fontSize: 11 } },
       series: [
         {
           type: "bar",
@@ -137,7 +138,7 @@ export function HoloHistoryPage() {
       grid: { left: 38, right: 14, top: 48, bottom: 28 },
       legend: {
         top: 2,
-        textStyle: { color: "#9fb6cc", fontSize: 10 },
+        textStyle: { color: "#a9c2d9", fontSize: 11 },
         data: data.topKeys.map((k) => labelByKey.get(k) ?? k),
       },
       tooltip: { trigger: "axis", ...TOOLTIP },
@@ -146,14 +147,15 @@ export function HoloHistoryPage() {
         boundaryGap: false,
         data: data.trend.map((t) => t.code.replace(/^5m-\d+-/, "")),
         ...AXIS,
-        axisLabel: { color: "#6f8aa3", fontSize: 9 },
+        axisLabel: { color: "#8faac6", fontSize: 10 },
       },
       yAxis: {
         type: "value",
         ...AXIS,
         minInterval: 1,
         name: `近 ${data.summary.trendWindow} 期中标次数`,
-        nameTextStyle: { fontSize: 9, color: "#7f9ab3" },
+        nameTextStyle: { fontSize: 10, color: "#93aec9" },
+        axisLabel: { color: "#9db7d2", fontSize: 11 },
       },
       series: data.topKeys.map((key, index) => ({
         name: labelByKey.get(key) ?? key,
@@ -178,17 +180,19 @@ export function HoloHistoryPage() {
           </p>
         </div>
         <div className={sub.headActions}>
-          <select
-            aria-label="统计窗口"
-            className={sub.selectControl}
-            value={limit}
-            onChange={(e) => setLimit(e.target.value)}
-          >
-            <option value="30">最近 30 期</option>
-            <option value="60">最近 60 期</option>
-            <option value="100">最近 100 期</option>
-            <option value="200">最近 200 期</option>
-          </select>
+          <div className={sub.segmentGroup} role="group" aria-label="统计窗口">
+            {["30", "60", "100", "200"].map((v) => (
+              <button
+                key={v}
+                type="button"
+                className={`${sub.segmentBtn} ${limit === v ? sub.segmentActive : ""}`}
+                aria-pressed={limit === v}
+                onClick={() => setLimit(v)}
+              >
+                近 {v} 期
+              </button>
+            ))}
+          </div>
           <button
             type="button"
             className={holo.secondaryBtn}
@@ -280,6 +284,24 @@ export function HoloHistoryPage() {
             </div>
           </div>
 
+          {latestRound ? (
+            <div className={sub.latestCard}>
+              <div className={sub.latestInfo}>
+                <span className={sub.latestLabel}>最近一期中标</span>
+                <div className={sub.latestRound}>
+                  <span className={sub.mono}>{latestRound.code}</span>
+                  <span className={`${sub.tag} ${sub.tagRed}`}>
+                    {latestRound.winners.length ? sectorLabel(latestRound.winners[0]) : "—"}
+                  </span>
+                </div>
+                <div className={sub.latestMeta}>
+                  公布时间 {fmtTime(latestRound.settleTime)} · {fmtInt(latestRound.participants)} 人参与
+                </div>
+              </div>
+              <Pill tone="cyan">最新结果</Pill>
+            </div>
+          ) : null}
+
           <div className={sub.twoColEven}>
             <HoloPanel
               title="板块中标次数"
@@ -307,7 +329,7 @@ export function HoloHistoryPage() {
 
           <div className={sub.twoCol}>
             <HoloPanel title="板块数据明细" en="SECTOR METRICS">
-              <div className={sub.scrollX}>
+              <div className={`${sub.scrollX} ${sub.desktopOnly}`}>
                 <table className={sub.dataTable} style={{ minWidth: 480 }}>
                   <thead>
                     <tr>
@@ -335,6 +357,32 @@ export function HoloHistoryPage() {
                   </tbody>
                 </table>
               </div>
+              <div className={`${sub.mobileOnly} ${sub.mobileCardList}`}>
+                {data.frequency.map((f, i) => (
+                  <div key={f.key} className={sub.mobileCard}>
+                    <div className={sub.mobileCardHead}>
+                      <span>
+                        <span className={`${sub.mono} ${sub.muted}`}>#{i + 1}</span> {f.label}
+                      </span>
+                      <span className={`${sub.mono}`}>{(f.rate * 100).toFixed(1)}%</span>
+                    </div>
+                    <div className={sub.mobileCardStats}>
+                      <div>
+                        <span>中标次数</span>
+                        <b className="num">{f.count}</b>
+                      </div>
+                      <div>
+                        <span>连续未中标</span>
+                        <b className={`num ${f.missStreak >= 6 ? sub.amber : ""}`}>{f.missStreak} 期</b>
+                      </div>
+                      <div>
+                        <span>最近中标</span>
+                        <b className={sub.mono}>{fmtTime(f.lastWonAt)}</b>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </HoloPanel>
 
             <HoloPanel
@@ -342,7 +390,7 @@ export function HoloHistoryPage() {
               en="RECENT RESULTS"
               right={<Pill tone="cyan">最近 {data.history.length} 期</Pill>}
             >
-              <div className={`${sub.scrollX} ${sub.scrollY}`}>
+              <div className={`${sub.scrollX} ${sub.scrollY} ${sub.desktopOnly}`}>
                 <table className={sub.dataTable} style={{ minWidth: 360 }}>
                   <thead>
                     <tr>
@@ -367,6 +415,22 @@ export function HoloHistoryPage() {
                     ))}
                   </tbody>
                 </table>
+              </div>
+              <div className={`${sub.mobileOnly} ${sub.mobileCardList}`}>
+                {data.history.map((r) => (
+                  <div key={r.id} className={sub.mobileCard}>
+                    <div className={sub.mobileCardHead}>
+                      <span className={sub.mono}>{r.code}</span>
+                      <span className={`${sub.tag} ${sub.tagRed}`}>
+                        {r.winners.length ? sectorLabel(r.winners[0]) : "—"}
+                      </span>
+                    </div>
+                    <div className={sub.mobileCardMeta}>
+                      <span>{fmtTime(r.settleTime)}</span>
+                      <span>{fmtInt(r.participants)} 人参与</span>
+                    </div>
+                  </div>
+                ))}
               </div>
             </HoloPanel>
           </div>

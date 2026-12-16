@@ -12,6 +12,7 @@ import { useHoloDeckStore } from "./store";
 import { useFocusTrap } from "./useFocusTrap";
 import type { HoloSectorSnapshot } from "./useHoloInvestData";
 import type { Me } from "@/components/Shell";
+import { fmtCountdown, useServerCountdown } from "@/components/invest/useCountdown";
 import { fmtInt } from "@/lib/format";
 
 const QUICK_STAKES = [500, 1000, 5000];
@@ -46,6 +47,12 @@ export function TradeDock({
   const maxStake = snapshot?.maxStake ?? 50000;
   const baseOdds = snapshot?.odds ?? 1.95;
   const phase = snapshot?.phase ?? null;
+  const lockTarget =
+    snapshot
+      ? new Date(new Date(snapshot.serverTime).getTime() + Math.max(0, snapshot.secondsToLock) * 1000).toISOString()
+      : null;
+  const lockLeft = useServerCountdown(lockTarget, snapshot?.serverTime, onRetry);
+  const remaining = phase === "betting" ? lockLeft : null;
   const betting = phase === "betting";
   const loggedIn = Boolean(me);
   const hasSubmitted = Boolean(snapshot && snapshot.myBets.length > 0);
@@ -193,7 +200,28 @@ export function TradeDock({
 
   const selectedSectorsMeta = selected.map((key) => HOLO_SECTORS.find((x) => x.key === key)).filter(Boolean);
 
+  const mobileBarDisabled = authLoading || !betting || hasSubmitted;
+  const mobileBarLabel = submit.isPending
+    ? "提交中…"
+    : primaryContent.mode === "submit"
+      ? "提交竞标"
+      : hasSubmitted
+        ? "已提交"
+        : !betting
+          ? phase === "settled"
+            ? "已结算"
+            : "已截止"
+          : selected.length === 0
+            ? "选择板块"
+            : effectiveStake < minStake
+              ? "调整份额"
+              : "提交竞标";
+  const scrollToTrade = () => {
+    document.getElementById("holo-tradedock")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
   return (
+    <>
     <HoloPanel
       id="holo-tradedock"
       title="本期板块竞标台"
@@ -432,5 +460,45 @@ export function TradeDock({
           )
         : null}
     </HoloPanel>
+
+    <div className={s.mobileTradeBar} role="region" aria-label="本期竞标快捷操作">
+      <div className={s.mobileTradeInfo}>
+        <div className={s.mobileTradeTop}>
+          <span>
+            已选 <b className="num">{selected.length}</b>/{maxPicks}
+          </span>
+          {remaining !== null ? (
+            <span className={`num ${remaining <= 30 ? s.mobileTradeDanger : ""}`}>
+              距截止 {fmtCountdown(remaining)}
+            </span>
+          ) : (
+            <span>{phase ? PHASE_TEXT[phase] ?? phase : "读取中"}</span>
+          )}
+        </div>
+        <div className={s.mobileTradeSub}>
+          {selected.length === 0
+            ? "选 1–5 个板块 · 截止前 30 秒停止提交"
+            : `合计 ${fmtInt(totalStake)} 积分 · 预计激励 ${fmtInt(winReturn)} 积分`}
+        </div>
+      </div>
+      {primaryContent.mode === "login" ? (
+        <Link href="/login?next=%2Fsignal" className={s.mobileTradeBtn}>
+          登录后参与
+        </Link>
+      ) : (
+        <button
+          type="button"
+          className={s.mobileTradeBtn}
+          disabled={mobileBarDisabled || submit.isPending}
+          onClick={() => {
+            if (primaryContent.mode === "submit") setConfirmOpen(true);
+            else scrollToTrade();
+          }}
+        >
+          {mobileBarLabel}
+        </button>
+      )}
+    </div>
+    </>
   );
 }

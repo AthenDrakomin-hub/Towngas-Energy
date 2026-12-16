@@ -40,6 +40,14 @@ function fmtTime(iso: string) {
 }
 
 const HIDDEN_PREFIXES = ["/admin", "/faq", "/terms", "/privacy"];
+const SEEN_KEY = "tse.support.seen";
+
+const QUICK_QUESTIONS = [
+  { label: "登录 / 验证码", text: "我想咨询登录和验证码问题" },
+  { label: "平台积分", text: "我想了解平台积分的使用规则" },
+  { label: "竞标规则", text: "请介绍能源板块竞标的规则" },
+  { label: "实名认证", text: "我想咨询实名认证流程" },
+];
 
 export function SupportWidget() {
   const pathname = usePathname();
@@ -51,28 +59,58 @@ export function SupportWidget() {
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [unread, setUnread] = useState(0);
   const listRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
 
   const hidden = !pathname || HIDDEN_PREFIXES.some((p) => pathname.startsWith(p));
 
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch("/api/support", {
-        headers: { "x-support-visitor": getVisitorKey() },
-        cache: "no-store",
-      });
-      const json = (await res.json()) as { ok: boolean; data?: SupportData };
-      if (json.ok && json.data) setData(json.data);
-    } catch {
-      /* 网络异常时保持当前消息 */
+  const markSeen = useCallback((messages: Message[]) => {
+    const maxId = messages.reduce((max, m) => Math.max(max, m.id), 0);
+    if (maxId > 0) {
+      try {
+        window.localStorage.setItem(SEEN_KEY, String(maxId));
+      } catch {
+        /* ignore */
+      }
     }
+    setUnread(0);
   }, []);
 
+  const load = useCallback(
+    async (markRead = false) => {
+      try {
+        const res = await fetch("/api/support", {
+          headers: { "x-support-visitor": getVisitorKey() },
+          cache: "no-store",
+        });
+        const json = (await res.json()) as { ok: boolean; data?: SupportData };
+        if (!json.ok || !json.data) return;
+        setData(json.data);
+        const messages = json.data.messages ?? [];
+        if (markRead) {
+          markSeen(messages);
+        } else {
+          let seen = 0;
+          try {
+            seen = Number(window.localStorage.getItem(SEEN_KEY) || 0);
+          } catch {
+            seen = 0;
+          }
+          setUnread(messages.filter((m) => m.senderRole === "support" && m.id > seen).length);
+        }
+      } catch {
+        /* 网络异常时保持当前消息 */
+      }
+    },
+    [markSeen],
+  );
+
   useEffect(() => {
-    if (!open || hidden) return;
-    setLoading(true);
-    void load().finally(() => setLoading(false));
-    const timer = window.setInterval(() => void load(), 4000);
+    if (hidden) return;
+    if (open) setLoading(true);
+    void load(open).finally(() => setLoading(false));
+    const timer = window.setInterval(() => void load(open), open ? 4000 : 20000);
     return () => window.clearInterval(timer);
   }, [open, hidden, loggedIn, load]);
 
@@ -101,6 +139,7 @@ export function SupportWidget() {
       const json = (await res.json()) as { ok: boolean; data?: SupportData; message?: string };
       if (json.ok && json.data) {
         setData(json.data);
+        markSeen(json.data.messages ?? []);
         setText("");
       } else {
         setError(json.message ?? "发送失败，请稍后重试");
@@ -128,7 +167,7 @@ export function SupportWidget() {
                 在线客服
               </div>
               <div className={styles.headSub}>
-                {loggedIn ? "已接入账户，客服可查看您的服务记录" : "访客咨询 · 登录后可关联账户"}
+                {loggedIn ? "已接入账户，客服可查看您的服务记录" : "访客咨询 · 登录后可关联账户"} · 通常 5 分钟内回复
               </div>
             </div>
             <button type="button" className={styles.close} aria-label="关闭客服" onClick={() => setOpen(false)}>
@@ -160,8 +199,25 @@ export function SupportWidget() {
 
           {error ? <div className={styles.error}>{error}</div> : null}
 
+          <div className={styles.quickRow}>
+            {QUICK_QUESTIONS.map((q) => (
+              <button
+                key={q.label}
+                type="button"
+                className={styles.quickChip}
+                onClick={() => {
+                  setText(q.text);
+                  inputRef.current?.focus();
+                }}
+              >
+                {q.label}
+              </button>
+            ))}
+          </div>
+
           <form className={styles.form} onSubmit={submit}>
             <input
+              ref={inputRef}
               className={styles.input}
               value={text}
               onChange={(e) => setText(e.target.value)}
@@ -195,6 +251,7 @@ export function SupportWidget() {
             <path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01" />
           </svg>
           <span>在线客服</span>
+          {unread > 0 ? <span className={styles.fabBadge}>{unread > 9 ? "9+" : unread}</span> : null}
         </button>
       </div>
     </>

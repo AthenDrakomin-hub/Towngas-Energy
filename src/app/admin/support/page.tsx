@@ -52,8 +52,17 @@ function fmtShort(iso: string) {
   return `${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
 }
 
+const QUICK_REPLIES = [
+  { label: "已收到", text: "您好，已收到您的问题，正在为您核实，请稍候。" },
+  { label: "核对账户", text: "请提供您的注册手机号后四位，方便我们为您查询账户信息。" },
+  { label: "竞标规则", text: "能源板块竞标每 5 分钟一期，每期公布 1 个中标板块；所选板块包含当期唯一中标板块即整单中标，选中板块越少激励倍数越高。" },
+  { label: "节能托管", text: "节能托管项目详情可在「节能托管」页面查看，项目按页面公示规则参与认购并按月度考核分享效益。" },
+  { label: "结束语", text: "感谢您的咨询，如后续还有问题可随时通过在线客服联系我们。" },
+];
+
 export default function AdminSupportPage() {
   const queryClient = useQueryClient();
+  const [statusFilter, setStatusFilter] = useState("all");
   const [selectedId, setSelectedId] = useState<number | null>(null);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
@@ -73,6 +82,7 @@ export default function AdminSupportPage() {
     refetchInterval: 4000,
   });
   const conversations = listQ.data?.data?.list ?? [];
+  const visibleConversations = conversations.filter((c) => statusFilter === "all" || c.status === statusFilter);
   const summary = listQ.data?.data?.summary;
 
   useEffect(() => {
@@ -162,6 +172,17 @@ export default function AdminSupportPage() {
           </>
         ) : null}
         <div className="ml-auto flex items-center gap-2">
+          <select
+            aria-label="会话状态筛选"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="rounded-md border border-gray-300 px-2 py-1.5 text-xs text-gray-700"
+          >
+            <option value="all">全部会话</option>
+            <option value="open">待回复</option>
+            <option value="replied">已回复</option>
+            <option value="closed">已关闭</option>
+          </select>
           <Button size="sm" variant="secondary" onClick={() => void refresh()}>
             刷新
           </Button>
@@ -169,14 +190,14 @@ export default function AdminSupportPage() {
       </div>
 
       <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-        <Card title="会话列表" status="live" stamp={`${conversations.length} 个会话`}>
+        <Card title="会话列表" status="live" stamp={`${visibleConversations.length} / ${conversations.length} 个会话`}>
           {listQ.isLoading ? (
             <div className="py-8 text-center text-xs text-gray-400">正在读取会话…</div>
-          ) : conversations.length === 0 ? (
+          ) : visibleConversations.length === 0 ? (
             <div className="py-8 text-center text-xs text-gray-400">暂无客户咨询</div>
           ) : (
             <div className="max-h-[620px] space-y-2 overflow-y-auto">
-              {conversations.map((c) => {
+              {visibleConversations.map((c) => {
                 const meta = STATUS_META[c.status] ?? { label: c.status, tone: "mute" as const };
                 const active = c.id === selectedId;
                 const name = c.nickname || c.username || "访客";
@@ -279,7 +300,20 @@ export default function AdminSupportPage() {
 
               {error ? <div className="mt-2 text-xs text-red-500">{error}</div> : null}
 
-              <div className="mt-3 flex items-end gap-2">
+              <div className="mt-3 flex flex-wrap gap-1.5">
+                {QUICK_REPLIES.map((q) => (
+                  <button
+                    key={q.label}
+                    type="button"
+                    onClick={() => setText(q.text)}
+                    className="rounded-full border border-gray-200 bg-gray-50 px-2.5 py-1 text-[11px] text-gray-600 hover:border-[#1a6fb4] hover:text-[#1a6fb4]"
+                  >
+                    {q.label}
+                  </button>
+                ))}
+              </div>
+
+              <div className="mt-2 flex items-end gap-2">
                 <textarea
                   value={text}
                   onChange={(e) => setText(e.target.value)}

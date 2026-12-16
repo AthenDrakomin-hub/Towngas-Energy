@@ -92,6 +92,7 @@ export default function LoginPage() {
     poster: "/login/intro-poster.jpg",
     portrait: false,
   });
+  const phoneRef = useRef<HTMLInputElement | null>(null);
   const codeRef = useRef<HTMLInputElement | null>(null);
   const introTimer = useRef<number | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
@@ -110,6 +111,28 @@ export default function LoginPage() {
       alive = false;
     };
   }, []);
+
+  /** 記住上次登入的手機號，方便一鍵重新登入 */
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("tse.login.phone") ?? "";
+      const digits = saved.replace(/\D/g, "").slice(0, 11);
+      if (digits.length === 11) setPhone(digits);
+    } catch {
+      /* localStorage 不可用時忽略 */
+    }
+  }, []);
+
+  /** 片頭結束後自動聚焦手機號（已記住號碼則聚焦驗證碼） */
+  useEffect(() => {
+    if (intro !== "done") return;
+    const timer = window.setTimeout(() => {
+      if (phone.length === 11) codeRef.current?.focus();
+      else phoneRef.current?.focus();
+    }, 80);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intro]);
 
   /** 管理後台使用獨立登入入口，客戶端不處理 /admin 回跳 */
   useEffect(() => {
@@ -158,8 +181,9 @@ export default function LoginPage() {
       if (skipped) {
         window.sessionStorage.setItem("tse.intro.skipUntil", String(Date.now() + 10 * 60_000));
       }
+      window.localStorage.setItem("tse.intro.seen", "1");
     } catch {
-      /* 私隱模式下 sessionStorage 可能被禁用 */
+      /* 私隱模式下儲存可能被禁用 */
     }
     if (introTimer.current) window.clearTimeout(introTimer.current);
     introTimer.current = window.setTimeout(() => setIntro("done"), 760);
@@ -189,14 +213,20 @@ export default function LoginPage() {
     );
 
     let skippedRecently = false;
+    let seenBefore = false;
     try {
-      if (force) window.sessionStorage.removeItem("tse.intro.skipUntil");
-      else skippedRecently = Number(window.sessionStorage.getItem("tse.intro.skipUntil") ?? 0) > Date.now();
+      if (force) {
+        window.sessionStorage.removeItem("tse.intro.skipUntil");
+        window.localStorage.removeItem("tse.intro.seen");
+      } else {
+        skippedRecently = Number(window.sessionStorage.getItem("tse.intro.skipUntil") ?? 0) > Date.now();
+        seenBefore = window.localStorage.getItem("tse.intro.seen") === "1";
+      }
     } catch {
       skippedRecently = false;
     }
 
-    setIntro(!adminTarget && !off && !reduce && (force || !skippedRecently) ? "playing" : "done");
+    setIntro(!adminTarget && !off && !reduce && (force || (!skippedRecently && !seenBefore)) ? "playing" : "done");
 
     return () => {
       if (introTimer.current) window.clearTimeout(introTimer.current);
@@ -228,6 +258,10 @@ export default function LoginPage() {
 
   const sendCode = async () => {
     if (sending || cooling > 0) return;
+    if (!/^1[3-9]\d{9}$/.test(phone)) {
+      setMsg(phone.length === 11 ? "請輸入正確的手機號碼" : "請輸入手機號碼");
+      return;
+    }
     setSending(true);
     setMsg(null);
     try {
@@ -244,6 +278,11 @@ export default function LoginPage() {
         setBanner((b) => ({ shown: true, key: b.key + 1 }));
         setSmsInterval(nextInterval);
         setCooling(nextInterval);
+        try {
+          window.localStorage.setItem("tse.login.phone", phone);
+        } catch {
+          /* ignore */
+        }
       } else {
         setDevCode(null);
         setMsg(json?.data?.message ?? "發送失敗，請稍後重試");
@@ -452,6 +491,7 @@ export default function LoginPage() {
                 <IconPhone />
               </span>
               <input
+                ref={phoneRef}
                 type="tel"
                 name="phone"
                 autoComplete="tel"

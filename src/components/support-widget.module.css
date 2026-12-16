@@ -10,6 +10,7 @@
 }
 
 .fab {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -175,6 +176,52 @@
 .time {
   font-size: 9.5px;
   color: #6c8aa6;
+}
+
+.fabBadge {
+  position: absolute;
+  top: -5px;
+  right: -3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #f43f5e;
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(244, 63, 94, 0.45);
+}
+
+.quickRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 8px 12px 0;
+  border-top: 1px solid rgba(86, 196, 240, 0.12);
+  background: rgba(4, 16, 31, 0.4);
+}
+
+.quickChip {
+  height: 24px;
+  padding: 0 9px;
+  border: 1px solid rgba(86, 196, 240, 0.24);
+  border-radius: 999px;
+  background: rgba(12, 36, 62, 0.6);
+  color: #a9c8e2;
+  font-family: inherit;
+  font-size: 10.5px;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease;
+}
+
+.quickChip:hover {
+  border-color: rgba(107, 232, 214, 0.65);
+  color: #ffffff;
 }
 
 .error {

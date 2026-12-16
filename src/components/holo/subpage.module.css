@@ -1238,3 +1238,157 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ── UX：历史指标分段与移动卡片 ─────────────────────────── */
+.segmentGroup {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid rgba(56, 189, 248, 0.24);
+  border-radius: 7px;
+  background: rgba(11, 30, 56, 0.55);
+}
+
+.segmentBtn {
+  height: 26px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: var(--text3);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 160ms ease, color 160ms ease;
+}
+
+.segmentBtn:hover {
+  color: var(--text1);
+}
+
+.segmentActive {
+  background: rgba(56, 189, 248, 0.22);
+  color: #ffffff;
+}
+
+.latestCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  border-radius: 8px;
+  background: linear-gradient(135deg, rgba(14, 47, 82, 0.72), rgba(6, 22, 42, 0.72));
+}
+
+.latestInfo {
+  min-width: 0;
+}
+
+.latestLabel {
+  display: block;
+  font-size: 10.5px;
+  color: var(--cyan-bright);
+  letter-spacing: 0.08em;
+}
+
+.latestRound {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text1);
+}
+
+.latestMeta {
+  margin-top: 4px;
+  font-size: 10.5px;
+  color: var(--text3);
+}
+
+.mobileOnly {
+  display: none;
+}
+
+.mobileCardList {
+  gap: 7px;
+}
+
+.mobileCard {
+  padding: 9px 10px;
+  border: 1px solid rgba(56, 189, 248, 0.16);
+  border-radius: 7px;
+  background: rgba(8, 27, 49, 0.66);
+}
+
+.mobileCardHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text1);
+}
+
+.mobileCardStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 7px;
+}
+
+.mobileCardStats div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 5px 6px;
+  border-radius: 5px;
+  background: rgba(6, 20, 38, 0.6);
+}
+
+.mobileCardStats span {
+  font-size: 9.5px;
+  color: var(--text3);
+}
+
+.mobileCardStats b {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text1);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.mobileCardMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 6px;
+  font-size: 10.5px;
+  color: var(--text3);
+}
+
+@media (max-width: 760px) {
+  .desktopOnly {
+    display: none !important;
+  }
+
+  .mobileOnly {
+    display: grid !important;
+  }
+
+  .latestCard {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+}
