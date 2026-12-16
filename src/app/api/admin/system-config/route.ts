@@ -14,7 +14,10 @@ import {
 export const dynamic = "force-dynamic";
 
 const NUMERIC_FIELDS: {
-  key: keyof Pick<PlatformConfig, "minBet" | "maxBetPerRound" | "maxDailyStake" | "newPlayerGrant" | "smsIntervalSec">;
+  key: keyof Pick<
+    PlatformConfig,
+    "minBet" | "maxBetPerRound" | "maxDailyStake" | "newPlayerGrant" | "smsIntervalSec" | "sessionTtlDays"
+  >;
   label: string;
   min: number;
   max: number;
@@ -24,6 +27,7 @@ const NUMERIC_FIELDS: {
   { key: "maxDailyStake", label: "每日竞标上限", min: 100, max: 100000000 },
   { key: "newPlayerGrant", label: "新用户初始积分", min: 0, max: 10000000 },
   { key: "smsIntervalSec", label: "短信发送间隔（秒）", min: 5, max: 600 },
+  { key: "sessionTtlDays", label: "登录会话有效期（天）", min: 1, max: 365 },
 ];
 
 async function loadData() {
@@ -36,6 +40,7 @@ async function loadData() {
       maxDailyStake: cfg.maxDailyStake,
       newPlayerGrant: cfg.newPlayerGrant,
       smsIntervalSec: cfg.smsIntervalSec,
+      sessionTtlDays: cfg.sessionTtlDays,
     },
     system: {
       platformName: PLATFORM.fullName,

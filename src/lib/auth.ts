@@ -4,9 +4,22 @@ import { and, eq, gt, isNull, gte, count, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { accounts, sessions, users, loginAttempts } from "@/db/schema";
 import { hasScope } from "./constants";
+import { getConfig } from "./config";
 
 export const SESSION_COOKIE = "cnx_session";
-const SESSION_TTL_MS = 1000 * 60 * 60 * 24 * 7;
+const DEFAULT_SESSION_TTL_DAYS = 30;
+
+/** 当前配置的登录会话有效期（秒），活跃访问会自动续期 */
+export async function getSessionTtlSeconds(): Promise<number> {
+  try {
+    const cfg = await getConfig();
+    const days = Number(cfg.sessionTtlDays);
+    const safe = Number.isFinite(days) && days >= 1 && days <= 365 ? Math.floor(days) : DEFAULT_SESSION_TTL_DAYS;
+    return safe * 24 * 60 * 60;
+  } catch {
+    return DEFAULT_SESSION_TTL_DAYS * 24 * 60 * 60;
+  }
+}
 
 export function hashPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");
@@ -46,12 +59,13 @@ export type SessionUser = {
 
 export async function createSession(userId: number, ip?: string, userAgent?: string) {
   const id = randomBytes(24).toString("hex");
+  const ttlSec = await getSessionTtlSeconds();
   await db.insert(sessions).values({
     id,
     userId,
     ip: ip ?? null,
     userAgent: userAgent ?? null,
-    expiresAt: new Date(Date.now() + SESSION_TTL_MS),
+    expiresAt: new Date(Date.now() + ttlSec * 1000),
   });
   return id;
 }

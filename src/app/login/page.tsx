@@ -265,8 +265,7 @@ export default function LoginPage() {
     return nextPath.startsWith("/admin") ? "/signal" : nextPath;
   };
 
-  const submit = async (event: FormEvent) => {
-    event.preventDefault();
+  const verifyWithCode = async (codeToUse: string) => {
     if (busy) return;
     setBusy(true);
     setMsg(null);
@@ -275,7 +274,7 @@ export default function LoginPage() {
       const res = await fetch("/api/auth/sms/verify", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ phone, code }),
+        body: JSON.stringify({ phone, code: codeToUse }),
       });
       const json = await res.json().catch(() => null);
 
@@ -305,6 +304,17 @@ export default function LoginPage() {
     } finally {
       setBusy(false);
     }
+  };
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    void verifyWithCode(code);
+  };
+
+  const confirmSms = () => {
+    if (!devCode || busy) return;
+    setCode(devCode);
+    void verifyWithCode(devCode);
   };
 
   const maskedPhone = phone.length === 11 ? `${phone.slice(0, 3)}****${phone.slice(7)}` : phone;
@@ -373,6 +383,14 @@ export default function LoginPage() {
               【{SMS_SIGNATURE}】驗證碼：<b>{devCode}</b>，5 分鐘內有效，用於登入零碳智慧園區能源運營平台，請勿泄露。
             </p>
             <p className={styles.smsMeta}>{maskedPhone || phone} · 剛剛</p>
+            <button
+              type="button"
+              className={styles.smsConfirm}
+              onClick={confirmSms}
+              disabled={busy}
+            >
+              {busy ? "驗證中…" : "確認並登入"}
+            </button>
           </div>
           <button
             type="button"

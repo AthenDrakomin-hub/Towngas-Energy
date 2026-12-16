@@ -150,7 +150,7 @@ export default function AdminSystemConfigPage() {
                   </label>
                 ))}
                 <p className="text-[11px] leading-relaxed text-gray-400">
-                  短信间隔与短信配置页共用同一配置项；板块竞标周期固定为 5 分钟一期（前 4 分钟竞标 + 30 秒截止）。
+                  短信间隔与短信配置页共用同一配置项；登录会话有效期对客户端与管理后台通用，活跃访问会自动续期，最长 365 天；板块竞标周期固定为 5 分钟一期（前 4 分钟竞标 + 30 秒截止）。
                 </p>
               </div>
             </Card>

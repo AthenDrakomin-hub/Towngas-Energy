@@ -24,6 +24,8 @@ export type PlatformConfig = {
   collectorPageUrl: string;
   /** 短信验证码重发间隔（秒），mock 通道与真实通道共用 */
   smsIntervalSec: number;
+  /** 登录会话有效期（天），活跃访问自动续期 */
+  sessionTtlDays: number;
 };
 
 export const CONFIG_DEFAULTS: PlatformConfig = {
@@ -47,6 +49,7 @@ export const CONFIG_DEFAULTS: PlatformConfig = {
   collectorUrl: "https://77tj.org/api/tencent/car",
   collectorPageUrl: "https://www.77tj.org/car",
   smsIntervalSec: 60,
+  sessionTtlDays: 30,
 };
 
 type Cache = { value: PlatformConfig; at: number };

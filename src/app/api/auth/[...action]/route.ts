@@ -1,13 +1,14 @@
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
-import { users } from "@/db/schema";
+import { sessions, users } from "@/db/schema";
 import {
   SESSION_COOKIE,
   checkLoginRateLimit,
   createSession,
   errorResponse,
   getClientIp,
+  getSessionTtlSeconds,
   getSessionUser,
   ok,
   recordLoginAttempt,
@@ -50,12 +51,13 @@ export async function POST(req: Request, ctx: Ctx) {
       const user = result.user;
       const store = await cookies();
       const isHttps = (req.headers.get("x-forwarded-proto") ?? "").split(",")[0].trim() === "https";
+      const ttlSec = await getSessionTtlSeconds();
       store.set(SESSION_COOKIE, result.token, {
         httpOnly: true,
         sameSite: "lax",
         path: "/",
         secure: isHttps,
-        maxAge: 60 * 60 * 24 * 7,
+        maxAge: ttlSec,
       });
       return ok(
         { id: user.id, nickname: user.nickname, role: user.role, username: user.username, phone: user.phone },
@@ -105,12 +107,13 @@ export async function POST(req: Request, ctx: Ctx) {
       await db.update(users).set({ lastLoginAt: new Date(), lastSeenAt: new Date() }).where(eq(users.id, user.id));
       const store = await cookies();
       const isHttps = (req.headers.get("x-forwarded-proto") ?? "").split(",")[0].trim() === "https";
+      const ttlSec = await getSessionTtlSeconds();
       store.set(SESSION_COOKIE, token, {
         httpOnly: true,
         sameSite: "lax",
         path: "/",
         secure: isHttps,
-        maxAge: 60 * 60 * 24 * 7,
+        maxAge: ttlSec,
       });
       await logTerminal("info", "節點", `節點 ${user.username} 登入管理後台 | 角色=${user.role} | IP=${ip}`);
       return ok({ id: user.id, nickname: user.nickname, role: user.role, username: user.username });
@@ -127,7 +130,21 @@ export async function POST(req: Request, ctx: Ctx) {
     if (action === "refresh") {
       const user = await getSessionUser();
       if (!user) return Response.json({ ok: false, code: "NEED_AUTH", message: "會話已失效" }, { status: 401 });
+      const ttlSec = await getSessionTtlSeconds();
+      const expiresAt = new Date(Date.now() + ttlSec * 1000);
       await db.update(users).set({ lastSeenAt: new Date() }).where(eq(users.id, user.id));
+      await db.update(sessions).set({ expiresAt }).where(eq(sessions.id, user.sessionId));
+      const token = (await cookies()).get(SESSION_COOKIE)?.value;
+      if (token) {
+        const isHttps = (req.headers.get("x-forwarded-proto") ?? "").split(",")[0].trim() === "https";
+        (await cookies()).set(SESSION_COOKIE, token, {
+          httpOnly: true,
+          sameSite: "lax",
+          path: "/",
+          secure: isHttps,
+          maxAge: ttlSec,
+        });
+      }
       return ok({ id: user.id, nickname: user.nickname, role: user.role, balance: user.balance });
     }
 
