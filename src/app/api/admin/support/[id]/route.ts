@@ -1,6 +1,15 @@
 import { and, asc, desc, eq, isNull, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { sessions, supportConversations, supportMessages, userPhones, users } from "@/db/schema";
+import {
+  accounts,
+  hostingSubscriptions,
+  sectorBets,
+  sessions,
+  supportConversations,
+  supportMessages,
+  userPhones,
+  users,
+} from "@/db/schema";
 import { errorResponse, ok, requireScope } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
@@ -66,7 +75,58 @@ export async function GET(_req: Request, ctx: Ctx) {
         ),
       );
     const messages = await loadMessages(id);
-    return ok({ conversation, messages });
+
+    let customer: {
+      balance: number;
+      frozen: number;
+      kycStatus: string | null;
+      createdAt: string | null;
+      lastLoginAt: string | null;
+      betTotal: number;
+      betPending: number;
+      hostingActive: number;
+    } | null = null;
+    if (conversation.userId) {
+      const [accountRow] = await db
+        .select({
+          balance: accounts.balance,
+          frozen: accounts.frozen,
+          kycStatus: users.kycStatus,
+          createdAt: users.createdAt,
+          lastLoginAt: users.lastLoginAt,
+        })
+        .from(users)
+        .leftJoin(accounts, eq(accounts.userId, users.id))
+        .where(eq(users.id, conversation.userId))
+        .limit(1);
+      const [betRow] = await db
+        .select({
+          total: sql<number>`count(*)::int`,
+          pending: sql<number>`count(*) filter (where ${sectorBets.status} = 'open')::int`,
+        })
+        .from(sectorBets)
+        .where(eq(sectorBets.userId, conversation.userId));
+      const [hostingRow] = await db
+        .select({
+          active: sql<number>`count(*) filter (where ${hostingSubscriptions.status} = 'active')::int`,
+        })
+        .from(hostingSubscriptions)
+        .where(eq(hostingSubscriptions.userId, conversation.userId));
+      if (accountRow) {
+        customer = {
+          balance: Number(accountRow.balance ?? 0),
+          frozen: Number(accountRow.frozen ?? 0),
+          kycStatus: accountRow.kycStatus ?? "unverified",
+          createdAt: accountRow.createdAt ? accountRow.createdAt.toISOString() : null,
+          lastLoginAt: accountRow.lastLoginAt ? accountRow.lastLoginAt.toISOString() : null,
+          betTotal: betRow?.total ?? 0,
+          betPending: betRow?.pending ?? 0,
+          hostingActive: hostingRow?.active ?? 0,
+        };
+      }
+    }
+
+    return ok({ conversation, messages, customer });
   } catch (err) {
     return errorResponse(err);
   }

@@ -31,6 +31,17 @@ export default function AdminLoginLogsPage() {
   const [result, setResult] = useState("");
   const [draft, setDraft] = useState("");
   const [keyword, setKeyword] = useState("");
+  const [copiedId, setCopiedId] = useState<number | null>(null);
+
+  const copyIp = async (row: Row) => {
+    try {
+      await navigator.clipboard.writeText(row.ip);
+      setCopiedId(row.id);
+      window.setTimeout(() => setCopiedId((v) => (v === row.id ? null : v)), 1500);
+    } catch {
+      /* 剪贴板不可用时忽略 */
+    }
+  };
 
   const query = useQuery({
     queryKey: ["admin-login-logs", result, keyword],
@@ -102,7 +113,35 @@ export default function AdminLoginLogsPage() {
         ) : rows.length === 0 ? (
           <div className="py-10 text-center text-xs text-gray-400">暂无登录记录</div>
         ) : (
-          <div className="max-h-[600px] overflow-auto">
+          <>
+          <div className="space-y-2 md:hidden">
+            {rows.map((row) => (
+              <div key={`m-${row.id}`} className="rounded-lg border border-gray-200 bg-white p-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs font-semibold text-gray-800">{row.username ?? "—"}</span>
+                  <Badge tone={row.success ? "success" : "danger"}>{row.success ? "成功" : "失败"}</Badge>
+                </div>
+                <div className="mt-1 text-[11px] text-gray-500">
+                  {row.nickname ?? "—"} · {labelOf(ROLE_LABEL, row.role)}
+                </div>
+                <div className="mt-1.5 flex items-center justify-between gap-2 text-[11px]">
+                  <span className="font-mono text-gray-700">IP {row.ip || "—"}</span>
+                  <button
+                    type="button"
+                    onClick={() => void copyIp(row)}
+                    className="rounded border border-gray-200 px-2 py-0.5 text-[10px] text-gray-500 hover:border-[#1a6fb4] hover:text-[#1a6fb4]"
+                  >
+                    {copiedId === row.id ? "已复制" : "复制 IP"}
+                  </button>
+                </div>
+                <div className="mt-1 text-[10px] text-gray-400">{fmtTime(row.createdAt)}</div>
+                <div className="mt-1 truncate text-[10px] text-gray-400" title={row.userAgent ?? ""}>
+                  {row.userAgent || "—"}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div className="hidden max-h-[600px] overflow-auto md:block">
             <table className="w-full min-w-[860px] text-left text-xs">
               <thead className="sticky top-0 bg-white text-gray-400">
                 <tr>
@@ -129,7 +168,16 @@ export default function AdminLoginLogsPage() {
                       <Badge tone="primary">{labelOf(ROLE_LABEL, row.role)}</Badge>
                     </td>
                     <td className="whitespace-nowrap py-2 pr-3 font-mono text-[11px] text-gray-800">
-                      {row.ip || "—"}
+                      <span>{row.ip || "—"}</span>
+                      {row.ip ? (
+                        <button
+                          type="button"
+                          onClick={() => void copyIp(row)}
+                          className="ml-2 rounded border border-gray-200 px-1.5 py-0.5 text-[10px] text-gray-400 hover:border-[#1a6fb4] hover:text-[#1a6fb4]"
+                        >
+                          {copiedId === row.id ? "已复制" : "复制"}
+                        </button>
+                      ) : null}
                     </td>
                     <td className="whitespace-nowrap py-2 pr-3">
                       <Badge tone={row.success ? "success" : "danger"}>{row.success ? "成功" : "失败"}</Badge>
@@ -142,6 +190,7 @@ export default function AdminLoginLogsPage() {
               </tbody>
             </table>
           </div>
+          </>
         )}
       </Card>
     </div>

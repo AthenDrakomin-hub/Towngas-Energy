@@ -94,6 +94,18 @@ export default function AdminUsersPage() {
   const [detailId, setDetailId] = useState<number | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  const [copiedIp, setCopiedIp] = useState<number | null>(null);
+
+  const copyIp = async (u: UserRow) => {
+    if (!u.lastIp) return;
+    try {
+      await navigator.clipboard.writeText(u.lastIp);
+      setCopiedIp(u.id);
+      window.setTimeout(() => setCopiedIp((v) => (v === u.id ? null : v)), 1500);
+    } catch {
+      /* 剪贴板不可用时忽略 */
+    }
+  };
 
   const listQ = useQuery({
     queryKey: ["admin-users", page, keyword, roleFilter, statusFilter],
@@ -390,7 +402,7 @@ export default function AdminUsersPage() {
           <div className="py-10 text-center text-xs text-red-500">用户列表读取失败</div>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[1120px] text-left text-xs">
                 <thead>
                   <tr className="border-b border-gray-200 text-gray-400">
@@ -438,7 +450,16 @@ export default function AdminUsersPage() {
                         </td>
                         <td className="whitespace-nowrap py-2 pr-3 text-[11px] text-gray-400">{fmtTime(u.createdAt)}</td>
                         <td className="whitespace-nowrap py-2 pr-3 font-mono text-[11px] text-gray-600">
-                          {u.lastIp || "—"}
+                          <span>{u.lastIp || "—"}</span>
+                          {u.lastIp ? (
+                            <button
+                              type="button"
+                              onClick={() => void copyIp(u)}
+                              className="ml-2 rounded border border-gray-200 px-1.5 py-0.5 text-[10px] text-gray-400 hover:border-[#1a6fb4] hover:text-[#1a6fb4]"
+                            >
+                              {copiedIp === u.id ? "已复制" : "复制"}
+                            </button>
+                          ) : null}
                         </td>
                         <td className="sticky right-0 z-10 bg-white py-2 pl-2 align-top shadow-[-10px_0_12px_-8px_rgba(15,23,42,0.16)]">
                           <div className="ml-auto flex w-[148px] flex-wrap justify-end gap-1">
@@ -486,6 +507,73 @@ export default function AdminUsersPage() {
                 </tbody>
               </table>
               {users.length === 0 && <div className="py-10 text-center text-xs text-gray-400">暂无匹配用户</div>}
+            </div>
+
+            <div className="space-y-2 md:hidden">
+              {users.map((u) => {
+                const kyc = (u.kycStatus ?? "unverified") as KycStatus;
+                const kycLabel = KYC_STATUS_TEXT[kyc] ?? "—";
+                return (
+                  <div key={`m-${u.id}`} className="rounded-lg border border-gray-200 bg-white p-3">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="truncate text-xs font-semibold text-gray-800">
+                          {u.username} <span className="font-normal text-gray-400">· {u.nickname}</span>
+                        </div>
+                        <div className="mt-0.5 text-[10px] text-gray-400">
+                          #{u.id} · {u.phone || "无手机号"}
+                        </div>
+                      </div>
+                      <Badge tone={STATUS_TONE[u.status] ?? "mute"}>{labelOf(USER_STATUS_LABEL, u.status)}</Badge>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <Badge tone={ROLE_TONE[u.role] ?? "mute"}>{labelOf(ROLE_LABEL, u.role)}</Badge>
+                      <Badge tone={kyc === "verified" ? "success" : kyc === "pending" ? "warning" : kyc === "rejected" ? "danger" : "mute"}>
+                        {kycLabel}
+                      </Badge>
+                      <span className="ml-auto num text-xs font-semibold text-gray-800">{fmtInt(u.balance ?? 0)} 积分</span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-2 rounded bg-gray-50 px-2 py-1.5 text-[11px] text-gray-600">
+                      <span className="min-w-0 truncate font-mono">最近登录 IP：{u.lastIp || "—"}</span>
+                      {u.lastIp ? (
+                        <button
+                          type="button"
+                          onClick={() => void copyIp(u)}
+                          className="flex-none rounded border border-gray-200 bg-white px-2 py-0.5 text-[10px] text-gray-500"
+                        >
+                          {copiedIp === u.id ? "已复制" : "复制 IP"}
+                        </button>
+                      ) : null}
+                    </div>
+                    <div className="mt-1.5 text-[10px] text-gray-400">注册：{fmtTime(u.createdAt)}</div>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <button type="button" className="rounded bg-gray-100 px-2 py-1 text-[11px] text-gray-600" onClick={() => setDetailId(u.id)}>
+                        详情
+                      </button>
+                      <button type="button" className="rounded bg-blue-50 px-2 py-1 text-[11px] text-blue-600" onClick={() => openEdit(u)}>
+                        编辑
+                      </button>
+                      <button
+                        type="button"
+                        className="rounded bg-amber-50 px-2 py-1 text-[11px] text-amber-700"
+                        onClick={() => void quickAction(u, "reset-password")}
+                      >
+                        重置密码
+                      </button>
+                      {u.status === "active" ? (
+                        <button type="button" className="rounded bg-red-50 px-2 py-1 text-[11px] text-red-600" onClick={() => void quickAction(u, "ban")}>
+                          禁用
+                        </button>
+                      ) : (
+                        <button type="button" className="rounded bg-green-50 px-2 py-1 text-[11px] text-green-600" onClick={() => void quickAction(u, "unban")}>
+                          启用
+                        </button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+              {users.length === 0 && <div className="py-6 text-center text-xs text-gray-400">暂无匹配用户</div>}
             </div>
             <div className="mt-3 flex items-center justify-between text-xs text-gray-400">
               <span>

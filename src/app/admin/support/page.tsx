@@ -5,6 +5,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card } from "@/components/ui/display/Card";
 import { Badge } from "@/components/ui/display/Badge";
 import { Button } from "@/components/ui/form/Button";
+import { KYC_STATUS_TEXT, type KycStatus } from "@/lib/kyc";
+import { fmtInt } from "@/lib/format";
 
 type ConversationRow = {
   id: number;
@@ -25,6 +27,16 @@ type ConversationRow = {
 
 type DetailData = {
   conversation: ConversationRow;
+  customer?: {
+    balance: number;
+    frozen: number;
+    kycStatus: string | null;
+    createdAt: string | null;
+    lastLoginAt: string | null;
+    betTotal: number;
+    betPending: number;
+    hostingActive: number;
+  } | null;
   messages: {
     id: number;
     conversationId: number;
@@ -100,6 +112,15 @@ export default function AdminSupportPage() {
   });
   const detail = detailQ.data?.data;
   const messages = detail?.messages ?? [];
+
+  useEffect(() => {
+    const unread = summary?.unread ?? 0;
+    const prev = document.title;
+    if (unread > 0) document.title = `(${unread}) 在线客服 · 管理后台`;
+    return () => {
+      document.title = prev;
+    };
+  }, [summary?.unread]);
 
   useEffect(() => {
     if (selectedId) {
@@ -269,6 +290,33 @@ export default function AdminSupportPage() {
                   )}
                 </span>
               </div>
+
+              {detail.customer ? (
+                <div className="mb-3 grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-blue-100 bg-blue-50/50 px-3 py-2.5 text-[11px] text-gray-600 md:grid-cols-4">
+                  <div>
+                    可用积分 <b className="text-gray-800">{fmtInt(detail.customer.balance)}</b>
+                  </div>
+                  <div>
+                    冻结积分 <b className="text-gray-800">{fmtInt(detail.customer.frozen)}</b>
+                  </div>
+                  <div>
+                    实名状态{" "}
+                    <b className="text-gray-800">
+                      {KYC_STATUS_TEXT[(detail.customer.kycStatus ?? "unverified") as KycStatus] ?? "—"}
+                    </b>
+                  </div>
+                  <div>
+                    竞标记录 <b className="text-gray-800">{detail.customer.betTotal}</b>（待公布{" "}
+                    {detail.customer.betPending}）
+                  </div>
+                  <div>
+                    持有托管 <b className="text-gray-800">{detail.customer.hostingActive} 笔</b>
+                  </div>
+                  <div className="col-span-2">
+                    最近登录 <b className="text-gray-800">{fmtTime(detail.customer.lastLoginAt)}</b>
+                  </div>
+                </div>
+              ) : null}
 
               <div className="max-h-[420px] min-h-[220px] space-y-3 overflow-y-auto rounded-lg border border-gray-100 bg-gray-50/60 p-3">
                 {messages.length === 0 ? (
