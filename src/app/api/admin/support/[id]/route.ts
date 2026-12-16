@@ -20,8 +20,8 @@ async function loadConversation(id: number) {
       username: users.username,
       nickname: users.nickname,
       role: users.role,
-      phone: sql<string | null>`(select phone from ${userPhones} where ${userPhones.userId} = ${supportConversations.userId} order by id desc limit 1)`,
-      lastIp: sql<string | null>`(select ip from ${sessions} where ${sessions.userId} = ${supportConversations.userId} order by created_at desc limit 1)`,
+      phone: sql<string | null>`(select phone from ${userPhones} where ${userPhones.userId} = ${supportConversations.userId} limit 1)`,
+      lastIp: sql<string | null>`(select ip from ${sessions} where ${sessions.userId} = ${supportConversations.userId} order by ${sessions.createdAt} desc limit 1)`,
     })
     .from(supportConversations)
     .leftJoin(users, eq(users.id, supportConversations.userId))

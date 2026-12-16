@@ -21,9 +21,9 @@ export async function GET() {
         username: users.username,
         nickname: users.nickname,
         role: users.role,
-        phone: sql<string | null>`(select phone from ${userPhones} where ${userPhones.userId} = ${supportConversations.userId} order by id desc limit 1)`,
-        lastIp: sql<string | null>`(select ip from ${sessions} where ${sessions.userId} = ${supportConversations.userId} order by created_at desc limit 1)`,
-        lastMessage: sql<string | null>`(select content from ${supportMessages} where ${supportMessages.conversationId} = ${supportConversations.id} order by id desc limit 1)`,
+        phone: sql<string | null>`(select phone from ${userPhones} where ${userPhones.userId} = ${supportConversations.userId} limit 1)`,
+        lastIp: sql<string | null>`(select ip from ${sessions} where ${sessions.userId} = ${supportConversations.userId} order by ${sessions.createdAt} desc limit 1)`,
+        lastMessage: sql<string | null>`(select content from ${supportMessages} where ${supportMessages.conversationId} = ${supportConversations.id} order by ${supportMessages.id} desc limit 1)`,
         unread: sql<number>`(select count(*)::int from ${supportMessages} where ${supportMessages.conversationId} = ${supportConversations.id} and ${supportMessages.senderRole} = 'user' and ${supportMessages.readAt} is null)`,
       })
       .from(supportConversations)
