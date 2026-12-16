@@ -461,44 +461,49 @@ export function TradeDock({
         : null}
     </HoloPanel>
 
-    <div className={s.mobileTradeBar} role="region" aria-label="本期竞标快捷操作">
-      <div className={s.mobileTradeInfo}>
-        <div className={s.mobileTradeTop}>
-          <span>
-            已选 <b className="num">{selected.length}</b>/{maxPicks}
-          </span>
-          {remaining !== null ? (
-            <span className={`num ${remaining <= 30 ? s.mobileTradeDanger : ""}`}>
-              距截止 {fmtCountdown(remaining)}
-            </span>
-          ) : (
-            <span>{phase ? PHASE_TEXT[phase] ?? phase : "读取中"}</span>
-          )}
-        </div>
-        <div className={s.mobileTradeSub}>
-          {selected.length === 0
-            ? "选 1–5 个板块 · 截止前 30 秒停止提交"
-            : `合计 ${fmtInt(totalStake)} 积分 · 预计激励 ${fmtInt(winReturn)} 积分`}
-        </div>
-      </div>
-      {primaryContent.mode === "login" ? (
-        <Link href="/login?next=%2Fsignal" className={s.mobileTradeBtn}>
-          登录后参与
-        </Link>
-      ) : (
-        <button
-          type="button"
-          className={s.mobileTradeBtn}
-          disabled={mobileBarDisabled || submit.isPending}
-          onClick={() => {
-            if (primaryContent.mode === "submit") setConfirmOpen(true);
-            else scrollToTrade();
-          }}
-        >
-          {mobileBarLabel}
-        </button>
-      )}
-    </div>
+    {typeof document !== "undefined"
+      ? createPortal(
+          <div className={s.mobileTradeBar} role="region" aria-label="本期竞标快捷操作">
+            <div className={s.mobileTradeInfo}>
+              <div className={s.mobileTradeTop}>
+                <span>
+                  已选 <b className="num">{selected.length}</b>/{maxPicks}
+                </span>
+                {remaining !== null ? (
+                  <span className={`num ${remaining <= 30 ? s.mobileTradeDanger : ""}`}>
+                    距截止 {fmtCountdown(remaining)}
+                  </span>
+                ) : (
+                  <span>{phase ? PHASE_TEXT[phase] ?? phase : "读取中"}</span>
+                )}
+              </div>
+              <div className={s.mobileTradeSub}>
+                {selected.length === 0
+                  ? "选 1–5 个板块 · 截止前 30 秒停止提交"
+                  : `合计 ${fmtInt(totalStake)} 积分 · 预计激励 ${fmtInt(winReturn)} 积分`}
+              </div>
+            </div>
+            {primaryContent.mode === "login" ? (
+              <Link href="/login?next=%2Fsignal" className={s.mobileTradeBtn}>
+                登录后参与
+              </Link>
+            ) : (
+              <button
+                type="button"
+                className={s.mobileTradeBtn}
+                disabled={mobileBarDisabled || submit.isPending}
+                onClick={() => {
+                  if (primaryContent.mode === "submit") setConfirmOpen(true);
+                  else scrollToTrade();
+                }}
+              >
+                {mobileBarLabel}
+              </button>
+            )}
+          </div>,
+          document.body,
+        )
+      : null}
     </>
   );
 }

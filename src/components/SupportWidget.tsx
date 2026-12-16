@@ -159,7 +159,7 @@ export function SupportWidget() {
   return (
     <>
       {open ? (
-        <section className={styles.panel} role="dialog" aria-label="在线客服">
+        <section className={`${styles.panel} ${raised ? styles.panelRaised : ""}`} role="dialog" aria-label="在线客服">
           <header className={styles.head}>
             <div>
               <div className={styles.headTitle}>

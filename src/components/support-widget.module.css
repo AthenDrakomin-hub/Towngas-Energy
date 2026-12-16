@@ -2,11 +2,11 @@
   position: fixed;
   right: 18px;
   bottom: 20px;
-  z-index: 65;
+  z-index: 85;
 }
 
 .fabRaised {
-  bottom: 82px;
+  bottom: 136px;
 }
 
 .fab {
@@ -39,7 +39,7 @@
   position: fixed;
   right: 18px;
   bottom: 74px;
-  z-index: 70;
+  z-index: 90;
   display: flex;
   flex-direction: column;
   width: 350px;
@@ -306,7 +306,13 @@
   }
 
   .fabRaised {
-    bottom: 76px;
+    bottom: 134px;
+  }
+
+  .panelRaised {
+    bottom: 134px;
+    height: min(60svh, 420px);
+    max-height: calc(100svh - 160px);
   }
 
   .fab {
