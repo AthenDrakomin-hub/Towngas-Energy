@@ -85,7 +85,7 @@ export async function POST(req: Request, ctx: Ctx) {
       const user = rows[0];
       if (!user || !verifyPassword(password, user.passwordHash)) {
         await recordLoginAttempt(ip, username || undefined, false, userAgent);
-        return Response.json({ ok: false, code: "BAD_AUTH", message: "節點編號或訪問密鑰錯誤" }, { status: 401 });
+        return Response.json({ ok: false, code: "BAD_AUTH", message: "帳號或密碼錯誤" }, { status: 401 });
       }
       if (user.status === "banned") {
         await recordLoginAttempt(ip, username, false, userAgent);

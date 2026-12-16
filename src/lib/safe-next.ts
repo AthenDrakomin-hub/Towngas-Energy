@@ -22,5 +22,6 @@ export function safeNextPath(raw: string | null | undefined): string {
   if (EXACT_PATHS.has(raw)) return raw;
   if (/^\/signal(?:\?view=(?:overview|sector|hosting))?$/.test(raw)) return raw;
   if (/^\/invest\/hosting\/[A-Za-z0-9_-]{1,40}$/.test(raw)) return raw;
+  if (raw === "/admin" || /^\/admin\/[a-z0-9-]+$/.test(raw)) return raw;
   return fallback;
 }

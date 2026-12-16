@@ -37,6 +37,8 @@ export type IconName =
   | "layers"
   | "bolt"
   | "shield"
+  | "eye"
+  | "eyeOff"
   | "search"
   | "external"
   | "book"
@@ -261,6 +263,19 @@ const PATHS: Record<IconName, ReactNode> = {
     <>
       <path d="M12 3 4 6v6c0 5 3.4 7.8 8 9 4.6-1.2 8-4 8-9V6l-8-3Z" />
       <path d="M9 12l2 2 4-4" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
+      <circle cx="12" cy="12" r="3" />
+    </>
+  ),
+  eyeOff: (
+    <>
+      <path d="M3 3l18 18" />
+      <path d="M10.6 6.1A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-3.2 3.9M6.2 7.5A17 17 0 0 0 2.5 12S6 18 12 18c1.3 0 2.5-.3 3.6-.7" />
+      <path d="M9.9 9.9a3 3 0 0 0 4.2 4.2" />
     </>
   ),
   search: (

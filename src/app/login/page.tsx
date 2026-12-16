@@ -73,6 +73,11 @@ const DEFAULT_SMS_INTERVAL = 60;
 
 export default function LoginPage() {
   const router = useRouter();
+  const [mode, setMode] = useState<"sms" | "password">("sms");
+  const [adminEntry, setAdminEntry] = useState(false);
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPwd, setShowPwd] = useState(false);
   const [phone, setPhone] = useState("");
   const [code, setCode] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
@@ -105,6 +110,28 @@ export default function LoginPage() {
     return () => {
       alive = false;
     };
+  }, []);
+
+  /** 進入管理後台時預設帳號密碼登入，立即收掉片頭 */
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    let next = "/signal";
+    try {
+      next = safeNextPath(params.get("next"));
+    } catch {
+      next = "/signal";
+    }
+    const isAdmin = next.startsWith("/admin");
+    setAdminEntry(isAdmin);
+    const wanted = params.get("mode");
+    if (wanted === "password" || wanted === "sms") setMode(wanted);
+    else setMode(isAdmin ? "password" : "sms");
+    try {
+      const saved = window.localStorage.getItem("tse.login.username");
+      if (saved) setUsername(saved);
+    } catch {
+      /* 忽略 */
+    }
   }, []);
 
   /** 重發倒數：冷卻期內按鈕鎖住，歸零後恢復可點 */
@@ -153,6 +180,12 @@ export default function LoginPage() {
     const off = params.get("intro") === "0";
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const portrait = window.innerHeight > window.innerWidth;
+    let adminTarget = false;
+    try {
+      adminTarget = safeNextPath(params.get("next")).startsWith("/admin");
+    } catch {
+      adminTarget = false;
+    }
 
     setIntroMedia(
       portrait
@@ -172,7 +205,7 @@ export default function LoginPage() {
       skippedRecently = false;
     }
 
-    setIntro(!off && !reduce && (force || !skippedRecently) ? "playing" : "done");
+    setIntro(!adminTarget && !off && !reduce && (force || !skippedRecently) ? "playing" : "done");
 
     return () => {
       if (introTimer.current) window.clearTimeout(introTimer.current);
@@ -231,6 +264,18 @@ export default function LoginPage() {
     }
   };
 
+  const resolveNext = (role: string) => {
+    let nextPath = "/signal";
+    try {
+      nextPath = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+    } catch {
+      nextPath = "/signal";
+    }
+    const staff = ["super", "admin", "ops", "finance"].includes(role);
+    if (staff) return nextPath.startsWith("/admin") ? nextPath : "/admin";
+    return nextPath.startsWith("/admin") ? "/signal" : nextPath;
+  };
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
@@ -238,6 +283,29 @@ export default function LoginPage() {
     setMsg(null);
 
     try {
+      if (mode === "password") {
+        const name = username.trim();
+        if (!name || !password) return;
+        const res = await fetch("/api/auth/login", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ username: name, password }),
+        });
+        const json = await res.json().catch(() => null);
+        if (json && json.ok && json.data) {
+          try {
+            window.localStorage.setItem("tse.login.username", name);
+          } catch {
+            /* 忽略 */
+          }
+          router.push(resolveNext(json.data.role ?? "user"));
+          router.refresh();
+          return;
+        }
+        setMsg(json?.message ?? "帳號或密碼錯誤");
+        return;
+      }
+
       const res = await fetch("/api/auth/sms/verify", {
         method: "POST",
         headers: { "content-type": "application/json" },
@@ -251,15 +319,7 @@ export default function LoginPage() {
         } catch {
           /* 忽略 */
         }
-        const role = json.data.role ?? "user";
-        const staff = ["super", "admin", "ops", "finance"].includes(role);
-        let nextPath = "/signal";
-        try {
-          nextPath = safeNextPath(new URLSearchParams(window.location.search).get("next"));
-        } catch {
-          nextPath = "/signal";
-        }
-        router.push(staff ? "/admin" : nextPath);
+        router.push(resolveNext(json.data.role ?? "user"));
         router.refresh();
         return;
       }
@@ -394,63 +454,156 @@ export default function LoginPage() {
 
         <section className={styles.cardWrap} aria-label="登入">
           <form className={styles.card} onSubmit={submit}>
-            <h2 className={styles.cardTitle}>歡迎登入</h2>
-            <p className={styles.cardSub}>手機號驗證後即可接入港華能源零碳智慧工業園區能源運營平台，未註冊的手機會自動建立帳號</p>
-
-            <label className={styles.field}>
-              <span className={styles.fieldIcon}>
-                <IconPhone />
-              </span>
-              <input
-                type="tel"
-                name="phone"
-                autoComplete="tel"
-                inputMode="numeric"
-                placeholder="請輸入 11 位手機號"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
-                required
-                minLength={11}
-                maxLength={11}
-              />
-            </label>
-
-            <div className={styles.codeRow}>
-              <label className={styles.field}>
-                <span className={styles.fieldIcon}>
-                  <IconSms />
-                </span>
-                <input
-                  ref={codeRef}
-                  type="text"
-                  name="code"
-                  autoComplete="one-time-code"
-                  inputMode="numeric"
-                  placeholder="驗證碼"
-                  maxLength={6}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
-                  required
-                  minLength={6}
-                />
-              </label>
+            <div className={styles.tabs} role="tablist" aria-label="登入方式">
               <button
                 type="button"
-                className={styles.codeBtn}
-                onClick={sendCode}
-                disabled={sending || cooling > 0 || phone.length !== 11}
+                role="tab"
+                aria-selected={mode === "sms"}
+                className={`${styles.tab} ${mode === "sms" ? styles.tabOn : ""}`}
+                onClick={() => {
+                  setMode("sms");
+                  setMsg(null);
+                }}
               >
-                {cooling > 0 ? `${cooling}s 重發` : sending ? "發送中…" : "發送驗證碼"}
+                手機驗證碼
               </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={mode === "password"}
+                className={`${styles.tab} ${mode === "password" ? styles.tabOn : ""}`}
+                onClick={() => {
+                  setMode("password");
+                  setMsg(null);
+                }}
+              >
+                {adminEntry ? "管理員登入" : "帳號密碼"}
+              </button>
+              <span className={`${styles.tabBar} ${mode === "password" ? styles.tabBarRight : ""}`} aria-hidden="true" />
             </div>
-            <p style={{ margin: "6px 2px 0", fontSize: 11, opacity: 0.65, textAlign: "right" }}>
-              模擬短信通道 · 每 {smsInterval} 秒可重發
+
+            <h2 className={styles.cardTitle}>
+              {mode === "password" ? (adminEntry ? "管理員登入" : "帳號密碼登入") : "歡迎登入"}
+            </h2>
+            <p className={styles.cardSub}>
+              {mode === "password"
+                ? adminEntry
+                  ? "請使用管理員帳號與密碼登入港華能源管理後台"
+                  : "請輸入平台帳號與密碼登入"
+                : "手機號驗證後即可接入港華能源零碳智慧工業園區能源運營平台，未註冊的手機會自動建立帳號"}
             </p>
 
-            <button className={styles.submit} type="submit" disabled={busy || code.length !== 6}>
-              {busy ? "處理中…" : "驗證並登入"}
-              <span aria-hidden="true">→</span>
-            </button>
+            {mode === "password" ? (
+              <>
+                <label className={styles.field}>
+                  <span className={styles.fieldIcon}>
+                    <AppIcon name="user" size={18} />
+                  </span>
+                  <input
+                    type="text"
+                    name="username"
+                    autoComplete="username"
+                    autoCapitalize="none"
+                    spellCheck={false}
+                    placeholder={adminEntry ? "請輸入管理員帳號" : "請輸入帳號"}
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value.slice(0, 64))}
+                    required
+                    maxLength={64}
+                  />
+                </label>
+
+                <label className={styles.field}>
+                  <span className={styles.fieldIcon}>
+                    <AppIcon name="shield" size={18} />
+                  </span>
+                  <input
+                    type={showPwd ? "text" : "password"}
+                    name="password"
+                    autoComplete="current-password"
+                    placeholder="請輸入密碼"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value.slice(0, 128))}
+                    required
+                    maxLength={128}
+                  />
+                  <button
+                    type="button"
+                    className={styles.eyeBtn}
+                    aria-label={showPwd ? "隱藏密碼" : "顯示密碼"}
+                    onClick={() => setShowPwd((v) => !v)}
+                  >
+                    <AppIcon name={showPwd ? "eyeOff" : "eye"} size={17} />
+                  </button>
+                </label>
+
+                <button
+                  className={styles.submit}
+                  type="submit"
+                  disabled={busy || !username.trim() || !password}
+                >
+                  {busy ? "登入中…" : adminEntry ? "登入管理後台" : "登入"}
+                  <span aria-hidden="true">→</span>
+                </button>
+              </>
+            ) : (
+              <>
+                <label className={styles.field}>
+                  <span className={styles.fieldIcon}>
+                    <IconPhone />
+                  </span>
+                  <input
+                    type="tel"
+                    name="phone"
+                    autoComplete="tel"
+                    inputMode="numeric"
+                    placeholder="請輸入 11 位手機號"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 11))}
+                    required
+                    minLength={11}
+                    maxLength={11}
+                  />
+                </label>
+
+                <div className={styles.codeRow}>
+                  <label className={styles.field}>
+                    <span className={styles.fieldIcon}>
+                      <IconSms />
+                    </span>
+                    <input
+                      ref={codeRef}
+                      type="text"
+                      name="code"
+                      autoComplete="one-time-code"
+                      inputMode="numeric"
+                      placeholder="驗證碼"
+                      maxLength={6}
+                      value={code}
+                      onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                      required
+                      minLength={6}
+                    />
+                  </label>
+                  <button
+                    type="button"
+                    className={styles.codeBtn}
+                    onClick={sendCode}
+                    disabled={sending || cooling > 0 || phone.length !== 11}
+                  >
+                    {cooling > 0 ? `${cooling}s 重發` : sending ? "發送中…" : "發送驗證碼"}
+                  </button>
+                </div>
+                <p style={{ margin: "6px 2px 0", fontSize: 11, opacity: 0.65, textAlign: "right" }}>
+                  模擬短信通道 · 每 {smsInterval} 秒可重發
+                </p>
+
+                <button className={styles.submit} type="submit" disabled={busy || code.length !== 6}>
+                  {busy ? "處理中…" : "驗證並登入"}
+                  <span aria-hidden="true">→</span>
+                </button>
+              </>
+            )}
 
             <p className={styles.error} role="alert">
               {msg ?? ""}
