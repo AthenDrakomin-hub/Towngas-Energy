@@ -236,6 +236,45 @@
   align-items: center;
 }
 
+.scrollX {
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.4) transparent;
+}
+
+.scrollX::-webkit-scrollbar {
+  height: 6px;
+}
+
+.scrollX::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: rgba(56, 189, 248, 0.4);
+}
+
+.scrollX::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollY {
+  overflow-y: auto;
+  max-height: 480px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(56, 189, 248, 0.4) transparent;
+}
+
+.scrollY::-webkit-scrollbar {
+  width: 6px;
+}
+
+.scrollY::-webkit-scrollbar-thumb {
+  border-radius: 3px;
+  background: rgba(56, 189, 248, 0.4);
+}
+
+.scrollY::-webkit-scrollbar-track {
+  background: transparent;
+}
+
 .selectControl {
   height: 32px;
   padding: 0 10px;

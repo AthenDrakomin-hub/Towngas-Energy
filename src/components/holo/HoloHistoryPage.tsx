@@ -307,7 +307,7 @@ export function HoloHistoryPage() {
 
           <div className={sub.twoCol}>
             <HoloPanel title="板块数据明细" en="SECTOR METRICS">
-              <div style={{ overflowX: "auto" }}>
+              <div className={sub.scrollX}>
                 <table className={sub.dataTable} style={{ minWidth: 480 }}>
                   <thead>
                     <tr>
@@ -342,7 +342,7 @@ export function HoloHistoryPage() {
               en="RECENT RESULTS"
               right={<Pill tone="cyan">最近 {data.history.length} 期</Pill>}
             >
-              <div style={{ maxHeight: 480, overflow: "auto" }}>
+              <div className={`${sub.scrollX} ${sub.scrollY}`}>
                 <table className={sub.dataTable} style={{ minWidth: 360 }}>
                   <thead>
                     <tr>
