@@ -120,7 +120,12 @@ export function HoloPageShell({
 
       <footer className={sub.subFooter}>
         <span>{PLATFORM.disclaimer}</span>
-        <span>港华能源 · 零碳智慧园区能源运营平台</span>
+        <span className={sub.subFooterLinks}>
+          <Link href="/faq">帮助中心</Link>
+          <Link href="/terms">用户协议</Link>
+          <Link href="/privacy">隐私政策</Link>
+          <span>港华能源 · 零碳智慧园区能源运营平台</span>
+        </span>
       </footer>
     </div>
   );

@@ -183,6 +183,23 @@
   border-top: 1px solid rgba(56, 189, 248, 0.12);
 }
 
+.subFooterLinks {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.subFooterLinks a {
+  color: var(--text3);
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.subFooterLinks a:hover {
+  color: var(--cyan-bright);
+}
+
 .pageHead {
   display: flex;
   flex-wrap: wrap;

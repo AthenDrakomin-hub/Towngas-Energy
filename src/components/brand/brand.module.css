@@ -1449,6 +1449,17 @@
   color: var(--muted);
 }
 
+.legal a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  transition: color 200ms ease;
+}
+
+.legal a:hover {
+  color: var(--blue);
+}
+
 /* ── 入場（默認即可見，JS 就緒後才收起） ───────────── */
 
 .root[data-anim="ready"] .reveal:not(.in) {

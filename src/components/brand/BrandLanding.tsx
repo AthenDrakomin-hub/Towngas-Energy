@@ -371,6 +371,9 @@ export function BrandLanding() {
                 <li>{BRAND.since}</li>
                 <li>{BRAND.positioning}</li>
                 <li>
+                  <a href="/faq">幫助中心</a>
+                </li>
+                <li>
                   <a href={platformHref}>{platformLabel}</a>
                 </li>
               </ul>
@@ -380,7 +383,10 @@ export function BrandLanding() {
 
           <div className={styles.legal}>
             <span>© 2026 {BRAND.legalName} 版權所有。</span>
-            <span>港華智慧能源股份代號 {BRAND.ticker} · 免責聲明及使用條款</span>
+            <span>
+              港華智慧能源股份代號 {BRAND.ticker} · <a href="/terms">免責聲明及使用條款</a> ·{" "}
+              <a href="/privacy">隱私政策</a>
+            </span>
           </div>
         </div>
       </footer>
