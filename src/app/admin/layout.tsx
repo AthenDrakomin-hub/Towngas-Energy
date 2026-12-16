@@ -50,15 +50,16 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
   const me = data?.data ?? null;
   const isLoggedIn = Boolean(me);
   const allowed = Boolean(me && ADMIN_ROLES.includes(me.role));
+  const isAdminLogin = pathname === "/admin/login";
 
   useEffect(() => {
-    if (isLoading) return;
+    if (isAdminLogin || isLoading) return;
     if (!isLoggedIn) {
-      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
+      router.replace(`/admin/login?next=${encodeURIComponent(pathname)}`);
     } else if (!allowed) {
       router.replace("/signal");
     }
-  }, [isLoading, isLoggedIn, allowed, pathname, router]);
+  }, [isAdminLogin, isLoading, isLoggedIn, allowed, pathname, router]);
 
   useEffect(() => {
     setMenuOpen(false);
@@ -72,6 +73,8 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [menuOpen]);
+
+  if (isAdminLogin) return <>{children}</>;
 
   if (isLoading) {
     return (
@@ -152,15 +155,28 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
             );
           })}
         </nav>
-        <div className="border-t border-gray-100 p-3">
+        <div className="space-y-1 border-t border-gray-100 p-3">
           <Link
             href="/signal"
             onClick={() => setMenuOpen(false)}
             className="flex items-center justify-center gap-1.5 rounded-lg py-2 text-center text-[11px] text-gray-400 hover:bg-gray-50 hover:text-gray-600"
           >
             <AppIcon name="arrowLeft" size={13} />
-            返回全息舱
+            返回客户端
           </Link>
+          <button
+            type="button"
+            onClick={async () => {
+              setMenuOpen(false);
+              await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+              router.replace("/admin/login");
+              router.refresh();
+            }}
+            className="flex w-full items-center justify-center gap-1.5 rounded-lg py-2 text-center text-[11px] text-gray-400 hover:bg-red-50 hover:text-red-600"
+          >
+            <AppIcon name="logout" size={13} />
+            退出管理后台
+          </button>
         </div>
       </aside>
 

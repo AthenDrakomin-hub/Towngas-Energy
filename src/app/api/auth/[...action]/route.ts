@@ -91,6 +91,10 @@ export async function POST(req: Request, ctx: Ctx) {
         await recordLoginAttempt(ip, username, false, userAgent);
         return Response.json({ ok: false, code: "BANNED", message: "帳號已被凍結" }, { status: 403 });
       }
+      const adminRoles = ["super", "admin", "ops", "finance", "observer", "support"];
+      if (!adminRoles.includes(user.role)) {
+        return Response.json({ ok: false, code: "NO_ADMIN_ACCESS", message: "此帳號無管理後台權限" }, { status: 403 });
+      }
       await recordLoginAttempt(ip, username, true, userAgent);
       const hdrs = await headers();
       const token = await createSession(user.id, hdrs.get("x-forwarded-for") ?? undefined, hdrs.get("user-agent") ?? undefined);
