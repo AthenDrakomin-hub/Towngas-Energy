@@ -507,9 +507,21 @@ export function HoloPortfolioPage() {
                           <td className={`${sub.r} ${sub.mono}`}>
                             {typeof row.balanceAfter === "number" ? fmtInt(row.balanceAfter) : "—"}
                           </td>
-                          <td className={sub.muted} title={clientLedgerRemark(row.type, row.remark)}>
-                            {clientLedgerRemark(row.type, row.remark).slice(0, 26)}
-                            {clientLedgerRemark(row.type, row.remark).length > 26 ? "…" : ""}
+                          <td className={sub.muted}>
+                            {(() => {
+                              const full = clientLedgerRemark(row.type, row.remark);
+                              return (
+                                <span
+                                  className={sub.truncCell}
+                                  tabIndex={0}
+                                  title={full}
+                                  aria-label={full}
+                                >
+                                  {full.slice(0, 26)}
+                                  {full.length > 26 ? "…" : ""}
+                                </span>
+                              );
+                            })()}
                           </td>
                         </tr>
                       ))}

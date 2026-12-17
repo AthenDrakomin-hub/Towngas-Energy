@@ -1705,3 +1705,67 @@
   z-index: 3;
   background: #071a2f;
 }
+
+/* ── 设计规范落地：次级页面字号与可展开备注 ───────────────── */
+.pageDesc {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text2);
+}
+
+.note {
+  font-size: 12px;
+  line-height: 1.65;
+  color: var(--text3);
+}
+
+.statSub,
+.emptyState,
+.profileRow,
+.holdingMeta,
+.holdingFoot,
+.latestMeta,
+.noticeTime,
+.noticeBody,
+.anchorLink,
+.ledgerChip,
+.pagerBtn,
+.pagerInfo,
+.detailStickyInfo span {
+  font-size: 12px;
+}
+
+.dataTable {
+  font-size: 12px;
+}
+
+.dataTable th {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text2);
+}
+
+.dataTable td {
+  padding: 8px 9px;
+}
+
+.truncCell {
+  display: inline-block;
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  border-radius: 2px;
+}
+
+.truncCell:focus-visible {
+  outline: 2px solid var(--cyan-bright);
+  outline-offset: 2px;
+}
+
+.anchorLink {
+  height: 32px;
+  padding: 0 12px;
+  font-weight: 600;
+}

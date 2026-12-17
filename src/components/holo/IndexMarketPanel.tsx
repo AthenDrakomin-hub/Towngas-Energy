@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import s from "./holo.module.css";
-import { HoloPanel, SkeletonRows, Sparkline, formatClock } from "./ui";
+import { HoloPanel, InfoTip, SkeletonRows, Sparkline, formatClock } from "./ui";
 import type { EnergyIndex } from "@/components/invest/types";
 import { useIntel } from "@/components/invest/world-intel-context";
 import { activeSignals } from "@/lib/world-intel";
@@ -46,14 +46,9 @@ export function IndexMarketPanel({
       className="panelIndex"
       bodyClassName={s.indexBody}
       right={
-        <span
-          className={s.helpDot}
-          title="综合能源指数来自平台能源数据采集；下方小卡为情报统计；暂无数据显示「—」"
-          aria-label="指数说明"
-          role="img"
-        >
-          ?
-        </span>
+        <InfoTip label="指数说明">
+          综合能源指数来自平台能源数据采集；下方小卡为情报统计；暂无数据显示「—」
+        </InfoTip>
       }
     >
       <div className={s.indexTop}>

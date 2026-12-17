@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, type ReactNode } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import s from "./holo.module.css";
 import type { IntelImpact, IntelStrength } from "@/lib/world-intel";
 
@@ -41,6 +42,56 @@ export function HoloPanel({
       </header>
       <div className={`${s.panelBody} ${bodyClassName}`}>{children}</div>
     </section>
+  );
+}
+
+/** 可点击 / 可聚焦的帮助信息，不依赖 hover-only title */
+export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const [pos, setPos] = useState<{ top: number; right: number } | null>(null);
+  const btnRef = useRef<HTMLButtonElement | null>(null);
+
+  const show = () => {
+    const rect = btnRef.current?.getBoundingClientRect();
+    if (rect) {
+      setPos({ top: rect.bottom + 8, right: Math.max(12, window.innerWidth - rect.right) });
+    }
+    setOpen(true);
+  };
+
+  return (
+    <span className={s.infoTip} onMouseEnter={show} onMouseLeave={() => setOpen(false)}>
+      <button
+        ref={btnRef}
+        type="button"
+        className={s.infoTipBtn}
+        aria-label={label}
+        aria-expanded={open}
+        onFocus={show}
+        onBlur={() => setOpen(false)}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (open) setOpen(false);
+          else show();
+        }}
+      >
+        ?
+      </button>
+      {open && pos && typeof document !== "undefined"
+        ? createPortal(
+            <span
+              role="tooltip"
+              className={s.infoTipPopover}
+              style={{ top: pos.top, right: pos.right }}
+              onMouseEnter={() => setOpen(true)}
+              onMouseLeave={() => setOpen(false)}
+            >
+              {children}
+            </span>,
+            document.body,
+          )
+        : null}
+    </span>
   );
 }
 
