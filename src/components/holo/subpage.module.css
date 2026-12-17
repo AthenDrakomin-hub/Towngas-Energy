@@ -1769,3 +1769,11 @@
   padding: 0 12px;
   font-weight: 600;
 }
+
+/* 语义色同步：正向上行=青绿，风险/负向=橙红 */
+.up {
+  color: #34d399 !important;
+}
+.down {
+  color: #fb8066 !important;
+}

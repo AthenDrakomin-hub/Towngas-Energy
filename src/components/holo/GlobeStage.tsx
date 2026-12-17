@@ -4,16 +4,12 @@ import { useEffect, useMemo, useState } from "react";
 import s from "./holo.module.css";
 import { GlobeCanvas } from "./GlobeCanvas";
 import { NodeCallout } from "./NodeCallout";
-import { BidStatusHeader } from "./BidStatusHeader";
+import { AppIcon } from "@/components/AppIcon";
 import type { HoloSectorHistoryRow } from "./useHoloInvestData";
 import { fmtCountdown, useServerCountdown } from "@/components/invest/useCountdown";
 import { useIntel } from "@/components/invest/world-intel-context";
 
-import {
-  LAYER_LABEL,
-  mergeParks,
-  sectorShort,
-} from "./scene-data";
+import { LAYER_LABEL, mergeParks } from "./scene-data";
 import { useHoloDeckStore, type HoloLayers } from "./store";
 import type { HoloSectorSnapshot } from "./useHoloInvestData";
 
@@ -82,26 +78,11 @@ export function GlobeStage({
   const phaseText =
     phase === "betting" ? "竞标中" : phase === "locked" ? "已截止" : phase === "drawing" ? "结算中" : phase === "settled" ? "已结算" : "待开始";
 
-  const topIntelLines = useMemo(() => {
-    return signals
-      .filter((sg) => sg.impact !== "flat" && sg.sectorKeys.length > 0)
-      .slice(0, 2)
-      .map((sg) => {
-        const sectors = sg.sectorKeys.slice(0, 2).map(sectorShort).join(" / ");
-        return `${sg.region} → ${sectors}`;
-      });
-  }, [signals]);
-
-  const affectedSectorsCount = useMemo(() => {
-    const set = new Set<string>();
-    for (const sg of signals) {
-      if (sg.impact === "flat") continue;
-      for (const k of sg.sectorKeys) if (k !== "all") set.add(k);
-    }
-    return set.size;
-  }, [signals]);
-
   const countdownCritical = remaining !== null && remaining <= 30;
+  const lastWinner = historyRow?.winnerLabels?.[0] ?? "—";
+  const lastSettle = historyRow?.settleTime
+    ? new Date(historyRow.settleTime).toLocaleTimeString("zh-CN", { hour12: false, hour: "2-digit", minute: "2-digit" })
+    : null;
 
   return (
     <section id="holo-stage" className={s.globeStage} aria-label="零碳智慧园区能源运营全景">
@@ -131,9 +112,6 @@ export function GlobeStage({
           <h2 className={s.stageTitle}>零碳智慧园区能源运营全景</h2>
           <p className={s.stageSub}>ENERGY FLOW · CARBON PARK</p>
         </div>
-        <div className={s.bidHeaderStageWrap}>
-          <BidStatusHeader snapshot={snapshot} historyRow={historyRow} />
-        </div>
 
         <div className={s.layerBar} role="group" aria-label="地图图层">
           {LAYER_ORDER.map((key) => (
@@ -153,7 +131,7 @@ export function GlobeStage({
         <div className={s.stageTools}>
           <button
             type="button"
-            className={s.toolBtn}
+            className={s.toolBtnIcon}
             onClick={() => zoomGlobe(-0.2)}
             disabled={globeZoom <= 1}
             title="缩小地图"
@@ -161,34 +139,37 @@ export function GlobeStage({
           >
             −
           </button>
-          <span className={s.zoomValue} title="滚轮或双指缩放地图">
-            {Math.round(globeZoom * 100)}%
-          </span>
           <button
             type="button"
-            className={s.toolBtn}
+            className={s.toolBtnIcon}
             onClick={() => zoomGlobe(0.2)}
             disabled={globeZoom >= 1.8}
-            title="放大地图"
+            title={`放大地图（当前 ${Math.round(globeZoom * 100)}%）`}
             aria-label="放大地图"
           >
             ＋
           </button>
           <button
             type="button"
-            className={`${s.toolBtn} ${autoRotate ? s.toolBtnActive : ""}`}
+            className={`${s.toolBtnIcon} ${autoRotate ? s.toolBtnActive : ""}`}
             onClick={() => setAutoRotate(!autoRotate)}
             aria-pressed={autoRotate}
-            title="开关地球自动旋转"
+            title={autoRotate ? "暂停自动旋转" : "开启自动旋转"}
+            aria-label={autoRotate ? "暂停自动旋转" : "开启自动旋转"}
           >
-            <i className={`${s.statusDot} ${autoRotate ? s.dotGreen : s.dotMute}`} aria-hidden />
-            自转
+            <AppIcon name="globe" size={14} />
           </button>
-          <button type="button" className={s.toolBtn} onClick={resetView} title="重置视角与图层">
-            重置
+          <button type="button" className={s.toolBtnIcon} onClick={resetView} title="重置视角与图层" aria-label="重置视角与图层">
+            <AppIcon name="refresh" size={14} />
           </button>
-          <button type="button" className={s.toolBtn} onClick={toggleFullscreen} title="切换全屏">
-            {isFull ? "退出全屏" : "全屏"}
+          <button
+            type="button"
+            className={s.toolBtnIcon}
+            onClick={toggleFullscreen}
+            title={isFull ? "退出全屏" : "全屏"}
+            aria-label={isFull ? "退出全屏" : "全屏"}
+          >
+            <AppIcon name="external" size={14} />
           </button>
         </div>
 
@@ -229,23 +210,19 @@ export function GlobeStage({
         <div className={s.kpiCard}>
           <span className={s.kpiLabel}>本期期号</span>
           <span className={`${s.kpiValue} ${s.kpiCode} num`}>{snap?.round.code ?? "—"}</span>
-          <span className={s.kpiSub}>5 分钟一期</span>
+          <span className={s.kpiSub}>{phaseText} · 5 分钟一期</span>
         </div>
         <div className={`${s.kpiCard} ${countdownCritical ? s.kpiCardDanger : ""}`}>
           <span className={s.kpiLabel}>{countdownLabel}</span>
           <span className={`${s.kpiValue} ${s.kpiCountdown} num`} title="服务器时间校准">
             {remaining !== null ? fmtCountdown(remaining) : snap ? "—" : "--:--"}
           </span>
-          <span className={s.kpiSub}>阶段：{phaseText}</span>
+          <span className={s.kpiSub}>{phase === "betting" ? "截止前 30 秒停止提交" : `阶段：${phaseText}`}</span>
         </div>
         <div className={s.kpiCard}>
-          <span className={s.kpiLabel}>市场情报</span>
-          <span className={`${s.kpiValue} ${s.kpiIntelHead}`}>
-            {signals.filter((sg) => sg.impact !== "flat").length} 条有效情报
-          </span>
-          <span className={s.kpiIntelLines} title={topIntelLines.join("\n")}>
-            涉及 {affectedSectorsCount} 个能源板块
-          </span>
+          <span className={s.kpiLabel}>上期结果</span>
+          <span className={`${s.kpiValue} ${s.kpiWinner}`}>{lastWinner}</span>
+          <span className={s.kpiSub}>{lastSettle ? `公布时间 ${lastSettle}` : "等待上期结果"}</span>
         </div>
       </div>
     </section>

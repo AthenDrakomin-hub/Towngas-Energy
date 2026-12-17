@@ -242,6 +242,7 @@ export function SupportWidget() {
         <button
           type="button"
           className={styles.fab}
+          title={open ? "关闭在线客服" : "在线客服"}
           aria-label={open ? "关闭在线客服" : "打开在线客服"}
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
@@ -250,7 +251,7 @@ export function SupportWidget() {
             <path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7A8.5 8.5 0 1 1 21 11.5Z" />
             <path d="M8 10.5h.01M12 10.5h.01M16 10.5h.01" />
           </svg>
-          <span>在线客服</span>
+          <span className={styles.fabLabel}>在线客服</span>
           {unread > 0 ? <span className={styles.fabBadge}>{unread > 9 ? "9+" : unread}</span> : null}
         </button>
       </div>

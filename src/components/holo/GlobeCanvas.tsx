@@ -284,19 +284,19 @@ function drawScene(p: SceneParams): HitTarget[] {
     if (china) {
       countryPath(china);
       ctx.save();
-      ctx.fillStyle = "rgba(222, 164, 78, 0.56)";
-      ctx.shadowColor = "rgba(252, 211, 77, 0.65)";
-      ctx.shadowBlur = 14;
+      ctx.fillStyle = "rgba(42, 122, 158, 0.5)";
+      ctx.shadowColor = "rgba(56, 189, 248, 0.28)";
+      ctx.shadowBlur = 8;
       ctx.fill();
       ctx.shadowBlur = 0;
-      ctx.strokeStyle = "rgba(252, 211, 77, 0.95)";
-      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = "rgba(125, 211, 252, 0.72)";
+      ctx.lineWidth = 1.1;
       ctx.stroke();
       ctx.restore();
       const cn = project(104, 35);
       if (cn.z > 0.2) {
         ctx.font = "600 10px Inter, 'Microsoft YaHei', sans-serif";
-        ctx.fillStyle = "rgba(252, 211, 77, 0.78)";
+        ctx.fillStyle = "rgba(186, 230, 253, 0.7)";
         ctx.textAlign = "center";
         ctx.fillText("中国", cn.x, cn.y - 2);
         ctx.textAlign = "left";
@@ -328,8 +328,8 @@ function drawScene(p: SceneParams): HitTarget[] {
     }
     ctx.strokeStyle = stroke;
     ctx.fillStyle = stroke;
-    ctx.lineWidth = arc.kind === "risk" ? 1.5 : dim ? 1.1 : 2;
-    ctx.globalAlpha = dim ? 0.14 : arc.kind === "risk" ? 0.78 : 0.86;
+    ctx.lineWidth = arc.kind === "risk" ? 1.1 : dim ? 0.9 : 1.5;
+    ctx.globalAlpha = dim ? 0.1 : arc.kind === "risk" ? 0.46 : 0.55;
     ctx.beginPath();
     let started = false;
     for (let j = 0; j < n; j++) {
@@ -354,12 +354,12 @@ function drawScene(p: SceneParams): HitTarget[] {
       const lat = pts[idx][1] + (pts[idx + 1][1] - pts[idx][1]) * localT;
       const pq = project(lon, lat, 1 + 0.055 * Math.sin(Math.PI * t));
       if (pq.z > 0.05) {
-        ctx.globalAlpha = 0.95;
+        ctx.globalAlpha = 0.85;
         ctx.fillStyle = colors[1];
         ctx.shadowColor = colors[1];
-        ctx.shadowBlur = 12;
+        ctx.shadowBlur = 5;
         ctx.beginPath();
-        ctx.arc(pq.x, pq.y, 2.6, 0, TAU);
+        ctx.arc(pq.x, pq.y, 2, 0, TAU);
         ctx.fill();
         ctx.shadowBlur = 0;
       }
@@ -515,25 +515,25 @@ function drawScene(p: SceneParams): HitTarget[] {
   ctx.font = "600 11px Inter, 'Noto Sans SC', 'Microsoft YaHei', sans-serif";
   ctx.textBaseline = "middle";
   const placed: { x: number; y: number; w: number; h: number }[] = [];
-  const sorted = [...labels].sort((a, b) => b.priority - a.priority);
+  const sorted = [...labels].sort((a, b) => b.priority - a.priority).slice(0, 5);
   for (const c of sorted) {
     const textWidth = ctx.measureText(c.text).width;
-    const pillW = Math.ceil(textWidth) + 16;
-    const pillH = 22;
+    const pillW = Math.ceil(textWidth) + 18;
+    const pillH = 24;
     const options = [
-      { x: c.x + 11, y: c.y - 11 },
-      { x: c.x - pillW - 11, y: c.y - 11 },
-      { x: c.x + 11, y: c.y + 5 },
-      { x: c.x - pillW - 11, y: c.y + 5 },
-      { x: c.x - pillW / 2, y: c.y - pillH - 12 },
-      { x: c.x - pillW / 2, y: c.y + 9 },
+      { x: c.x + 14, y: c.y - 13 },
+      { x: c.x - pillW - 14, y: c.y - 13 },
+      { x: c.x + 14, y: c.y + 7 },
+      { x: c.x - pillW - 14, y: c.y + 7 },
+      { x: c.x - pillW / 2, y: c.y - pillH - 16 },
+      { x: c.x - pillW / 2, y: c.y + 12 },
     ];
     let chosen: { x: number; y: number; w: number; h: number } | null = null;
     for (const opt of options) {
       const rect = { x: opt.x, y: opt.y, w: pillW, h: pillH };
       if (rect.x < 4 || rect.y < 4 || rect.x + rect.w > w - 4 || rect.y + rect.h > h - 4) continue;
       const overlap = placed.some(
-        (r) => !(rect.x + rect.w + 4 < r.x || rect.x > r.x + r.w + 4 || rect.y + rect.h + 3 < r.y || rect.y > r.y + r.h + 3),
+        (r) => !(rect.x + rect.w + 8 < r.x || rect.x > r.x + r.w + 8 || rect.y + rect.h + 8 < r.y || rect.y > r.y + r.h + 8),
       );
       if (overlap) continue;
       chosen = rect;
@@ -545,14 +545,25 @@ function drawScene(p: SceneParams): HitTarget[] {
       chosen = { x: opt.x, y: opt.y, w: pillW, h: pillH };
     }
     placed.push(chosen);
+    // 引线：节点到标签
+    ctx.save();
+    ctx.strokeStyle = c.focused ? "rgba(252, 211, 77, 0.55)" : "rgba(125, 211, 252, 0.3)";
+    ctx.lineWidth = 0.8;
+    ctx.beginPath();
+    ctx.moveTo(c.x, c.y);
+    const anchorX = Math.max(chosen.x, Math.min(c.x, chosen.x + chosen.w));
+    const anchorY = Math.max(chosen.y, Math.min(c.y, chosen.y + chosen.h));
+    ctx.lineTo(anchorX, anchorY);
+    ctx.stroke();
+    ctx.restore();
     roundedRect(ctx, chosen.x, chosen.y, chosen.w, chosen.h, 5);
-    ctx.fillStyle = c.focused ? "rgba(42, 31, 8, 0.92)" : "rgba(6, 19, 36, 0.88)";
+    ctx.fillStyle = c.focused ? "rgba(38, 29, 10, 0.96)" : "rgba(3, 14, 28, 0.94)";
     ctx.fill();
-    ctx.strokeStyle = c.focused ? "rgba(252, 211, 77, 0.75)" : "rgba(56, 189, 248, 0.35)";
+    ctx.strokeStyle = c.focused ? "rgba(252, 211, 77, 0.75)" : "rgba(125, 211, 252, 0.4)";
     ctx.lineWidth = 1;
     ctx.stroke();
-    ctx.fillStyle = c.focused ? "#FCD34D" : "#C9DDF2";
-    ctx.fillText(c.text, chosen.x + 8, chosen.y + chosen.h / 2 + 0.5);
+    ctx.fillStyle = c.focused ? "#FCD34D" : "#E6F4FF";
+    ctx.fillText(c.text, chosen.x + 9, chosen.y + chosen.h / 2 + 0.5);
   }
 
   return hits;

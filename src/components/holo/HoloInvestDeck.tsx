@@ -220,16 +220,19 @@ function DeckInner() {
               onRetry={() => void snapshot.refetch()}
               me={me}
               authLoading={authLoading}
-            />
-            <PortfolioPanel
-              me={me}
-              authLoading={authLoading}
-              unauthorized={unauthorized}
-              overview={overviewData}
-              loading={overview.isLoading}
-              error={overview.error && !unauthorized ? overview.error : null}
-              onRetry={() => void overview.refetch()}
-              snapshot={snap}
+              portfolioSlot={
+                <PortfolioPanel
+                  me={me}
+                  authLoading={authLoading}
+                  unauthorized={unauthorized}
+                  overview={overviewData}
+                  loading={overview.isLoading}
+                  error={overview.error && !unauthorized ? overview.error : null}
+                  onRetry={() => void overview.refetch()}
+                  snapshot={snap}
+                  embedded
+                />
+              }
             />
           </aside>
         </main>

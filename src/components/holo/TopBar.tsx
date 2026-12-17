@@ -53,7 +53,7 @@ export function TopBar({
         <img src="/brand/tse/towngas-energy-white.png" alt="港华能源 Towngas Energy" className={s.logo} />
         <span className={s.brandDivider} aria-hidden />
         <span className={s.brandText}>
-          <span className={s.brandTitle}>港华能源 · 零碳智慧园区能源运营平台</span>
+          <span className={s.brandTitle}>零碳智慧园区能源运营平台</span>
         </span>
       </Link>
 
@@ -79,18 +79,17 @@ export function TopBar({
 
       <div className={s.topMeta}>
         <LanguageToggle theme="dark" />
-        <Link href="/notices" className={s.statusItem} title="平台公告与系统通知">
-          <AppIcon name="bell" size={12} />
-          <span className={s.statusText}>平台公告</span>
-        </Link>
-        <span
-          className={s.statusItem}
-          title={`能源数据${energyOk ? "在线" : "同步中"} · 全球情报${intelOnline ? "实时" : "缓存"}`}
+        <Link
+          href="/notices"
+          className={s.iconLink}
+          title="平台公告"
+          aria-label="平台公告"
         >
-          <i className={`${s.statusDot} ${energyOk && intelOnline ? s.dotGreen : s.dotAmber}`} aria-hidden />
-          <span className={s.statusText}>系统 {energyOk && intelOnline ? "在线" : "同步中"}</span>
+          <AppIcon name="bell" size={15} />
+        </Link>
+        <span className={`${s.clock} ${s.statusText}`} title={`系统${energyOk && intelOnline ? "在线" : "同步中"} · 平台时间`}>
+          {clock}
         </span>
-        <span className={`${s.clock} ${s.statusText}`}>{clock}</span>
 
         {authLoading ? (
           <span className={s.accountSkeleton} aria-hidden />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -26,6 +26,7 @@ export function TradeDock({
   onRetry,
   me,
   authLoading,
+  portfolioSlot,
 }: {
   snapshot: HoloSectorSnapshot | null;
   loading: boolean;
@@ -33,6 +34,7 @@ export function TradeDock({
   onRetry: () => void;
   me: Me | null;
   authLoading: boolean;
+  portfolioSlot?: ReactNode;
 }) {
   const showToast = useHoloDeckStore((st) => st.showToast);
   const queryClient = useQueryClient();
@@ -234,7 +236,7 @@ export function TradeDock({
           <b className="num">{selected.length}</b> / {maxPicks} 已选
         </span>
       }
-      bodyClassName={`${s.tradeBody} ${hasSubmitted ? s.tradeBodySubmitted : ""}`}
+      bodyClassName={`${s.tradeBody} ${hasSubmitted ? s.tradeBodySubmitted : ""} ${!loggedIn ? s.tradeGuest : ""}`}
     >
       {hasSubmitted && snapshot ? (
         <div className={s.tradeSuccess} role="status">
@@ -281,7 +283,7 @@ export function TradeDock({
               onClick={() => handleToggle(item.key)}
               className={`${s.sectorChip} ${isPicked ? s.sectorChipPicked : ""}`}
               aria-pressed={isPicked}
-              disabled={hasSubmitted}
+              disabled={hasSubmitted || !loggedIn}
               title={item.label}
             >
               <span>{item.short}</span>
@@ -320,7 +322,7 @@ export function TradeDock({
               className={s.stepBtn}
               onClick={() => applyStake(effectiveStake - LOT_SIZE)}
               aria-label="减少 1 手"
-              disabled={effectiveStake <= LOT_SIZE}
+              disabled={!loggedIn || effectiveStake <= LOT_SIZE}
             >
               −
             </button>
@@ -343,13 +345,14 @@ export function TradeDock({
                 }
               }}
               aria-label="每手金额"
+              disabled={!loggedIn}
             />
             <button
               type="button"
               className={s.stepBtn}
               onClick={() => applyStake(effectiveStake + LOT_SIZE)}
               aria-label="增加 1 手"
-              disabled={effectiveStake >= maxStake}
+              disabled={!loggedIn || effectiveStake >= maxStake}
             >
               +
             </button>
@@ -360,6 +363,7 @@ export function TradeDock({
                 key={v}
                 type="button"
                 onClick={() => applyStake(v)}
+                disabled={!loggedIn}
                 title={`${fmtInt(v)} 额度`}
                 className={`${s.quickBtn} ${stake === v ? s.quickBtnActive : ""}`}
               >
@@ -384,7 +388,7 @@ export function TradeDock({
       </div>
 
       {primaryContent.mode === "login" ? (
-        <Link href="/login?next=%2Fsignal" className={`${s.primaryBtn} ${s.primaryBtnWide}`}>
+        <Link href="/login?next=%2Fsignal" className={`${s.loginBtnOutline} ${s.primaryBtnWide}`}>
           {primaryContent.label}
         </Link>
       ) : (
@@ -418,6 +422,8 @@ export function TradeDock({
       <p className={s.tradeFoot} title="结算以平台规则为准">
         提交前确认 · 截止后不可修改
       </p>
+
+      {portfolioSlot}
 
       {confirmOpen && typeof document !== "undefined"
         ? createPortal(
