@@ -121,7 +121,7 @@ export function GlobeStage({
 
         <div className={s.stageHead}>
           <h2 className={s.stageTitle}>零碳智慧园区能源流运营沙盘</h2>
-          <p className={s.stageSub}>ENERGY FLOW · CARBON PARK OPERATIONS · PROJECT NODES</p>
+          <p className={s.stageSub}>ENERGY FLOW · CARBON PARK</p>
         </div>
 
         <div className={s.layerBar} role="group" aria-label="沙盘图层">
@@ -195,24 +195,24 @@ export function GlobeStage({
         <div className={s.kpiCard}>
           <span className={s.kpiLabel}>本期期号</span>
           <span className={`${s.kpiValue} ${s.kpiCode} num`}>{snap?.round.code ?? "—"}</span>
-          <span className={s.kpiSub}>能源板块竞标 · 5 分钟一期 · 截止前 30s</span>
+          <span className={s.kpiSub}>5 分钟一期</span>
         </div>
         <div className={`${s.kpiCard} ${countdownCritical ? s.kpiCardDanger : ""}`}>
           <span className={s.kpiLabel}>{countdownLabel}</span>
-          <span className={`${s.kpiValue} ${s.kpiCountdown} num`}>
+          <span className={`${s.kpiValue} ${s.kpiCountdown} num`} title="服务器时间校准">
             {remaining !== null ? fmtCountdown(remaining) : snap ? "—" : "--:--"}
           </span>
-          <span className={s.kpiSub}>阶段：{phaseText} · 服务器时间校准</span>
+          <span className={s.kpiSub}>阶段：{phaseText}</span>
         </div>
         <div className={s.kpiCard}>
           <span className={s.kpiLabel}>情报 → 决策 映射</span>
           <span className={`${s.kpiValue} ${s.kpiIntelHead}`}>
             {signals.filter((sg) => sg.impact !== "flat").length} 条有效情报 · {affectedSectorsCount} 个板块受影响
           </span>
-          <span className={s.kpiIntelLines}>
+          <span className={s.kpiIntelLines} title={topIntelLines.join("\n")}>
             {topIntelLines.length > 0
-              ? topIntelLines.map((line) => <span key={line}>{line}</span>)
-              : <span>当前无显著情报影响</span>}
+              ? `${topIntelLines[0]}${topIntelLines.length > 1 ? ` 等 ${topIntelLines.length} 条映射` : ""}`
+              : "当前无显著情报影响"}
           </span>
         </div>
       </div>

@@ -13,6 +13,7 @@ export function HoloPanel({
   className = "",
   bodyClassName = "",
   highlight = false,
+  showEn = false,
 }: {
   id?: string;
   title: ReactNode;
@@ -22,6 +23,7 @@ export function HoloPanel({
   className?: string;
   bodyClassName?: string;
   highlight?: boolean;
+  showEn?: boolean;
 }) {
   return (
     <section id={id} className={`${s.panel} ${highlight ? s.panelFocus : ""} ${className}`}>
@@ -29,12 +31,12 @@ export function HoloPanel({
       <span className={`${s.corner} ${s.tr}`} aria-hidden />
       <span className={`${s.corner} ${s.bl}`} aria-hidden />
       <span className={`${s.corner} ${s.br}`} aria-hidden />
-      <header className={s.panelHead}>
+      <header className={s.panelHead} title={typeof en === "string" && en ? en : undefined}>
         <span className={s.diamond} aria-hidden />
         <h2 className={s.panelTitle}>{title}</h2>
         <div className={s.panelHeadRight}>
           {right}
-          {en ? <span className={s.panelEn}>{en}</span> : null}
+          {showEn && en ? <span className={s.panelEn}>{en}</span> : null}
         </div>
       </header>
       <div className={`${s.panelBody} ${bodyClassName}`}>{children}</div>

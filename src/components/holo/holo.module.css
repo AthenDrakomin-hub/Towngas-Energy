@@ -4273,3 +4273,485 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ── UX：高密度页面减负（/signal 桌面与共享面板） ─────────── */
+.root {
+  --text-body: 12.5px;
+  --text-aux: 11px;
+  --panel-gap: 12px;
+  --group-gap: 16px;
+}
+
+.panelHead {
+  height: 38px;
+  padding: 0 12px;
+}
+
+.panelTitle {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.panelBody {
+  padding: 10px 12px;
+}
+
+.panelEn {
+  display: none;
+}
+
+.helpDot {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  color: var(--text3);
+  font-size: 10.5px;
+  font-weight: 600;
+  cursor: help;
+}
+
+.panelFoot,
+.intelFoot,
+.rankFoot,
+.tradeFoot,
+.portfolioFoot,
+.portfolioBudgetHead {
+  font-size: 11px;
+  line-height: 1.45;
+}
+
+/* 左栏：情报流 */
+:global(.panelIntel) {
+  flex: 0 0 262px;
+}
+
+.intelList {
+  gap: 6px;
+}
+
+.intelRow {
+  padding: 6px 8px 6px 9px;
+}
+
+.intelTitle {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.intelRowMeta {
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+.catChip {
+  font-size: 10px;
+}
+
+.intelToggle {
+  flex: none;
+  height: 26px;
+  margin-top: 5px;
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  border-radius: 5px;
+  background: rgba(56, 189, 248, 0.06);
+  color: var(--cyan-bright);
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.intelToggle:hover {
+  border-color: rgba(107, 232, 214, 0.55);
+  color: #ffffff;
+}
+
+/* 左栏：板块竞标 */
+:global(.panelRanking) {
+  flex: 0 0 344px;
+}
+
+.roundCode {
+  font-size: 12px;
+}
+
+.countdownLabel {
+  font-size: 10.5px;
+}
+
+.countdown {
+  font-size: 15px;
+}
+
+.rankList {
+  gap: 1px;
+}
+
+.rankRow {
+  height: 24px;
+  grid-template-columns: 22px 70px minmax(0, 1fr) 38px;
+  gap: 6px;
+}
+
+.rankNo {
+  font-size: 11px;
+}
+
+.rankName {
+  font-size: 12px;
+}
+
+.rankIntel {
+  font-size: 10px;
+}
+
+.rankDelta {
+  font-size: 11.5px;
+}
+
+.rankFoot {
+  margin-top: 4px;
+  padding-top: 5px;
+}
+
+.rankHistoryLink {
+  margin-top: 5px;
+  padding: 6px;
+  font-size: 11px;
+}
+
+/* 左栏：综合能源指数 */
+.indexValue {
+  font-size: 28px;
+}
+
+.indexDelta {
+  font-size: 13px;
+}
+
+.indexPeriods {
+  font-size: 11px;
+}
+
+.indexObs {
+  font-size: 10.5px;
+}
+
+.macroGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.macroTile {
+  padding: 7px 9px;
+  gap: 2px;
+}
+
+.macroLabel {
+  font-size: 10.5px;
+}
+
+.macroValue {
+  font-size: 18px;
+}
+
+/* 右侧竞标台 */
+.tradeCount {
+  font-size: 11px;
+}
+
+.tradeCount b {
+  font-size: 12.5px;
+}
+
+.tradeFieldHead {
+  font-size: 11.5px;
+  margin-bottom: 6px;
+}
+
+.sectorGrid {
+  gap: 5px;
+  margin-bottom: 7px;
+}
+
+.sectorChip {
+  height: 32px;
+  font-size: 11px;
+}
+
+.tradeBriefRow {
+  flex: none;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0 0 7px;
+  color: var(--text3);
+  font-size: 11px;
+}
+
+.tradeBrief {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ruleDetails {
+  position: relative;
+  flex: none;
+}
+
+.ruleSummary {
+  list-style: none;
+  cursor: pointer;
+  padding: 2px 7px;
+  border: 1px solid rgba(56, 189, 248, 0.26);
+  border-radius: 4px;
+  color: var(--cyan-bright);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.ruleSummary::-webkit-details-marker {
+  display: none;
+}
+
+.ruleBody {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 8;
+  width: min(260px, 78vw);
+  margin: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 7px;
+  background: var(--panel-strong);
+  color: var(--text2);
+  font-size: 11.5px;
+  line-height: 1.65;
+  white-space: normal;
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.48);
+}
+
+.stakeHead {
+  font-size: 11.5px;
+}
+
+.stakeRange {
+  font-size: 10.5px;
+}
+
+.tradeSummary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 7px 8px;
+  margin-bottom: 7px;
+}
+
+.tradeSummaryRow {
+  height: auto;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+}
+
+.tradeSummaryRow b {
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.tradeFoot {
+  margin-top: 6px;
+  font-size: 10.5px;
+}
+
+.tradeSuccess {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 14px 10px;
+  text-align: center;
+}
+
+.tradeBodySubmitted {
+  padding-top: 12px;
+}
+
+.tradeBodySubmitted > :not(.tradeSuccess) {
+  display: none;
+}
+
+.tradeSuccessMark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(52, 211, 153, 0.5);
+  background: rgba(52, 211, 153, 0.12);
+  color: var(--green);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.tradeSuccessTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text1);
+}
+
+.tradeSuccessRound {
+  font-size: 11.5px;
+  color: var(--text3);
+  font-family: var(--mono);
+}
+
+.tradeSuccessRows {
+  width: 100%;
+  margin-top: 4px;
+  border-top: 1px solid rgba(56, 189, 248, 0.12);
+}
+
+.tradeSuccessRows > div {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 2px;
+  border-bottom: 1px solid rgba(56, 189, 248, 0.1);
+  font-size: 11.5px;
+  color: var(--text3);
+  text-align: right;
+}
+
+.tradeSuccessRows b {
+  color: var(--text1);
+  font-weight: 600;
+}
+
+.tradeSuccessLink {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--cyan-bright);
+  font-size: 12px;
+  text-decoration: none;
+}
+
+/* 右侧持仓：未登录紧凑卡 */
+:global(.panelPortfolio.portfolioCompact) {
+  flex: 0 0 auto;
+}
+
+.portfolioCompact .portfolioBody {
+  flex: none;
+}
+
+.portfolioLogin {
+  flex: none;
+  align-items: flex-start;
+  text-align: left;
+  padding: 8px 2px 6px;
+  gap: 8px;
+}
+
+.portfolioLoginTitle {
+  font-size: 12.5px;
+}
+
+.portfolioLoginSub {
+  font-size: 11px;
+  margin: 2px 0 6px;
+}
+
+.portfolioLogin .primaryBtn {
+  max-width: none;
+  height: 34px;
+  font-size: 12px;
+}
+
+.portfolioTile span {
+  font-size: 10.5px;
+}
+
+.portfolioTile b {
+  font-size: 16px;
+}
+
+.portfolioBudgetHead {
+  font-size: 10.5px;
+}
+
+/* 舞台 KPI 与图层 */
+.stageSub {
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+}
+
+.layerBtn {
+  height: 24px;
+  padding: 0 9px;
+  font-size: 11px;
+}
+
+.kpiCard {
+  padding: 9px 12px 8px;
+}
+
+.kpiLabel {
+  font-size: 11px;
+}
+
+.kpiSub {
+  font-size: 10.5px;
+}
+
+.kpiValue {
+  font-size: 21px;
+}
+
+.kpiCode {
+  font-size: 14px;
+}
+
+.kpiCountdown {
+  font-size: 24px;
+}
+
+.kpiIntelHead {
+  font-size: 11.5px;
+  line-height: 1.35;
+}
+
+.kpiIntelLines {
+  display: block;
+  font-size: 10.5px;
+  color: var(--text3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dockDisclaimer {
+  font-size: 11px;
+}

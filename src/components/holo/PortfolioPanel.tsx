@@ -44,21 +44,18 @@ export function PortfolioPanel({
       id="holo-portfolio"
       title="我的持仓概览"
       en="PORTFOLIO"
-      className="panelPortfolio"
+      className={`panelPortfolio ${loggedIn ? "" : "portfolioCompact"}`}
       bodyClassName={s.portfolioBody}
     >
       {authLoading ? (
         <SkeletonRows rows={2} />
       ) : !loggedIn ? (
         <div className={s.portfolioLogin}>
-          <div className={s.portfolioLoginIcon} aria-hidden>
-            ◈
-          </div>
           <div>
             <p className={s.portfolioLoginTitle}>
               {sessionExpired ? "登录状态已失效，请重新登录" : "登录后查看积分、额度与持仓"}
             </p>
-            <p className={s.portfolioLoginSub}>未登录也可浏览运营总览与公开行情</p>
+            <p className={s.portfolioLoginSub}>公开行情无需登录</p>
           </div>
           <Link href="/login?next=%2Fsignal" className={`${s.primaryBtn} ${s.primaryBtnWide}`}>
             登录 / 注册
@@ -72,11 +69,11 @@ export function PortfolioPanel({
               <b className="num">{balanceText}</b>
             </div>
             <div className={s.portfolioTile}>
-              <span>今日已用额度</span>
+              <span>今日已用</span>
               <b className="num">{usedText}</b>
             </div>
             <div className={s.portfolioTile}>
-              <span>本期竞标单</span>
+              <span>待公布竞标单</span>
               <b className="num">{activeBetsText}</b>
             </div>
           </div>
@@ -108,7 +105,7 @@ export function PortfolioPanel({
 
           <div className={s.portfolioFoot}>
             <span>
-              本期竞标单 <b className="num">{activeBetsText}</b> 单 · 每期仅 1 个中标结果
+              待公布 <b className="num">{activeBetsText}</b> 单
             </span>
             <Link href="/me" className={s.textLink}>
               我的账户 →

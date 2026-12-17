@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import s from "./holo.module.css";
 import { HoloPanel, PHASE_TEXT } from "./ui";
+import { AppIcon } from "@/components/AppIcon";
 import { apiPost, errorMessage, isUnauthorized } from "@/components/invest/api";
 import { HOLO_SECTORS } from "./scene-data";
 import { useHoloDeckStore } from "./store";
@@ -232,8 +233,38 @@ export function TradeDock({
           <b className="num">{selected.length}</b> / {maxPicks} 已选
         </span>
       }
-      bodyClassName={s.tradeBody}
+      bodyClassName={`${s.tradeBody} ${hasSubmitted ? s.tradeBodySubmitted : ""}`}
     >
+      {hasSubmitted && snapshot ? (
+        <div className={s.tradeSuccess} role="status">
+          <div className={s.tradeSuccessMark} aria-hidden>
+            ✓
+          </div>
+          <div className={s.tradeSuccessTitle}>本期竞标已提交</div>
+          <div className={s.tradeSuccessRound}>第 {snapshot.round.code} 期 · 待公布</div>
+          <div className={s.tradeSuccessRows}>
+            <div>
+              <span>所选板块</span>
+              <b>{selectedSectorsMeta.map((x) => x!.short).join("、") || `${snapshot.myBets.length} 个板块`}</b>
+            </div>
+            <div>
+              <span>参与份额</span>
+              <b className="num">
+                {fmtInt(snapshot.myBets.reduce((sum, b) => sum + b.stake, 0))} 积分
+              </b>
+            </div>
+            <div>
+              <span>当前状态</span>
+              <b>{phase === "settled" ? "已结算" : "待公布"}</b>
+            </div>
+          </div>
+          <Link href="/me" className={s.tradeSuccessLink}>
+            查看竞标记录
+            <AppIcon name="arrowRight" size={13} />
+          </Link>
+        </div>
+      ) : null}
+
       <div className={s.tradeFieldHead}>
         <span>选择板块（最多 {maxPicks} 个）</span>
         <span className={s.tradeFieldHint}>{phase ? PHASE_TEXT[phase] ?? phase : "—"}</span>
@@ -263,9 +294,18 @@ export function TradeDock({
         })}
       </div>
 
-      <p className={s.tradeNote}>
-        能源板块竞标 · 每 5 分钟一期：每期从光伏、储能、充换电等 10 个能源业务板块中公布 1 个中标板块；所选板块包含该中标板块即整单中标，选中板块越少，激励倍数越高（当前{pickCount > 0 ? `选 ${pickCount} 个 · ×${ticketOdds}` : "可选 1–5 个"}）。
-      </p>
+      <div className={s.tradeBriefRow}>
+        <span className={s.tradeBrief}>每期公布 1 个中标板块 · 选中即中标</span>
+        <details className={s.ruleDetails}>
+          <summary className={s.ruleSummary} title="查看竞标规则">
+            规则
+          </summary>
+          <p className={s.ruleBody}>
+            每 5 分钟一期，10 个能源业务板块中公布 1 个中标板块；所选板块包含该中标板块即整单中标，选中板块越少，激励倍数越高（当前
+            {pickCount > 0 ? `选 ${pickCount} 个 · ×${ticketOdds}` : "可选 1–5 个"}）。截止前 30 秒停止提交。
+          </p>
+        </details>
+      </div>
 
       <div className={s.stakeBlock}>
         <div className={s.stakeHead}>
@@ -375,7 +415,9 @@ export function TradeDock({
         </div>
       ) : null}
 
-      <p className={s.tradeFoot}>提交前确认 · 截止后不可修改 · 结算以平台规则为准</p>
+      <p className={s.tradeFoot} title="结算以平台规则为准">
+        提交前确认 · 截止后不可修改
+      </p>
 
       {confirmOpen && typeof document !== "undefined"
         ? createPortal(

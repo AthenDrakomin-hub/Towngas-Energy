@@ -41,10 +41,20 @@ export function IndexMarketPanel({
   return (
     <HoloPanel
       id="holo-index"
-      title="综合能源指数 · 情报概览"
-      en="EEI · INTEL"
+      title="综合能源指数"
+      en="EEI"
       className="panelIndex"
       bodyClassName={s.indexBody}
+      right={
+        <span
+          className={s.helpDot}
+          title="综合能源指数来自平台能源数据采集；下方小卡为情报统计；暂无数据显示「—」"
+          aria-label="指数说明"
+          role="img"
+        >
+          ?
+        </span>
+      }
     >
       <div className={s.indexTop}>
         <div className={s.indexValueWrap}>
@@ -87,39 +97,32 @@ export function IndexMarketPanel({
       )}
 
       <div className={s.macroGrid}>
-        <div className={s.macroTile}>
+        <div className={s.macroTile} title="未过期有效情报条数">
           <span className={s.macroLabel}>有效情报</span>
           <span className={`${s.macroValue} num`}>{counts.total}</span>
-          <span className={s.macroSub}>条 · 未过期</span>
         </div>
-        <div className={s.macroTile}>
+        <div className={s.macroTile} title="参考正向情报条数">
           <span className={s.macroLabel}>利好消息</span>
           <span className={`${s.macroValue} ${s.txtUp} num`}>{counts.up}</span>
-          <span className={s.macroSub}>参考正向</span>
         </div>
-        <div className={s.macroTile}>
+        <div className={s.macroTile} title="参考负向情报条数">
           <span className={s.macroLabel}>风险提示</span>
           <span className={`${s.macroValue} ${s.txtDown} num`}>{counts.down}</span>
-          <span className={s.macroSub}>参考负向</span>
         </div>
-        <div className={s.macroTile}>
+        <div className={s.macroTile} title="受影响板块数 / 共 10 个">
           <span className={s.macroLabel}>影响板块</span>
           <span className={`${s.macroValue} ${s.txtCyan} num`}>{counts.sectors}</span>
-          <span className={s.macroSub}>个 / 共 10 个</span>
         </div>
       </div>
 
-      <p className={s.panelFoot}>
-        综合能源指数来自平台能源数据采集 · 小卡为情报统计 · 暂无数据显示「—」
-        {error && index ? (
-          <>
-            {" · "}
-            <button type="button" className={`${s.textLinkBtn} ${s.txtWarn}`} onClick={onRetry}>
-              刷新失败 · 重试
-            </button>
-          </>
-        ) : null}
-      </p>
+      {error && index ? (
+        <p className={s.panelFoot}>
+          刷新失败{" "}
+          <button type="button" className={`${s.textLinkBtn} ${s.txtWarn}`} onClick={onRetry}>
+            重试
+          </button>
+        </p>
+      ) : null}
     </HoloPanel>
   );
 }

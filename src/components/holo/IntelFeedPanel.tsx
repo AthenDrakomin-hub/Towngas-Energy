@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import s from "./holo.module.css";
 import { HoloPanel, Pill, StrengthDots, formatClock } from "./ui";
@@ -14,6 +15,8 @@ export function IntelFeedPanel() {
   const selectSignal = useHoloDeckStore((st) => st.selectSignal);
   // 只展示接口快照的 generatedAt（服务端/客户端首帧均为 null → "--:--"），避免兜底 observedAt 造成 hydration 不一致
   const updatedLabel = generatedAt ? formatClock(generatedAt) : "--:--";
+  const [expanded, setExpanded] = useState(false);
+  const visibleSignals = expanded ? signals.slice(0, 6) : signals.slice(0, 3);
 
   return (
     <HoloPanel
@@ -29,7 +32,7 @@ export function IntelFeedPanel() {
       bodyClassName={s.intelBody}
     >
       <div className={s.intelList}>
-        {signals.slice(0, 6).map((sg) => {
+        {visibleSignals.map((sg) => {
           const focused = focusedSignalId === sg.id;
           return (
             <button
@@ -70,10 +73,18 @@ export function IntelFeedPanel() {
           );
         })}
       </div>
+      {signals.length > 3 ? (
+        <button
+          type="button"
+          className={s.intelToggle}
+          aria-expanded={expanded}
+          onClick={() => setExpanded((v) => !v)}
+        >
+          {expanded ? "收起情报" : `展开全部 ${signals.length} 条`}
+        </button>
+      ) : null}
       <div className={s.intelFoot}>
-        <span>
-          {source === "static" || degraded ? "行业情报" : "实时情报"} {signals.length} 条 · 更新 {updatedLabel}
-        </span>
+        <span>更新 {updatedLabel}</span>
         <Link href="/world" className={s.textLink}>
           全部情报 →
         </Link>

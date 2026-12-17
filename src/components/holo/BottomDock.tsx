@@ -28,13 +28,12 @@ export function BottomDock({
   generatedAt: string | null;
   updatedLabel: string;
 }) {
-  const impactful = signals.filter((sg) => sg.impact !== "flat" && sg.sectorKeys.length > 0).slice(0, 2);
+  const impactful = signals.filter((sg) => sg.impact !== "flat" && sg.sectorKeys.length > 0).slice(0, 1);
   const items = impactful.map((sg) => {
     const sectors = sg.sectorKeys.slice(0, 3).map(sectorShort).join(" / ");
     return `${sg.region} ${sg.title} → ${sectors}`;
   });
-  const tickerText =
-    items.length > 0 ? `情报 → 决策｜${items.join("　·　")}` : "情报 → 决策｜当前无显著情报影响";
+  const tickerText = items.length > 0 ? items[0] : "当前无显著情报影响";
   const prefix = source === "static" ? "【情报参考】" : "";
 
   return (
@@ -69,9 +68,9 @@ export function BottomDock({
         </span>
       </Link>
 
-      <p className={s.dockDisclaimer}>
-        情报仅作背景参考，不构成任何决策建议 · 结算以平台规则为准
-        <span className={s.dockTime}>{generatedAt ? `更新 ${updatedLabel}` : "等待情报同步"}</span>
+      <p className={s.dockDisclaimer} title="情报仅作背景参考，不构成任何决策建议 · 结算以平台规则为准">
+        情报仅供参考 · 结算以平台规则为准
+        <span className={s.dockTime}>{generatedAt ? `更新 ${updatedLabel}` : "等待同步"}</span>
       </p>
     </footer>
   );

@@ -155,8 +155,8 @@ export function SectorRankingPanel({
       )}
 
       <div className={s.rankFoot}>
-        <span>
-          每期 1 个中标板块 · 选 1–5 个 · 倍数 ×1.95–9.75 · 截止前 30s 停止提交
+        <span title="每期 1 个中标板块 · 选 1–5 个 · 倍数 ×1.95–9.75 · 截止前 30s 停止提交">
+          每期 1 个中标板块 · 选 1–5 个
         </span>
         {error && snap ? (
           <button type="button" className={`${s.textLinkBtn} ${s.txtWarn}`} onClick={onRetry}>
@@ -171,7 +171,7 @@ export function SectorRankingPanel({
 
       <Link href="/history" className={s.rankHistoryLink}>
         <AppIcon name="history" size={12} />
-        历史指标 · 中标频次与滚动趋势
+        历史指标
         <AppIcon name="arrowRight" size={12} />
       </Link>
     </HoloPanel>

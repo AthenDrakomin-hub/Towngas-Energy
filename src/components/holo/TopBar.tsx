@@ -54,7 +54,6 @@ export function TopBar({
         <span className={s.brandDivider} aria-hidden />
         <span className={s.brandText}>
           <span className={s.brandTitle}>港华能源 · 零碳智慧园区能源运营平台</span>
-          <span className={s.brandSub}>TOWNGAS ENERGY · ZERO-CARBON PARK OPERATIONS</span>
         </span>
       </Link>
 
@@ -84,13 +83,12 @@ export function TopBar({
           <AppIcon name="bell" size={12} />
           <span className={s.statusText}>平台公告</span>
         </Link>
-        <span className={s.statusItem} title={energyOk ? "能源数据采集服务运行中" : "能源数据同步中"}>
-          <i className={`${s.statusDot} ${energyOk ? s.dotGreen : s.dotAmber}`} aria-hidden />
-          <span className={s.statusText}>能源数据 · {energyOk ? "在线" : "同步中"}</span>
-        </span>
-        <span className={s.statusItem} title={intelOnline ? "全球情报服务运行中" : "全球情报缓存数据"}>
-          <i className={`${s.statusDot} ${intelOnline ? s.dotCyan : s.dotAmber}`} aria-hidden />
-          <span className={s.statusText}>全球情报 · {intelOnline ? "实时" : "缓存"}</span>
+        <span
+          className={s.statusItem}
+          title={`能源数据${energyOk ? "在线" : "同步中"} · 全球情报${intelOnline ? "实时" : "缓存"}`}
+        >
+          <i className={`${s.statusDot} ${energyOk && intelOnline ? s.dotGreen : s.dotAmber}`} aria-hidden />
+          <span className={s.statusText}>系统 {energyOk && intelOnline ? "在线" : "同步中"}</span>
         </span>
         <span className={`${s.clock} ${s.statusText}`}>{clock}</span>
 
