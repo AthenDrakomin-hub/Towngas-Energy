@@ -5335,3 +5335,33 @@
   gap: 10px;
   padding-bottom: 12px;
 }
+
+/* 大屏左栏：指数图表限制为主图尺度，与地球保持主次 */
+.root:not(.rootFlow) .indexChartWrap {
+  max-height: 280px;
+  flex: 0 1 280px;
+}
+.root:not(.rootFlow) .indexBody {
+  justify-content: space-between;
+  gap: 12px;
+}
+.portfolioGuest {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.portfolioGuest .portfolioTile {
+  opacity: 0.62;
+}
+.portfolioGuest .portfolioLogin {
+  flex: 1;
+  justify-content: center;
+  align-items: flex-start;
+  text-align: left;
+  padding: 8px 2px;
+}
+.portfolioGuest .portfolioLogin .loginBtnOutline {
+  width: 100%;
+}
