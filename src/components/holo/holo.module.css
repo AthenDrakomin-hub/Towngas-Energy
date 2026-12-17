@@ -5325,3 +5325,13 @@
     margin: 0;
   }
 }
+
+/* 大屏左栏：指数面板填满列高，图表自适应高度，消除底部空白 */
+.root:not(.rootFlow) .indexChartWrap {
+  max-height: none;
+  min-height: 200px;
+}
+.root:not(.rootFlow) .indexBody {
+  gap: 10px;
+  padding-bottom: 12px;
+}
