@@ -12,6 +12,7 @@ import { HOSTING_STATUS_TEXT } from "./scene-data";
 import { fmtInt } from "@/lib/format";
 import type { HostingCard } from "@/components/invest/types";
 import { AppIcon } from "@/components/AppIcon";
+import { coverOf } from "@/components/invest/ProjectCover";
 
 function badgeOf(code: string, name: string): string {
   const hay = `${code} ${name}`;
@@ -98,7 +99,7 @@ export function HostingListPage() {
         <div className={sub.statCard}>
           <div className={sub.statLabel}><AppIcon name="coin" size={13} />累计已募集</div>
           <div className={`${sub.statValue} num`}>{catalog.isLoading ? "—" : fmtInt(raised)}</div>
-          <div className={sub.statSub}>积分</div>
+          <div className={sub.statSub}>额度</div>
         </div>
         <div className={sub.statCard}>
           <div className={sub.statLabel}><AppIcon name="trend" size={13} />项目总规模</div>
@@ -167,6 +168,16 @@ export function HostingListPage() {
               const pct = Math.max(2, Math.min(100, (Number(p.progressBp) || 0) / 100));
               return (
                 <Link key={p.id} href={`/invest/hosting/${p.code}`} className={styles.card}>
+                  <div className={styles.cardMedia}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      className={styles.cardMediaImg}
+                      src={coverOf(p.code, p.name)}
+                      alt={`${p.name} 项目实景`}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
                   <div className={styles.cardTop}>
                     <span className={styles.badge} aria-hidden>
                       {badgeOf(p.code, p.name)}
@@ -189,7 +200,7 @@ export function HostingListPage() {
                   <div className={styles.progressBlock}>
                     <div className={styles.progressHead}>
                       <span>
-                        已募集 {fmtInt(p.raised)} / {fmtInt(p.totalQuota)} 积分
+                        已募集 {fmtInt(p.raised)} / {fmtInt(p.totalQuota)} 额度
                       </span>
                       <span className={`${styles.progressPct} num`}>{(Number(p.progressBp) / 100).toFixed(2)}%</span>
                     </div>
@@ -219,7 +230,7 @@ export function HostingListPage() {
 
                   <div className={styles.cardFoot}>
                     <span>
-                      起投 {fmtInt(p.minAmount)} 积分 · 剩余额度 {fmtInt(p.remaining)} 积分 · {RISK_TEXT[p.riskLevel] ?? "中风险"}
+                      起投 {fmtInt(p.minAmount)} 额度 · 剩余额度 {fmtInt(p.remaining)} 额度 · {RISK_TEXT[p.riskLevel] ?? "中风险"}
                     </span>
                     <span className={styles.cardCta}><AppIcon name="arrowRight" size={13} />查看项目详情</span>
                   </div>
@@ -241,12 +252,12 @@ export function HostingListPage() {
             <p className={styles.ruleDesc}>按目标节能率与实际节能率对应的考核档位，计算当月节能效益分享。</p>
           </div>
           <div className={styles.ruleItem}>
-            <div className={styles.ruleTitle}>到期与积分说明</div>
-            <p className={styles.ruleDesc}>认购本金到期按项目规则返还；平台内积分不可提现、不可转让、不具货币属性。</p>
+            <div className={styles.ruleTitle}>到期与额度说明</div>
+            <p className={styles.ruleDesc}>认购本金到期按项目规则返还至账户额度，节能效益按月度考核结果分享。</p>
           </div>
         </div>
         <p className={styles.note}>
-          年效益参考按目标节能率、约定分享比例与托管期限测算，不构成收益承诺；实际效益分享以月度考核结果为准。
+          年效益参考按目标节能率、约定分享比例与托管期限测算；实际效益分享以月度考核结果为准。
         </p>
       </HoloPanel>
     </HoloPageShell>

@@ -97,7 +97,6 @@ function WorldContent() {
           <h1 className={sub.pageTitle}>全球情报</h1>
           <p className={sub.pageDesc}>
             港华能源全球能源与政策情报：航运、地缘、能源与政策信息叠加全球能源地图；点击情报或节点查看详情。
-            情报仅作零碳智慧园区能源运营与行业研究背景参考，不参与能源板块竞标结果判定，也不改变节能托管考核结算。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -178,7 +177,7 @@ function WorldContent() {
 
         {/* 中：全息地球 */}
         <HoloPanel
-          title="全球能源情报沙盘"
+          title="全球能源情报地图"
           en="ENERGY INTELLIGENCE"
           className={`${sub.worldPanel} ${sub.worldGlobePanel}`}
           bodyClassName={`${sub.worldPanelBody} ${sub.worldGlobeBody}`}

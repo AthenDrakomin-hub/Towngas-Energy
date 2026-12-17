@@ -251,7 +251,7 @@ export function adjustHostingScenario(
       relevantToHosting = true;
     }
     if (signal.category === "market" && signal.sectorKeys.includes("carbon") && signal.impact === "up") {
-      notes.push(`${signal.region} 碳价上行：节约电费 × 碳积分换算参考上浮，KPI 系数保持原样`);
+      notes.push(`${signal.region} 碳价上行：节约电费 × 账户额度换算参考上浮，KPI 系数保持原样`);
       relevantToHosting = true;
     }
     if (signal.category === "energy" && signal.impact === "down") {

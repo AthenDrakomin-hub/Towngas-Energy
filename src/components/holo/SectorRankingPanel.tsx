@@ -164,7 +164,7 @@ export function SectorRankingPanel({
           </button>
         ) : snap && snap.myBets.length > 0 ? (
           <span className={s.textLinkBtn}>
-            已参与 {snap.myBets.length} 个板块 / {fmtInt(snap.myBets.reduce((a, b) => a + b.stake, 0))} 积分
+            已参与 {snap.myBets.length} 个板块 / {fmtInt(snap.myBets.reduce((a, b) => a + b.stake, 0))} 额度
           </span>
         ) : null}
       </div>

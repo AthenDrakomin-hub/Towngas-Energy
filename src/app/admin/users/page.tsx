@@ -299,7 +299,7 @@ export default function AdminUsersPage() {
       </div>
 
       {showCreate ? (
-        <Card title="新建用户" status="live" stamp="支持设置角色与初始积分">
+        <Card title="新建用户" status="live" stamp="支持设置角色与初始额度">
           <div className="grid gap-3 md:grid-cols-5">
             {(
               [
@@ -333,7 +333,7 @@ export default function AdminUsersPage() {
               </select>
             </label>
             <label className="flex flex-col gap-1 text-xs text-gray-500">
-              初始积分
+              初始额度
               <input
                 value={createForm.initialPoints}
                 onChange={(e) => setCreateForm((p) => ({ ...p, initialPoints: e.target.value.replace(/[^\d]/g, "") }))}
@@ -409,7 +409,7 @@ export default function AdminUsersPage() {
                     <th className="py-2 pr-3">ID</th>
                     <th className="py-2 pr-3">用户名 / 昵称</th>
                     <th className="py-2 pr-3">角色</th>
-                    <th className="py-2 pr-3">积分</th>
+                    <th className="py-2 pr-3">额度</th>
                     <th className="py-2 pr-3">实名</th>
                     <th className="py-2 pr-3">状态</th>
                     <th className="py-2 pr-3">注册时间</th>
@@ -531,7 +531,7 @@ export default function AdminUsersPage() {
                       <Badge tone={kyc === "verified" ? "success" : kyc === "pending" ? "warning" : kyc === "rejected" ? "danger" : "mute"}>
                         {kycLabel}
                       </Badge>
-                      <span className="ml-auto num text-xs font-semibold text-gray-800">{fmtInt(u.balance ?? 0)} 积分</span>
+                      <span className="ml-auto num text-xs font-semibold text-gray-800">{fmtInt(u.balance ?? 0)} 额度</span>
                     </div>
                     <div className="mt-2 flex items-center justify-between gap-2 rounded bg-gray-50 px-2 py-1.5 text-[11px] text-gray-600">
                       <span className="min-w-0 truncate font-mono">最近登录 IP：{u.lastIp || "—"}</span>
@@ -618,7 +618,7 @@ export default function AdminUsersPage() {
                       <div><span className="text-gray-400">角色：</span>{labelOf(ROLE_LABEL, u.role)}</div>
                       <div><span className="text-gray-400">状态：</span>{labelOf(USER_STATUS_LABEL, u.status)}</div>
                       <div><span className="text-gray-400">手机：</span>{u.phone || "—"}</div>
-                      <div><span className="text-gray-400">积分余额：</span>{fmtInt(u.balance ?? 0)}</div>
+                      <div><span className="text-gray-400">额度余额：</span>{fmtInt(u.balance ?? 0)}</div>
                       <div><span className="text-gray-400">实名状态：</span>{KYC_STATUS_TEXT[kyc as KycStatus]} · {u.realName || "—"} {u.idCard ? `/ ${maskIdCard(u.idCard)}` : ""}</div>
                       <div><span className="text-gray-400">注册时间：</span>{fmtTime(u.createdAt)}</div>
                       <div><span className="text-gray-400">最近登录时间：</span>{fmtTime(u.lastLoginAt)}</div>
@@ -705,7 +705,7 @@ export default function AdminUsersPage() {
                       )}
                     </div>
                     <div>
-                      <div className="mb-2 font-semibold text-gray-700">积分流水（最近 10 条）</div>
+                      <div className="mb-2 font-semibold text-gray-700">额度流水（最近 10 条）</div>
                       {d.recentLedger.length === 0 ? (
                         <div className="text-gray-400">暂无流水</div>
                       ) : (

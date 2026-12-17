@@ -73,7 +73,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
         onSuccess: (result) => {
           setMsg({
             tone: "ok",
-            text: `认购成功：${fmtInt(amountNum)} 积分，已募集 ${fmtInt(result.raised)} / ${fmtInt(product.totalQuota)}。`,
+            text: `认购成功：${fmtInt(amountNum)} 额度，已募集 ${fmtInt(result.raised)} / ${fmtInt(product.totalQuota)}。`,
           });
           setAmountInput(null);
           setConfirmOpen(false);
@@ -167,7 +167,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                 <div className={sub.statCard}>
                   <div className={sub.statLabel}>年效益参考</div>
                   <div className={`${sub.statValue} num ${sub.up}`}>{product.estimatedAnnualPct}%</div>
-                  <div className={sub.statSub}>按目标节能率与分享比例测算 · 不构成收益承诺</div>
+                  <div className={sub.statSub}>按目标节能率与分享比例测算</div>
                 </div>
               </div>
             </div>
@@ -177,7 +177,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
             <div className={sub.detailStickyInfo}>
               <b>{product.name}</b>
               <span>
-                年效益参考 {product.estimatedAnnualPct}% · 剩余额度 {fmtInt(remaining)} 积分 · 托管 {product.termDays} 天
+                年效益参考 {product.estimatedAnnualPct}% · 剩余额度 {fmtInt(remaining)} 额度 · 托管 {product.termDays} 天
               </span>
             </div>
             {product.status === "funding" ? (
@@ -210,7 +210,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                 <div className={sub.progressWrap}>
                   <div className={sub.progressHead}>
                     <span>
-                      已募集 <b className="num">{fmtInt(product.raised)}</b> / {fmtInt(product.totalQuota)} 积分
+                      已募集 <b className="num">{fmtInt(product.raised)}</b> / {fmtInt(product.totalQuota)} 额度
                     </span>
                     <span>剩余额度 {fmtInt(remaining)}</span>
                   </div>
@@ -252,7 +252,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                   ))}
                 </div>
                 <p className={sub.note} style={{ marginTop: 10 }}>
-                  节能效益分享来自项目实际节约电费，按月度考核档位计提；页面所有金额单位为平台积分，不构成固定收益承诺。
+                  节能效益分享来自项目实际节约电费，按月度考核档位计提；页面所有金额单位为平台额度，不构成固定收益承诺。
                 </p>
               </HoloPanel>
 
@@ -336,14 +336,14 @@ export function HoloHostingDetail({ code }: { code: string }) {
                         </div>
                         <div className={sub.summaryRow}>
                           <span>剩余可用额度</span>
-                          <span className={sub.mono}>{fmtInt(overviewQ.data.budget.remaining)} 积分</span>
+                          <span className={sub.mono}>{fmtInt(overviewQ.data.budget.remaining)} 额度</span>
                         </div>
                       </div>
                     ) : null}
 
                     <div>
                       <div className={sub.fieldLabel}>
-                        <span>认购份额（积分）</span>
+                        <span>认购份额（额度）</span>
                         <span>可认购 {fmtInt(minAmount)} – {fmtInt(remaining)}</span>
                       </div>
                       <input
@@ -351,7 +351,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                         inputMode="numeric"
                         value={amountText}
                         onChange={(e) => setAmountInput(e.target.value.replace(/[^\d]/g, ""))}
-                        aria-label="认购积分"
+                        aria-label="认购额度"
                         style={{ marginTop: 6 }}
                       />
                     </div>
@@ -369,7 +369,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                     <div className={sub.summaryBox}>
                       <div className={sub.summaryRow}>
                         <span>本次认购</span>
-                        <span className={`${sub.mono}`}>{validAmount ? `${fmtInt(amountNum)} 积分` : "金额无效"}</span>
+                        <span className={`${sub.mono}`}>{validAmount ? `${fmtInt(amountNum)} 额度` : "金额无效"}</span>
                       </div>
                       <div className={sub.summaryRow}>
                         <span>目标节能率 / 分享比例</span>
@@ -404,7 +404,7 @@ export function HoloHostingDetail({ code }: { code: string }) {
                           </div>
                           <div className={sub.summaryRow}>
                             <span>认购份额</span>
-                            <span className={`${sub.mono}`}>{fmtInt(amountNum)} 积分</span>
+                            <span className={`${sub.mono}`}>{fmtInt(amountNum)} 额度</span>
                           </div>
                           <div className={sub.summaryRow}>
                             <span>托管期限</span>
@@ -412,11 +412,11 @@ export function HoloHostingDetail({ code }: { code: string }) {
                           </div>
                           <div className={sub.summaryRow}>
                             <span>年效益参考</span>
-                            <span className={`${sub.mono}`}>{product.estimatedAnnualPct}%（不构成收益承诺）</span>
+                            <span className={`${sub.mono}`}>{product.estimatedAnnualPct}%</span>
                           </div>
                         </div>
                         <p className={sub.note}>
-                          提交后份额按项目规则锁定至到期，节能效益按月度考核分享；平台积分不可提现、不可转让。
+                          提交后份额按项目规则锁定至到期，节能效益按月度考核分享，到期本金返还至账户额度。
                         </p>
                         <div className={sub.actionRow}>
                           <button
@@ -445,10 +445,10 @@ export function HoloHostingDetail({ code }: { code: string }) {
                           disabled={!validAmount || subscribe.isPending}
                           onClick={() => setConfirmOpen(true)}
                         >
-                          {validAmount ? `确认认购 ${fmtInt(amountNum)} 积分` : "确认认购"}
+                          {validAmount ? `确认认购 ${fmtInt(amountNum)} 额度` : "确认认购"}
                         </button>
                         <p className={sub.note}>
-                          提交前请确认份额与期限；认购后份额按项目规则锁定至到期，节能效益按月度考核分享。平台积分不可提现、不可转让。
+                          提交前请确认金额与期限；认购后份额按项目规则锁定至到期，节能效益按月度考核分享，到期本金返还至账户额度。
                         </p>
                       </>
                     )}

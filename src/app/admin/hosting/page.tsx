@@ -115,7 +115,7 @@ export default function AdminHostingControl() {
         return false;
       }
       if (payload.action === "advance" && json.data) {
-        flash(`已推进一天：${json.data.planDate ?? ""} +${fmtInt(json.data.added ?? 0)} 积分`);
+        flash(`已推进一天：${json.data.planDate ?? ""} +${fmtInt(json.data.added ?? 0)} 额度`);
       } else if (payload.action === "create") {
         flash(`项目已创建：${json.data?.product?.code ?? ""}，并生成每日种子计划`);
       } else if (payload.action === "update") {
@@ -357,7 +357,7 @@ export default function AdminHostingControl() {
                       </div>
                     </div>
                     <div className="text-[11px] leading-relaxed text-gray-400">
-                      待执行计划合计 {fmtInt(p.seedPlan.remainingPlanned)} 积分 · 目标节能率 {p.targetRatePct}% · 分享 {p.investorSharePct}% · {p.termDays} 天 · 基准能耗{" "}
+                      待执行计划合计 {fmtInt(p.seedPlan.remainingPlanned)} 额度 · 目标节能率 {p.targetRatePct}% · 分享 {p.investorSharePct}% · {p.termDays} 天 · 基准能耗{" "}
                       {fmtInt(p.baselineKwhMonth ?? 0)} kWh/月
                     </div>
                   </div>

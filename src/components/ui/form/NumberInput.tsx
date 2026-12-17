@@ -57,7 +57,7 @@ export function NumberInput({
         placeholder={placeholder}
         disabled={disabled}
         prefix={<span className="text-warning font-bold">¥</span>}
-        suffix={<span className="text-text-4">积分</span>}
+        suffix={<span className="text-text-4">额度</span>}
         className="text-lg font-bold num"
       />
 

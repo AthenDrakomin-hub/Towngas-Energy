@@ -72,14 +72,14 @@ export default function AdminPoints() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-3">
-        <h1 className="text-xl font-bold text-gray-800">积分控制台</h1>
+        <h1 className="text-xl font-bold text-gray-800">额度控制台</h1>
         {msg && <Badge tone="warning">{msg}</Badge>}
-        <Badge tone="mute">平台内碳积分</Badge>
+        <Badge tone="mute">平台内账户额度</Badge>
       </div>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-6">
         {[
-          { label: "积分总量", value: fmtInt(data?.supply?.total), tone: "text-warning" },
+          { label: "额度总量", value: fmtInt(data?.supply?.total), tone: "text-warning" },
           { label: "持有节点", value: fmtInt(data?.supply?.holders), tone: "text-gray-600" },
           { label: "在池投资份额", value: fmtInt(data?.inPlay?.open), tone: "text-gray-800" },
           { label: "在池笔数", value: fmtInt(data?.inPlay?.openBets), tone: "text-gray-600" },
@@ -98,7 +98,7 @@ export default function AdminPoints() {
           {option ? <EChart option={option} height={260} /> : <Empty />}
         </Card>
 
-        <Card title="积分配置" status="idle">
+        <Card title="额度配置" status="idle">
           {!current ? (
             <Empty />
           ) : (
@@ -122,7 +122,7 @@ export default function AdminPoints() {
                   />
                 </div>
               ))}
-              <Button variant="primary" className="w-full" onClick={() => post("config", { config: cfg })}>保存积分配置</Button>
+              <Button variant="primary" className="w-full" onClick={() => post("config", { config: cfg })}>保存额度配置</Button>
             </div>
           )}
         </Card>

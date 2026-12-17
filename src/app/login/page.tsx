@@ -7,7 +7,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { LoginSequence } from "@/components/login/LoginSequence";
 import { AppIcon } from "@/components/AppIcon";
 import { LanguageToggle } from "@/components/LanguageProvider";
-import { SMS_SIGNATURE } from "@/lib/sms-template";
+import { formatSmsCodeMessage } from "@/lib/sms-template";
 import { safeNextPath } from "@/lib/safe-next";
 import styles from "./login.module.css";
 
@@ -84,6 +84,7 @@ export default function LoginPage() {
   const [sending, setSending] = useState(false);
   const [devCode, setDevCode] = useState<string | null>(null);
   const [banner, setBanner] = useState<{ shown: boolean; key: number }>({ shown: false, key: 0 });
+  const [smsStatus, setSmsStatus] = useState<"idle" | "arriving" | "arrived" | "verifying" | "verified">("idle");
   const [cooling, setCooling] = useState(0);
   const [smsInterval, setSmsInterval] = useState(DEFAULT_SMS_INTERVAL);
   const [intro, setIntro] = useState<Intro>("playing");
@@ -162,13 +163,6 @@ export default function LoginPage() {
     }, 1000);
     return () => window.clearInterval(t);
   }, [cooling]);
-
-  /** 短信到達橫幅：停留 18 秒後自動收掉，避免擋住表單 */
-  useEffect(() => {
-    if (!banner.shown) return;
-    const t = window.setTimeout(() => setBanner({ shown: false, key: banner.key }), 18_000);
-    return () => window.clearTimeout(t);
-  }, [banner]);
 
   /**
    * 收掉片頭。只有「用戶主動跳過」「視頻沒播起來」才記住 10 分鐘；
@@ -264,6 +258,8 @@ export default function LoginPage() {
     }
     setSending(true);
     setMsg(null);
+    setSmsStatus("arriving");
+    setBanner((b) => ({ ...b, shown: false }));
     try {
       const res = await fetch("/api/auth/sms/send", {
         method: "POST",
@@ -274,8 +270,11 @@ export default function LoginPage() {
       if (json && json.data && json.data.sent) {
         const interval = Number(json.data.intervalSec);
         const nextInterval = Number.isFinite(interval) && interval >= 5 && interval <= 600 ? Math.floor(interval) : smsInterval;
+        // 模拟短信到达手机的短延迟，避免验证码与通知瞬间闪现
+        await new Promise((resolve) => window.setTimeout(resolve, 700));
         setDevCode(json.data.devCode ?? null);
         setBanner((b) => ({ shown: true, key: b.key + 1 }));
+        setSmsStatus("arrived");
         setSmsInterval(nextInterval);
         setCooling(nextInterval);
         try {
@@ -285,9 +284,11 @@ export default function LoginPage() {
         }
       } else {
         setDevCode(null);
+        setSmsStatus("idle");
         setMsg(json?.data?.message ?? "發送失敗，請稍後重試");
       }
     } catch {
+      setSmsStatus("idle");
       setMsg("網絡異常，請檢查連接後重試");
     } finally {
       setSending(false);
@@ -318,6 +319,8 @@ export default function LoginPage() {
       const json = await res.json().catch(() => null);
 
       if (json && json.ok && json.data) {
+        setSmsStatus("verified");
+        setMsg("验证成功，正在登录…");
         try {
           window.localStorage.setItem("tse.login.phone", phone);
         } catch {
@@ -333,13 +336,16 @@ export default function LoginPage() {
             balance: json.data.balance ?? 0,
           },
         });
+        await new Promise((resolve) => window.setTimeout(resolve, 650));
         router.push(resolveNext());
         router.refresh();
         return;
       }
       setMsg(json?.message ?? "驗證失敗，請檢查手機號或驗證碼");
+      setSmsStatus((prev) => (prev === "verifying" || prev === "verified" ? "arrived" : prev));
     } catch {
       setMsg("網絡異常，請檢查連接後重試");
+      setSmsStatus((prev) => (prev === "verifying" ? "arrived" : prev));
     } finally {
       setBusy(false);
     }
@@ -350,9 +356,12 @@ export default function LoginPage() {
     void verifyWithCode(code);
   };
 
-  const confirmSms = () => {
-    if (!devCode || busy) return;
+  const confirmSms = async () => {
+    if (!devCode || busy || smsStatus === "verifying" || smsStatus === "verified") return;
     setCode(devCode);
+    setSmsStatus("verifying");
+    // 先让验证码在输入框中可见，再进入校验
+    await new Promise((resolve) => window.setTimeout(resolve, 420));
     void verifyWithCode(devCode);
   };
 
@@ -417,28 +426,38 @@ export default function LoginPage() {
             <IconSms />
           </span>
           <div className={styles.smsBody}>
-            <p className={styles.smsTitle}>新短信 · 驗證碼通知</p>
-            <p className={styles.smsText}>
-              【{SMS_SIGNATURE}】驗證碼：<b>{devCode}</b>，5 分鐘內有效，用於登入零碳智慧園區能源運營平台，請勿泄露。
+            <p className={styles.smsTitle}>短信通知 · 港华能源</p>
+            <p className={styles.smsText}>{formatSmsCodeMessage(devCode)}</p>
+            <p className={styles.smsMeta}>
+              {maskedPhone || phone} · 刚刚
+              {smsStatus === "verifying" ? " · 正在校验验证码…" : smsStatus === "verified" ? " · 验证成功" : ""}
             </p>
-            <p className={styles.smsMeta}>{maskedPhone || phone} · 剛剛</p>
             <button
               type="button"
               className={styles.smsConfirm}
-              onClick={confirmSms}
-              disabled={busy}
+              onClick={() => void confirmSms()}
+              disabled={busy || smsStatus === "verifying" || smsStatus === "verified"}
             >
-              {busy ? "驗證中…" : "確認並登入"}
+              {smsStatus === "verified"
+                ? "验证成功，正在进入平台…"
+                : smsStatus === "verifying" || busy
+                  ? "正在校验验证码…"
+                  : "填入验证码并验证"}
             </button>
           </div>
-          <button
-            type="button"
-            className={styles.smsClose}
-            aria-label="關閉通知"
-            onClick={() => setBanner({ shown: false, key: banner.key })}
-          >
-            ×
-          </button>
+          {smsStatus !== "verifying" && smsStatus !== "verified" ? (
+            <button
+              type="button"
+              className={styles.smsClose}
+              aria-label="關閉通知"
+              onClick={() => {
+                setBanner({ shown: false, key: banner.key });
+                setSmsStatus("idle");
+              }}
+            >
+              ×
+            </button>
+          ) : null}
         </div>
       ) : null}
 
@@ -540,7 +559,7 @@ export default function LoginPage() {
 
             <p className={styles.accountHint}>
               <AppIcon name="spark" size={12} />
-              未註冊手機號驗證後將自動註冊帳號
+              未註冊手機號驗證後自動開戶，賬戶額度由後台審核入金後發放
             </p>
 
             <p className={styles.error} role="alert">

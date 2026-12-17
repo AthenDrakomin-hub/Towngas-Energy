@@ -16,6 +16,9 @@ type KycData = {
   kycStatus: KycStatus;
   realName: string;
   idCardMasked: string;
+  bankName: string;
+  bankCardMasked: string;
+  agreementSignedAt: string | null;
   submittedAt: string | null;
   reviewedAt: string | null;
   reviewNote: string;
@@ -50,6 +53,9 @@ export default function KycPage() {
   });
   const [realName, setRealName] = useState<string | null>(null);
   const [idCard, setIdCard] = useState("");
+  const [bankName, setBankName] = useState("");
+  const [bankCard, setBankCard] = useState("");
+  const [agreed, setAgreed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ tone: "ok" | "err"; text: string } | null>(null);
 
@@ -65,7 +71,13 @@ export default function KycPage() {
       const res = await fetch("/api/kyc", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ realName: nameValue, idCard }),
+        body: JSON.stringify({
+          realName: nameValue,
+          idCard,
+          bankName,
+          bankCard: bankCard.replace(/\s+/g, ""),
+          agreementSigned: agreed,
+        }),
       });
       const json = (await res.json()) as { ok: boolean; data?: KycData; message?: string };
       if (!json.ok) {
@@ -101,7 +113,7 @@ export default function KycPage() {
           <span className={sub.eyebrow}>IDENTITY VERIFICATION · PLATFORM REVIEW</span>
           <h1 className={sub.pageTitle}>实名认证</h1>
           <p className={sub.pageDesc}>
-            提交真实姓名与身份证号后进入平台人工审核；审核结果与原因会在本页同步展示，未通过可修改后重新提交。
+            提交真实姓名、身份证号，绑定本人银行卡并签署《港华能源投资保密协议》电子签；审核结果与原因会在本页同步展示，未通过可修改后重新提交。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -165,11 +177,11 @@ export default function KycPage() {
               <div className={sub.statSub}>页面脱敏展示</div>
             </div>
             <div className={sub.statCard}>
-              <div className={sub.statLabel}>提交 / 审核时间</div>
+              <div className={sub.statLabel}>绑定银行卡</div>
               <div className={`${sub.statValue} num`} style={{ fontSize: 15 }}>
-                {fmtTime(kyc.submittedAt)}
+                {kyc.bankCardMasked || "—"}
               </div>
-              <div className={sub.statSub}>审核完成：{fmtTime(kyc.reviewedAt)}</div>
+              <div className={sub.statSub}>{kyc.bankName || "待绑定"} · 电子签 {kyc.agreementSignedAt ? "已签署" : "未签署"}</div>
             </div>
           </div>
 
@@ -257,19 +269,54 @@ export default function KycPage() {
                       style={inputStyle}
                     />
                   </label>
+                  <label className="flex flex-col gap-1.5 text-[10px] text-[var(--text3)]">
+                    开户银行
+                    <input
+                      value={bankName}
+                      onChange={(e) => setBankName(e.target.value.slice(0, 30))}
+                      placeholder="例如：中国工商银行深圳分行"
+                      style={inputStyle}
+                    />
+                  </label>
+                  <label className="flex flex-col gap-1.5 text-[10px] text-[var(--text3)]">
+                    本人银行卡号
+                    <input
+                      value={bankCard}
+                      onChange={(e) => setBankCard(e.target.value.replace(/[^\d\s]/g, "").slice(0, 23))}
+                      placeholder="请输入本人银行卡号"
+                      inputMode="numeric"
+                      style={inputStyle}
+                    />
+                  </label>
+                  <div className={sub.confirmBox}>
+                    <div className={sub.confirmTitle}>港华能源投资保密协议 · 电子签</div>
+                    <p className={sub.note} style={{ margin: 0 }}>
+                      签署人确认提交的实名信息、银行卡信息真实有效，对参与能源板块竞标及节能托管项目中知悉的
+                      项目资料、定价与结算信息承担保密义务，不向第三方披露或用于与本平台无关的用途。
+                    </p>
+                    <label className="flex cursor-pointer items-center gap-2 text-[12px] text-[var(--text1)]">
+                      <input
+                        type="checkbox"
+                        checked={agreed}
+                        onChange={(e) => setAgreed(e.target.checked)}
+                        className="h-4 w-4 accent-[#38bdf8]"
+                      />
+                      我已阅读并同意签署《港华能源投资保密协议》电子签
+                    </label>
+                  </div>
                   {msg ? (
                     <div className={`${sub.toastBox} ${msg.tone === "ok" ? sub.toastOk : sub.toastErr}`}>{msg.text}</div>
                   ) : null}
                   <button
                     type="button"
                     className={`${holo.primaryBtn} ${holo.primaryBtnWide}`}
-                    disabled={busy || !nameValue.trim() || idCard.length < 15}
+                    disabled={busy || !nameValue.trim() || idCard.length < 15 || !bankName.trim() || bankCard.replace(/\s+/g, "").length < 12 || !agreed}
                     onClick={() => void submit()}
                   >
                     {busy ? "提交中…" : status === "rejected" ? "重新提交实名认证" : "提交实名认证"}
                   </button>
                   <p className={sub.note}>
-                    平台会校验姓名格式、身份证出生日期与校验位；提交后进入待审核状态，由平台运营审核通过或驳回。
+                    提交后进入待审核状态，由平台运营审核通过或驳回；银行卡仅用于入金与结算，页面脱敏展示。
                   </p>
                 </div>
               )}

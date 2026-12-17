@@ -19,9 +19,7 @@ export const COPY = {
     name: "港华智慧能源",
     product: "零碳园区能源运营平台",
     tagline: "把能源数据变成可验证的运营决策",
-    /** 合规声明：不用「虚拟积分/仅供体验」这种赌场话术 */
-    disclaimer:
-      "平台内碳积分仅用于记录节能贡献与兑换能效权益，不可提现、不可转让、不具货币属性。",
+    disclaimer: "港华能源·零碳智慧园区能源运营平台",
   },
 
   /** 核心业务对象 */
@@ -32,8 +30,8 @@ export const COPY = {
     period: "研判周期",
     periodShort: "周期",
     round: "本期",
-    point: "碳积分",
-    pointUnit: "积分",
+    point: "账户额度",
+    pointUnit: "额度",
     campus: "零碳园区",
     project: "节能改造项目",
   },
@@ -113,7 +111,7 @@ export const COPY = {
     kyc: "实名认证",
     held: "冻结",
     available: "可用",
-    balance: "碳积分余额",
+    balance: "账户额度余额",
   },
 
   /** 角色 */
@@ -135,7 +133,7 @@ export const LEDGER_COPY: Record<string, string> = {
   adjust: "运营调整",
   signin: "每日签到",
   task: "运营任务",
-  grant: "碳积分发放",
+  grant: "账户额度发放",
   absorb: "流动性调节回收",
   rebate: "合作机构激励",
   hold: "额度冻结",
@@ -158,14 +156,14 @@ export const MSG = {
   userMissing: "账号不存在",
   botForbidden: "能效调节节点不参与人工研判",
   amountInvalid: "参与份额无效",
-  belowMin: (n: number) => `该维度最小份额 ${n} 碳积分`,
-  aboveMax: (n: number) => `该维度单期上限 ${n} 碳积分`,
-  dailyLimit: (n: string, left: string) => `已达每日参与上限 ${n} 碳积分，今日剩余 ${left}`,
-  insufficient: "碳积分不足",
+  belowMin: (n: number) => `该维度最小份额 ${n} 账户额度`,
+  aboveMax: (n: number) => `该维度单期上限 ${n} 账户额度`,
+  dailyLimit: (n: string, left: string) => `已达每日参与上限 ${n} 账户额度，今日剩余 ${left}`,
+  insufficient: "账户额度不足",
   playInvalid: (label: string, keys: string) => `${label}的可选值为：${keys}`,
   hostingNotFunding: (s: string) => `项目当前状态为 ${s}，暂不可认购`,
   hostingQuota: "剩余募集额度不足",
-  hostingMin: (n: string) => `起投 ${n} 碳积分`,
+  hostingMin: (n: string) => `起投 ${n} 账户额度`,
   hostingDup: "该笔认购已受理，请勿重复提交",
   hostingMissing: "托管项目不存在",
 } as const;

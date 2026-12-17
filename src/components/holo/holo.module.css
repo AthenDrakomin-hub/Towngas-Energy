@@ -4796,3 +4796,123 @@
 .dockTime {
   font-size: 10px;
 }
+
+/* UX：地球缩放控件 */
+.zoomValue {
+  min-width: 38px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text3);
+}
+
+.stageTools .toolBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* UX：竞标页头（期号 / 时间 / 倒计时 / 上期结果 / 我的参与） */
+.bidHeader {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 8px 12px;
+  border: 1px solid rgba(56, 189, 248, 0.2);
+  border-radius: 8px;
+  background: rgba(6, 18, 34, 0.78);
+  color: var(--text3);
+  font-size: 11px;
+}
+
+.bidHeaderRound {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: none;
+}
+
+.bidHeaderRoundCode {
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text1);
+  letter-spacing: 0.02em;
+}
+
+.bidHeaderItem {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.bidHeaderItem > span {
+  font-size: 10px;
+  color: var(--text4);
+  white-space: nowrap;
+}
+
+.bidHeaderItem > b {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--text1);
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bidHeaderItem > b i {
+  font-style: normal;
+  font-weight: 400;
+  font-size: 10px;
+  color: var(--text3);
+}
+
+.bidHeaderDanger,
+.bidHeaderWinner {
+  color: var(--red-soft) !important;
+}
+
+.bidHeaderFlow {
+  display: none;
+  width: 100%;
+  min-width: 0;
+}
+
+.rootFlow .bidHeaderFlow {
+  display: block;
+}
+
+.bidHeaderStageWrap {
+  display: none;
+}
+
+.root:not(.rootFlow) .bidHeaderStageWrap {
+  display: block;
+  position: absolute;
+  top: 78px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 4;
+  width: min(720px, 64%);
+  pointer-events: none;
+}
+
+.bidHeaderStageWrap .bidHeader {
+  justify-content: center;
+  background: rgba(4, 14, 28, 0.8);
+  backdrop-filter: blur(8px);
+}
+
+@media (max-width: 900px) {
+  .bidHeader {
+    gap: 6px 12px;
+    padding: 8px 10px;
+  }
+
+  .bidHeaderItem > b {
+    font-size: 12px;
+  }
+}

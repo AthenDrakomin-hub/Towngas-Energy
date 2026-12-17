@@ -150,7 +150,7 @@ export async function settleRoundRebates(
     await logTerminal(
       "info",
       "合作激励",
-      `周期 ${round.code} 合作机构激励累计结算 | ${candidates.length} 笔 | 合计 ${paid.toLocaleString("en-US")} 碳积分${scaled ? "（受平台运营费预算封顶）" : ""}`,
+      `周期 ${round.code} 合作机构激励累计结算 | ${candidates.length} 笔 | 合计 ${paid.toLocaleString("en-US")} 账户额度${scaled ? "（受平台运营费预算封顶）" : ""}`,
     );
   }
   return { planned, paid, budget, scaled };

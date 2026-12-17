@@ -136,10 +136,6 @@ export function BrandLanding() {
     return () => io.disconnect();
   }, [reduce]);
 
-  const mailHref = `mailto:${CONTACT.email}?subject=${encodeURIComponent(
-    CONTACT.ctaMailSubject,
-  )}&body=${encodeURIComponent(CONTACT.ctaMailBody.replace(/%0D%0A/g, "\n"))}`;
-
   return (
     <div className={styles.root} data-anim={anim ? "ready" : undefined}>
       <nav className={`${styles.nav} ${solid ? styles.navSolid : ""}`} aria-label="主導航">
@@ -300,10 +296,6 @@ export function BrandLanding() {
                 <ArrowUpRight size={18} />
               </span>
             </a>
-            <a className={styles.ctaGhost} href={`mailto:${CONTACT.email}`}>
-              聯絡我們
-              <ArrowUpRight size={16} />
-            </a>
           </div>
         </div>
       </section>
@@ -353,14 +345,17 @@ export function BrandLanding() {
             </div>
 
             <div>
-              <h3 className={styles.footH}>聯絡</h3>
+              <h3 className={styles.footH}>平台</h3>
               <ul className={styles.footList}>
                 <li>
-                  零碳業務與園區合作查詢：
-                  <a href={mailHref}>{CONTACT.email}</a>
+                  <a href={platformHref}>{platformLabel}</a>
                 </li>
-
-                <li>地址：{CONTACT.address}</li>
+                <li>
+                  <a href="/faq">幫助中心</a>
+                </li>
+                <li>
+                  <a href="/notices">平台公告</a>
+                </li>
               </ul>
             </div>
 

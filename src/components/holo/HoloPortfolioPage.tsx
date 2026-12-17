@@ -74,13 +74,13 @@ const KYC_TONE: Record<KycStatus, "cyan" | "amber" | "green" | "red"> = {
 };
 
 const LEDGER_TYPE_TEXT: Record<string, string> = {
-  grant: "积分发放",
+  grant: "额度发放",
   bet: "竞标参与",
   payout: "竞标激励",
   refund: "份额退回",
   rake: "服务费",
-  deposit: "积分入账",
-  withdraw: "积分转出",
+  deposit: "额度入账",
+  withdraw: "额度转出",
   hosting_subscribe: "托管认购",
   hosting_refund: "托管认购退回",
   hosting_yield: "节能效益分享",
@@ -92,10 +92,10 @@ const LEDGER_TYPE_TEXT: Record<string, string> = {
 };
 
 function clientLedgerRemark(type: string, remark: string | null | undefined) {
-  const text = (remark ?? "").trim().replace(/碳积分/g, "平台积分");
-  if (!text) return LEDGER_TYPE_TEXT[type] ?? "积分变动";
+  const text = (remark ?? "").trim().replace(/账户额度/g, "平台额度");
+  if (!text) return LEDGER_TYPE_TEXT[type] ?? "额度变动";
   if (/后台|管理端|管理员|平台管理员|测试|模拟|mock|admin/i.test(text)) {
-    return LEDGER_TYPE_TEXT[type] ?? "积分变动";
+    return LEDGER_TYPE_TEXT[type] ?? "额度变动";
   }
   return text;
 }
@@ -198,7 +198,7 @@ export function HoloPortfolioPage() {
           <span className={sub.eyebrow}>MY ACCOUNT · ENERGY OPERATIONS</span>
           <h1 className={sub.pageTitle}>我的持仓</h1>
           <p className={sub.pageDesc}>
-            港华能源能源板块竞标记录（每期 1 个中标结果，可选 1–5 个板块）、零碳智慧工业园区节能托管项目权益与积分流水集中展示。
+            港华能源能源板块竞标记录（每期 1 个中标结果，可选 1–5 个板块）、零碳智慧工业园区节能托管项目权益与额度流水集中展示。
           </p>
         </div>
         <div className={sub.headActions}>
@@ -220,7 +220,7 @@ export function HoloPortfolioPage() {
       ) : !loggedIn ? (
         <HoloPanel title="登录后查看持仓" en="LOGIN REQUIRED">
           <div className={sub.emptyState}>
-            <div style={{ fontSize: 13, color: "var(--text1)", marginBottom: 6 }}>尚未登录，登录后可查看积分、竞标记录与节能托管权益</div>
+            <div style={{ fontSize: 13, color: "var(--text1)", marginBottom: 6 }}>尚未登录，登录后可查看额度、竞标记录与节能托管权益</div>
             <div style={{ marginBottom: 14 }}>未登录也可浏览运营总览与全球情报</div>
             <Link href="/login?next=%2Fme" className={holo.primaryBtn}>
               登录 / 注册
@@ -235,7 +235,7 @@ export function HoloPortfolioPage() {
               ["me-bets", "竞标记录"],
               ["me-hosting", "托管持仓"],
               ["me-stats", "历史表现"],
-              ["me-ledger", "积分流水"],
+              ["me-ledger", "额度流水"],
               ["me-kyc", "实名认证"],
             ].map(([id, label]) => (
               <a key={id} href={`#${id}`} className={sub.anchorLink}>
@@ -255,23 +255,14 @@ export function HoloPortfolioPage() {
           </div>
           <div className={sub.statGrid}>
             <div className={sub.statCard}>
-              <div className={sub.statLabel}>可用积分</div>
+              <div className={sub.statLabel}>可用额度</div>
               <div className={`${sub.statValue} num`}>{typeof balance === "number" ? fmtInt(balance) : "—"}</div>
-              <div className={sub.statSub}>冻结 {fmtInt(frozen)} 积分</div>
+              <div className={sub.statSub}>冻结 {fmtInt(frozen)} 额度</div>
             </div>
             <div className={sub.statCard}>
-              <div className={sub.statLabel}>今日剩余额度</div>
-              <div className={`${sub.statValue} num`}>
-                {overview ? fmtInt(overview.budget.remaining) : "—"}
-              </div>
-              <div className={sub.statSub}>
-                {overview ? `已用 ${fmtInt(overview.budget.used)} / ${fmtInt(overview.budget.limit)}` : "读取额度中…"}
-              </div>
-              {overview ? (
-                <div className={sub.progressTrack} style={{ marginTop: 6 }}>
-                  <span className={sub.progressFill} style={{ width: `${Math.max(2, spentPct)}%` }} />
-                </div>
-              ) : null}
+              <div className={sub.statLabel}>冻结额度</div>
+              <div className={`${sub.statValue} num`}>{fmtInt(frozen)}</div>
+              <div className={sub.statSub}>交易与提现冻结</div>
             </div>
             <div className={sub.statCard}>
               <div className={sub.statLabel}>托管认购本金</div>
@@ -290,7 +281,7 @@ export function HoloPortfolioPage() {
             <div className={sub.statCard}>
               <div className={sub.statLabel}>待公布竞标单</div>
               <div className={`${sub.statValue} num ${sub.amber}`}>{openBets.length}</div>
-              <div className={sub.statSub}>参与份额 {fmtInt(openStake)} 积分</div>
+              <div className={sub.statSub}>参与份额 {fmtInt(openStake)} 额度</div>
             </div>
           </div>
 
@@ -412,7 +403,7 @@ export function HoloPortfolioPage() {
                         </div>
                         <div className={sub.holdingFoot}>
                           <span className={sub.mono}>
-                            认购本金 {fmtInt(item.amount)} 积分 · 到期 {formatTime(item.lockedUntil)}
+                            认购本金 {fmtInt(item.amount)} 额度 · 到期 {formatTime(item.lockedUntil)}
                           </span>
                           <Link href={`/invest/hosting/${item.productId}`} className={sub.hostingMiniLink}>
                             查看项目 →
@@ -450,17 +441,17 @@ export function HoloPortfolioPage() {
                   </div>
                   <div className={sub.profileRow}>
                     <span>累计参与份额</span>
-                    <span className={`${sub.mono}`}>{fmtInt(overview.sector.staked)} 积分</span>
+                    <span className={`${sub.mono}`}>{fmtInt(overview.sector.staked)} 额度</span>
                   </div>
                   <div className={sub.profileRow}>
                     <span>累计激励发放</span>
-                    <span className={`${sub.mono}`}>{fmtInt(overview.sector.payout)} 积分</span>
+                    <span className={`${sub.mono}`}>{fmtInt(overview.sector.payout)} 额度</span>
                   </div>
                   <div className={sub.profileRow}>
                     <span>净激励</span>
                     <span className={`${sub.mono} ${overview.sector.net >= 0 ? sub.up : sub.down}`}>
                       {overview.sector.net >= 0 ? "+" : ""}
-                      {fmtInt(overview.sector.net)} 积分
+                      {fmtInt(overview.sector.net)} 额度
                     </span>
                   </div>
                 </div>
@@ -469,8 +460,8 @@ export function HoloPortfolioPage() {
               )}
             </HoloPanel>
 
-            <HoloPanel id="me-ledger" title="积分流水" en="LEDGER" right={<Pill tone="cyan">最近 {filteredLedger.length} 条</Pill>}>
-              <div className={sub.ledgerFilter} role="group" aria-label="积分流水类型筛选">
+            <HoloPanel id="me-ledger" title="额度流水" en="LEDGER" right={<Pill tone="cyan">最近 {filteredLedger.length} 条</Pill>}>
+              <div className={sub.ledgerFilter} role="group" aria-label="额度流水类型筛选">
                 {[
                   ["all", "全部"],
                   ["sector", "竞标"],
@@ -489,9 +480,9 @@ export function HoloPortfolioPage() {
                 ))}
               </div>
               {ledgerQ.isLoading ? (
-                <div className={sub.emptyState}>正在读取积分流水…</div>
+                <div className={sub.emptyState}>正在读取额度流水…</div>
               ) : filteredLedger.length === 0 ? (
-                <div className={sub.emptyState}>{ledger.length === 0 ? "暂无积分流水。" : "当前类型下暂无积分流水。"}</div>
+                <div className={sub.emptyState}>{ledger.length === 0 ? "暂无额度流水。" : "当前类型下暂无额度流水。"}</div>
               ) : (
                 <div className={`${sub.scrollArea}`} style={{ maxHeight: 300 }}>
                   <table className={sub.dataTable}>
@@ -630,7 +621,7 @@ export function HoloPortfolioPage() {
                     ))}
                   </div>
                   <p className={sub.note} style={{ marginTop: 8 }}>
-                    选择充值通道并完成转账后，平台核对后入账积分。
+                    选择充值通道并完成转账后，平台核对后入账额度。
                   </p>
                 </>
               )}

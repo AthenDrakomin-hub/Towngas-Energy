@@ -91,7 +91,7 @@ export async function productCatalog() {
       maxBetPerRound: cfg.maxBetPerRound,
       rakeRate: cfg.rakeRate,
       settlementRule: cfg.settlementRule,
-      disclaimer: "平台内碳积分仅用于记录节能贡献与兑换能效权益，不可提现、不可转让、不具货币属性。",
+      disclaimer: "港华能源·零碳智慧园区能源运营平台",
     },
     periods,
     plays,

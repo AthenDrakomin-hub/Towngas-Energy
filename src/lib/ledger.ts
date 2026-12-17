@@ -60,7 +60,7 @@ export async function postLedger(input: LedgerPostInput): Promise<LedgerPostResu
   if (!Number.isFinite(input.amount)) {
     throw new Error(`账本金额无效：${input.amount}`);
   }
-  // 碳积分是整数单位，路由层可能传进字符串/小数，统一在入口取整，避免 bigint 列静默截断
+  // 账户额度是整数单位，路由层可能传进字符串/小数，统一在入口取整，避免 bigint 列静默截断
   const amount = Math.round(input.amount);
   if (amount === 0) {
     return { applied: false, balanceAfter: await getBalance(input.userId), entryId: null };

@@ -156,14 +156,15 @@ type SceneParams = {
   selectedSectorKeys: string[];
   focusedSignalId: string | null;
   focusedNodeId: string | null;
+  zoom: number;
 };
 
 function drawScene(p: SceneParams): HitTarget[] {
-  const { ctx, w, h, time, reduced, data, yaw, pitch, signals, parks, hubs, layers, selectedSectorKeys, focusedSignalId, focusedNodeId } = p;
+  const { ctx, w, h, time, reduced, data, yaw, pitch, signals, parks, hubs, layers, selectedSectorKeys, focusedSignalId, focusedNodeId, zoom } = p;
   const hits: HitTarget[] = [];
   const cx = w / 2;
   const cy = h * 0.445;
-  const R = Math.min(w * 0.4, h * 0.36, 360);
+  const R = Math.min(w * 0.4, h * 0.36, 360) * zoom;
   const project = makeProjector(yaw, pitch, cx, cy, R);
 
   // ── 1. 背景光晕 ──
@@ -581,6 +582,8 @@ export function GlobeCanvas({
   onSelectSignal,
   onSelectNode,
   onClearFocus,
+  zoom = 1,
+  onZoom,
 }: {
   signals: WorldIntelSignal[];
   parks: ParkLive[];
@@ -593,6 +596,8 @@ export function GlobeCanvas({
   onSelectSignal: (id: string) => void;
   onSelectNode: (id: string) => void;
   onClearFocus: () => void;
+  zoom?: number;
+  onZoom?: (delta: number) => void;
 }) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -628,6 +633,8 @@ export function GlobeCanvas({
     focusedNodeId,
     autoRotate,
     reduced,
+    zoom,
+    onZoom,
   });
   useEffect(() => {
     liveRef.current = {
@@ -640,8 +647,10 @@ export function GlobeCanvas({
       focusedNodeId,
       autoRotate,
       reduced,
+      zoom,
+      onZoom,
     };
-  }, [signals, parks, hubs, layers, selectedSectorKeys, focusedSignalId, focusedNodeId, autoRotate, reduced]);
+  }, [signals, parks, hubs, layers, selectedSectorKeys, focusedSignalId, focusedNodeId, autoRotate, reduced, zoom, onZoom]);
 
   // 载入世界地图数据
   useEffect(() => {
@@ -654,6 +663,20 @@ export function GlobeCanvas({
     return () => {
       cancelled = true;
     };
+  }, []);
+
+  // 滚轮缩放（非 passive 监听，缩放地图时不带动页面）
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const dir = e.deltaY < 0 ? 1 : -1;
+      const step = dir > 0 ? 0.15 : -0.15;
+      liveRef.current.onZoom?.(step);
+    };
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    return () => canvas.removeEventListener("wheel", onWheel);
   }, []);
 
   // 容器尺寸：用布局尺寸 clientWidth/clientHeight（不受舞台 transform scale 影响），
@@ -764,6 +787,7 @@ export function GlobeCanvas({
         selectedSectorKeys: p.selectedSectorKeys,
         focusedSignalId: p.focusedSignalId,
         focusedNodeId: p.focusedNodeId,
+        zoom: p.zoom,
       });
     };
     raf = window.requestAnimationFrame(tick);
@@ -858,7 +882,7 @@ export function GlobeCanvas({
       <canvas
         ref={canvasRef}
         role="img"
-        aria-label="零碳智慧园区能源流运营沙盘：可拖拽旋转，点击节点或情报热点查看详情"
+        aria-label="零碳智慧园区能源运营全景地图：可拖拽旋转、滚轮缩放，点击节点或情报热点查看详情"
         style={{
           width: "100%",
           height: "100%",

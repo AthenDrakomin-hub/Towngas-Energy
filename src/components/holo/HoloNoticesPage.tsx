@@ -99,9 +99,7 @@ export function HoloNoticesPage() {
         </div>
       )}
 
-      <p className={sub.note}>
-        平台积分仅用于记录园区节能贡献、参与能源板块竞标与兑换能效权益，不可提现、不可转让、不具货币属性；历史指标与全球情报仅作参考，不构成投资建议或收益承诺。
-      </p>
+
     </HoloPageShell>
   );
 }

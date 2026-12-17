@@ -118,7 +118,7 @@ export async function checkAchievements(userIds: number[]) {
             remark: `成就解锁 · ${ach.name}`,
           });
         }
-        await logTerminal("info", "成就", `节点 #${userId} 解锁成就 ${ach.name} | 奖励 ${ach.reward.toLocaleString("en-US")} 碳积分`);
+        await logTerminal("info", "成就", `节点 #${userId} 解锁成就 ${ach.name} | 奖励 ${ach.reward.toLocaleString("en-US")} 账户额度`);
       }
     }
   }

@@ -35,7 +35,7 @@ export async function assertDailyBudget(userId: number, amount: number, limit: n
   const committed = await todayCommitted(userId);
   if (committed.total + amount > limit) {
     const remaining = Math.max(0, limit - committed.total);
-    throw new Error(`已达每日投资上限 ${limit.toLocaleString("en-US")} 碳积分，今日剩余 ${remaining.toLocaleString("en-US")}`);
+    throw new Error(`已达每日投资上限 ${limit.toLocaleString("en-US")} 账户额度，今日剩余 ${remaining.toLocaleString("en-US")}`);
   }
   return { used: committed.total, remaining: Math.max(0, limit - committed.total - amount) };
 }

@@ -25,7 +25,7 @@ import { logTerminal } from "./logs";
  *   3) KPI 不达标怎么分 —— 三档系数（达标 100%、接近 80%、严重不达标 50%），
  *      不做"保本保息"，避免变成资金池。
  *
- * 所有金额单位：碳积分（1 积分 = 1 分钱等值口径，与平台其余模块一致，取整向下）。
+ * 所有金额单位：账户额度（1 额度 = 1 分钱等值口径，与平台其余模块一致，取整向下）。
  * 所有写钱动作走 postLedger 并带幂等键：
  *   认购   hosting:subscribe:{subscriptionId}
  *   分红   hosting:yield:{periodId}:{subscriptionId}
@@ -91,7 +91,7 @@ export type PeriodSplit = {
 /**
  * 一期节约量拆分（纯函数）。
  * investorPool = 节约电费 × 投资分成比例 × KPI 系数；剩余归平台（改造方）。
- * savingAmount 的单位是「分」，平台内部 1 碳积分 = 1 分，所以直接当积分用。
+ * savingAmount 的单位是「分」，平台内部 1 账户额度 = 1 分，所以直接当额度用。
  */
 export function splitPeriodSaving(input: {
   baselineKwh: number;
@@ -123,7 +123,7 @@ export function splitPeriodSaving(input: {
 
 /**
  * 按认购份额比例分配（纯函数，最大余数法）。
- * 不做浮点累加，避免 1 积分在几百个份额之间被四舍五入吃掉 —— 资金类分配必须可对账：
+ * 不做浮点累加，避免 1 额度在几百个份额之间被四舍五入吃掉 —— 资金类分配必须可对账：
  *   Σ payout 必须 ≤ pool，且误差为 0。
  */
 export function allocateByShare(
@@ -466,7 +466,7 @@ export async function subscribeHosting(input: {
   const product = await getHostingProduct(input.productId);
   if (!product) throw new Error("托管项目不存在");
   if (product.status !== "funding") throw new Error(`项目当前状态为 ${product.status}，不可认购`);
-  if (amount < product.minAmount) throw new Error(`起投 ${product.minAmount.toLocaleString("en-US")} 碳积分`);
+  if (amount < product.minAmount) throw new Error(`起投 ${product.minAmount.toLocaleString("en-US")} 账户额度`);
   if (product.raised + amount > product.totalQuota) throw new Error("剩余额度不足");
   // 托管认购与日常研判共用每日预算，否则两条出钱通道叠加会把日敞口翻倍
   const cfg = await getConfig();
@@ -510,7 +510,7 @@ export async function subscribeHosting(input: {
     await logTerminal(
       "info",
       "托管",
-      `账号 #${input.userId} 竞价认购「${product.name}」${amount.toLocaleString("en-US")} 碳积分 + 溢价 ${(premiumBp / 100).toFixed(1)}% | 待清算`,
+      `账号 #${input.userId} 竞价认购「${product.name}」${amount.toLocaleString("en-US")} 账户额度 + 溢价 ${(premiumBp / 100).toFixed(1)}% | 待清算`,
     );
     return {
       subscriptionId: bidId,
@@ -551,7 +551,7 @@ export async function subscribeHosting(input: {
       type: "hosting_subscribe",
       refId: `hosting:${product.id}`,
       idemKey: `hosting:subscribe:${subId}`,
-      remark: `认购「${product.name}」 ${amount.toLocaleString("en-US")} 碳积分`,
+      remark: `认购「${product.name}」 ${amount.toLocaleString("en-US")} 账户额度`,
     });
 
     // 满额自动转入运行期
@@ -561,7 +561,7 @@ export async function subscribeHosting(input: {
     return { subscriptionId: subId, raised: updated[0].raised };
   });
 
-  await logTerminal("info", "托管", `节点 #${input.userId} 认购「${product.name}」 ${amount.toLocaleString("en-US")} 碳积分`);
+  await logTerminal("info", "托管", `节点 #${input.userId} 认购「${product.name}」 ${amount.toLocaleString("en-US")} 账户额度`);
   return { ...result, lockedUntil: new Date(Date.now() + product.termDays * 86_400_000) };
 }
 
@@ -611,7 +611,7 @@ export async function settleHostingBids(productId: number): Promise<{ awarded: n
       type: "hosting_subscribe",
       refId: `hosting:${product.id}`,
       idemKey: `hosting:allocate:${sub.id}`,
-      remark: `「${product.name}」额度竞价中签 ${take.toLocaleString("en-US")} 碳积分（溢价 ${(sub.premiumBp / 100).toFixed(1)}%）`,
+      remark: `「${product.name}」额度竞价中签 ${take.toLocaleString("en-US")} 账户额度（溢价 ${(sub.premiumBp / 100).toFixed(1)}%）`,
     });
     await db
       .update(hostingSubscriptions)
@@ -630,7 +630,7 @@ export async function settleHostingBids(productId: number): Promise<{ awarded: n
         type: "hosting_refund",
         refId: `hosting:${product.id}`,
         idemKey: `hosting:partial-refund:${sub.id}`,
-        remark: `「${product.name}」额度竞价部分中签，差额 ${diff.toLocaleString("en-US")} 碳积分退回`,
+        remark: `「${product.name}」额度竞价部分中签，差额 ${diff.toLocaleString("en-US")} 账户额度退回`,
       });
       await logTerminal("warn", "托管", `认购 #${sub.id} 部分中签：申报 ${sub.amount}，实配 ${take}，差额 ${diff} 退回`);
     }
@@ -642,7 +642,7 @@ export async function settleHostingBids(productId: number): Promise<{ awarded: n
   await logTerminal(
     "info",
     "托管",
-    `「${product.name}」额度竞价清算 | 中签 ${awarded} 笔 / 未中签 ${refunded} 笔 | 新增募集 ${added.toLocaleString("en-US")} 碳积分`,
+    `「${product.name}」额度竞价清算 | 中签 ${awarded} 笔 / 未中签 ${refunded} 笔 | 新增募集 ${added.toLocaleString("en-US")} 账户额度`,
   );
 
   return { awarded, refunded, raised: product.raised + added };
@@ -771,7 +771,7 @@ export async function settleHostingPeriod(input: {
   await logTerminal(
     "info",
     "托管",
-    `「${product.name}」${input.periodKey} 结算 | 基线 ${baselineKwh} 实际 ${actualKwh} 节能率 ${(split.savingRateBp / 100).toFixed(2)}% | 投资人池 ${split.investorPool.toLocaleString("en-US")} 碳积分（${split.kpiLabel}）`,
+    `「${product.name}」${input.periodKey} 结算 | 基线 ${baselineKwh} 实际 ${actualKwh} 节能率 ${(split.savingRateBp / 100).toFixed(2)}% | 投资人池 ${split.investorPool.toLocaleString("en-US")} 账户额度（${split.kpiLabel}）`,
   );
 
   return { periodId, created: true, investorPool: split.investorPool, payoutCount: allocations.length };
@@ -811,7 +811,7 @@ export async function matureHostingSubscriptions(now = new Date()): Promise<{ ma
       principal += sub.amount;
     }
   }
-  if (matured > 0) await logTerminal("info", "托管", `到期还本 ${matured} 笔 | 合计 ${principal.toLocaleString("en-US")} 碳积分`);
+  if (matured > 0) await logTerminal("info", "托管", `到期还本 ${matured} 笔 | 合计 ${principal.toLocaleString("en-US")} 账户额度`);
   return { matured, principal };
 }
 

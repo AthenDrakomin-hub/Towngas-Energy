@@ -53,7 +53,7 @@ export function PortfolioPanel({
         <div className={s.portfolioLogin}>
           <div>
             <p className={s.portfolioLoginTitle}>
-              {sessionExpired ? "登录状态已失效，请重新登录" : "登录后查看积分、额度与持仓"}
+              {sessionExpired ? "登录状态已失效，请重新登录" : "登录后查看额度、额度与持仓"}
             </p>
             <p className={s.portfolioLoginSub}>公开行情无需登录</p>
           </div>
@@ -65,7 +65,7 @@ export function PortfolioPanel({
         <>
           <div className={s.portfolioGrid}>
             <div className={s.portfolioTile}>
-              <span>可用积分</span>
+              <span>可用额度</span>
               <b className="num">{balanceText}</b>
             </div>
             <div className={s.portfolioTile}>
@@ -75,18 +75,6 @@ export function PortfolioPanel({
             <div className={s.portfolioTile}>
               <span>待公布竞标单</span>
               <b className="num">{activeBetsText}</b>
-            </div>
-          </div>
-
-          <div className={s.portfolioBudget}>
-            <div className={s.portfolioBudgetHead}>
-              <span>今日参与额度</span>
-              <span className="num">
-                {usedText} / {limitText}
-              </span>
-            </div>
-            <div className={s.progressTrack}>
-              <span className={s.progressFill} style={{ width: `${overviewReady ? Math.max(1.5, usedPct) : 0}%` }} />
             </div>
           </div>
 

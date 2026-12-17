@@ -26,7 +26,7 @@ type Ctx = { params: Promise<{ id: string }> };
 const VALID_ROLES = ["super", "admin", "ops", "finance", "observer", "support", "user", "bot"];
 const VALID_STATUS = ["active", "banned", "shadow_banned", "cooldown"];
 
-/** 用户详情（最新主线：10选5 记录、托管持仓、积分流水、登录会话） */
+/** 用户详情（最新主线：10选5 记录、托管持仓、额度流水、登录会话） */
 export async function GET(_req: Request, ctx: Ctx) {
   try {
     await requireScope("users");
@@ -241,7 +241,7 @@ export async function DELETE(_req: Request, ctx: Ctx) {
       (ledgerCount?.n ?? 0) > 0
     ) {
       return Response.json(
-        { ok: false, message: "该用户已存在竞标、托管或积分流水记录，请改用禁用/封禁，避免影响账务与项目进度" },
+        { ok: false, message: "该用户已存在竞标、托管或额度流水记录，请改用禁用/封禁，避免影响账务与项目进度" },
         { status: 400 },
       );
     }
@@ -263,7 +263,7 @@ export async function DELETE(_req: Request, ctx: Ctx) {
   }
 }
 
-/** 用户操作：调整积分 / 封禁状态 / 会话 / 重置密码 / 标签 */
+/** 用户操作：调整额度 / 封禁状态 / 会话 / 重置密码 / 标签 */
 export async function POST(req: Request, ctx: Ctx) {
   try {
     const admin = await requireScope("users");
@@ -289,7 +289,7 @@ export async function POST(req: Request, ctx: Ctx) {
           amount,
           type: "adjust",
           refId: `admin:${admin.id}`,
-          remark: body.remark || `管理端积分调整（${admin.nickname}）`,
+          remark: body.remark || `管理端额度调整（${admin.nickname}）`,
         });
         await writeAdminLog(admin, "adjust-points", "user", String(userId), { amount, balance });
         return ok({ balance });

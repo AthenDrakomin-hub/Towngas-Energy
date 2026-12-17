@@ -16,7 +16,8 @@ import type { Me } from "@/components/Shell";
 import { fmtCountdown, useServerCountdown } from "@/components/invest/useCountdown";
 import { fmtInt } from "@/lib/format";
 
-const QUICK_STAKES = [500, 1000, 5000];
+const LOT_SIZE = 1000;
+const QUICK_STAKES = [1000, 5000, 10000];
 
 export function TradeDock({
   snapshot,
@@ -65,8 +66,8 @@ export function TradeDock({
   const pendingRef = useRef(false);
 
   const clampStake = (v: number) => {
-    if (!Number.isFinite(v)) return minStake;
-    const stepped = Math.round(v / 100) * 100;
+    if (!Number.isFinite(v)) return LOT_SIZE;
+    const stepped = Math.max(LOT_SIZE, Math.round(v / LOT_SIZE) * LOT_SIZE);
     return Math.max(minStake, Math.min(maxStake, stepped));
   };
 
@@ -125,7 +126,7 @@ export function TradeDock({
       });
     },
     onSuccess: () => {
-      showToast(`已提交本期竞标：${selected.length} 个板块，合计 ${fmtInt(totalStake)} 积分`, "success");
+      showToast(`已提交本期竞标：${selected.length} 个板块，合计 ${fmtInt(totalStake)} 额度`, "success");
       clearSectors();
       setConfirmOpen(false);
       void queryClient.invalidateQueries({ queryKey: ["holo-sector", "5m"] });
@@ -192,9 +193,9 @@ export function TradeDock({
       return { label: `本期已提交竞标 · ${snapshot.myBets.length} 个板块`, mode: "disabled" as const };
     }
     if (selected.length === 0) return { label: "请先选择 1–5 个板块", mode: "disabled" as const };
-    if (effectiveStake < minStake) return { label: `每份份额至少 ${fmtInt(minStake)} 积分`, mode: "disabled" as const };
+    if (effectiveStake < minStake) return { label: `每手至少 ${fmtInt(LOT_SIZE)} 额度`, mode: "disabled" as const };
     return {
-      label: `提交本期竞标 · ${selected.length} 个板块 × ${fmtInt(effectiveStake)}`,
+      label: `提交竞标 · ${selected.length} 个板块 × ${Math.max(1, Math.round(effectiveStake / LOT_SIZE))} 手`,
       mode: "submit" as const,
     };
   })();
@@ -248,9 +249,9 @@ export function TradeDock({
               <b>{selectedSectorsMeta.map((x) => x!.short).join("、") || `${snapshot.myBets.length} 个板块`}</b>
             </div>
             <div>
-              <span>参与份额</span>
+              <span>参与金额</span>
               <b className="num">
-                {fmtInt(snapshot.myBets.reduce((sum, b) => sum + b.stake, 0))} 积分
+                {fmtInt(snapshot.myBets.reduce((sum, b) => sum + b.stake, 0))} 额度
               </b>
             </div>
             <div>
@@ -309,19 +310,17 @@ export function TradeDock({
 
       <div className={s.stakeBlock}>
         <div className={s.stakeHead}>
-          <label htmlFor="holo-stake-input">每份份额（积分）</label>
-          <span className={s.stakeRange}>
-            {fmtInt(minStake)}–{fmtInt(maxStake)}
-          </span>
+          <label htmlFor="holo-stake-input">每手金额（1 手 = {fmtInt(LOT_SIZE)} 额度）</label>
+          <span className={s.stakeRange}>{Math.max(1, Math.round(effectiveStake / LOT_SIZE))} 手</span>
         </div>
         <div className={s.stakeRow}>
           <div className={s.stepper}>
             <button
               type="button"
               className={s.stepBtn}
-              onClick={() => applyStake(effectiveStake - 100)}
-              aria-label="减少 100 积分"
-              disabled={effectiveStake <= minStake}
+              onClick={() => applyStake(effectiveStake - LOT_SIZE)}
+              aria-label="减少 1 手"
+              disabled={effectiveStake <= LOT_SIZE}
             >
               −
             </button>
@@ -343,13 +342,13 @@ export function TradeDock({
                   applyStake(Number(stakeText));
                 }
               }}
-              aria-label="每份份额"
+              aria-label="每手金额"
             />
             <button
               type="button"
               className={s.stepBtn}
-              onClick={() => applyStake(effectiveStake + 100)}
-              aria-label="增加 100 积分"
+              onClick={() => applyStake(effectiveStake + LOT_SIZE)}
+              aria-label="增加 1 手"
               disabled={effectiveStake >= maxStake}
             >
               +
@@ -361,9 +360,10 @@ export function TradeDock({
                 key={v}
                 type="button"
                 onClick={() => applyStake(v)}
+                title={`${fmtInt(v)} 额度`}
                 className={`${s.quickBtn} ${stake === v ? s.quickBtnActive : ""}`}
               >
-                {fmtInt(v)}
+                {v / LOT_SIZE} 手
               </button>
             ))}
           </div>
@@ -372,13 +372,13 @@ export function TradeDock({
 
       <div className={s.tradeSummary}>
         <div className={s.tradeSummaryRow}>
-          <span>合计参与份额</span>
-          <b className="num">{fmtInt(totalStake)} 积分</b>
+          <span>合计参与金额</span>
+          <b className="num">{fmtInt(totalStake)} 额度</b>
         </div>
         <div className={s.tradeSummaryRow}>
-          <span>整单中标预计激励</span>
+          <span>整单中标预计结算</span>
           <b className={`num ${s.txtUp}`}>
-            {pickCount > 0 ? `${fmtInt(winReturn)} 积分（×${ticketOdds}）` : "选择板块后显示"}
+            {pickCount > 0 ? `${fmtInt(winReturn)} 额度（×${ticketOdds}）` : "选择板块后显示"}
           </b>
         </div>
       </div>
@@ -445,14 +445,14 @@ export function TradeDock({
                 </div>
                 <p className={s.modalSub}>
                   期号 <span className="num">{snapshot?.round.code ?? "—"}</span> · 每份{" "}
-                  <span className="num">{fmtInt(effectiveStake)}</span> 积分/板块 · 中标倍数 ×{ticketOdds}
+                  <span className="num">{fmtInt(effectiveStake)}</span> 额度/板块 · 中标倍数 ×{ticketOdds}
                 </p>
                 <ul className={s.modalList}>
                   {selectedSectorsMeta.map((item) =>
                     item ? (
                       <li key={item.key}>
                         <span>{item.label}</span>
-                        <span className="num">{fmtInt(effectiveStake)} 积分</span>
+                        <span className="num">{fmtInt(effectiveStake)} 额度</span>
                       </li>
                     ) : null,
                   )}
@@ -460,11 +460,11 @@ export function TradeDock({
                 <div className={s.modalTotals}>
                   <div>
                     <span>合计参与份额</span>
-                    <b className="num">{fmtInt(totalStake)} 积分</b>
+                    <b className="num">{fmtInt(totalStake)} 额度</b>
                   </div>
                   <div>
                     <span>整单中标预计激励</span>
-                    <b className={`num ${s.txtUp}`}>{fmtInt(winReturn)} 积分</b>
+                    <b className={`num ${s.txtUp}`}>{fmtInt(winReturn)} 额度</b>
                   </div>
                 </div>
                 <p className={s.modalNote}>
@@ -522,7 +522,7 @@ export function TradeDock({
               <div className={s.mobileTradeSub}>
                 {selected.length === 0
                   ? "选 1–5 个板块 · 截止前 30 秒停止提交"
-                  : `合计 ${fmtInt(totalStake)} 积分 · 预计激励 ${fmtInt(winReturn)} 积分`}
+                  : `合计 ${fmtInt(totalStake)} 额度 · 预计激励 ${fmtInt(winReturn)} 额度`}
               </div>
             </div>
             {primaryContent.mode === "login" ? (

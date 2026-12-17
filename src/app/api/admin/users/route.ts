@@ -74,7 +74,7 @@ export async function GET(req: Request) {
   }
 }
 
-/** 新建用户（管理员/运营等），可选初始积分 */
+/** 新建用户（管理员/运营等），可选初始额度 */
 export async function POST(req: Request) {
   try {
     const admin = await requireScope("users");
@@ -104,7 +104,7 @@ export async function POST(req: Request) {
       return Response.json({ ok: false, message: "仅超级管理员可创建管理员账号" }, { status: 403 });
     }
     if (!Number.isFinite(initialPoints) || initialPoints < 0 || initialPoints > 10000000) {
-      return Response.json({ ok: false, message: "初始积分需在 0–10,000,000 之间" }, { status: 400 });
+      return Response.json({ ok: false, message: "初始额度需在 0–10,000,000 之间" }, { status: 400 });
     }
 
     const exists = await db.select({ id: users.id }).from(users).where(eq(users.username, username)).limit(1);
@@ -132,7 +132,7 @@ export async function POST(req: Request) {
         amount: initialPoints,
         type: "grant",
         refId: `admin:create:${userId}`,
-        remark: `后台新建用户初始积分（${admin.nickname}）`,
+        remark: `后台新建用户初始额度（${admin.nickname}）`,
       });
     }
     await writeAdminLog(admin, "user.create", "user", String(userId), { username, role, initialPoints });

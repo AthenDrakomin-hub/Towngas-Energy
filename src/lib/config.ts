@@ -36,7 +36,7 @@ export const CONFIG_DEFAULTS: PlatformConfig = {
   minBet: 100,
   maxBetPerRound: 50000,
   maxDailyStake: 200000,
-  newPlayerGrant: 20000,
+  newPlayerGrant: 0,
   dailySigninReward: 800,
   settlementRule: "A+B",
   aiArbitration: true,

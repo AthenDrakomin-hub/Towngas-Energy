@@ -294,10 +294,10 @@ export default function AdminSupportPage() {
               {detail.customer ? (
                 <div className="mb-3 grid grid-cols-2 gap-x-4 gap-y-2 rounded-lg border border-blue-100 bg-blue-50/50 px-3 py-2.5 text-[11px] text-gray-600 md:grid-cols-4">
                   <div>
-                    可用积分 <b className="text-gray-800">{fmtInt(detail.customer.balance)}</b>
+                    可用额度 <b className="text-gray-800">{fmtInt(detail.customer.balance)}</b>
                   </div>
                   <div>
-                    冻结积分 <b className="text-gray-800">{fmtInt(detail.customer.frozen)}</b>
+                    冻结额度 <b className="text-gray-800">{fmtInt(detail.customer.frozen)}</b>
                   </div>
                   <div>
                     实名状态{" "}

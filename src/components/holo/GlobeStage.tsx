@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import s from "./holo.module.css";
 import { GlobeCanvas } from "./GlobeCanvas";
 import { NodeCallout } from "./NodeCallout";
+import { BidStatusHeader } from "./BidStatusHeader";
+import type { HoloSectorHistoryRow } from "./useHoloInvestData";
 import { fmtCountdown, useServerCountdown } from "@/components/invest/useCountdown";
 import { useIntel } from "@/components/invest/world-intel-context";
 
@@ -22,11 +24,13 @@ export function GlobeStage({
   snapshotLoading,
   snapshotError,
   onRetrySnapshot,
+  historyRow,
 }: {
   snapshot: HoloSectorSnapshot | null;
   snapshotLoading: boolean;
   snapshotError: unknown;
   onRetrySnapshot: () => void;
+  historyRow?: HoloSectorHistoryRow | null;
 }) {
   const { signals, source } = useIntel();
   const focusedSignalId = useHoloDeckStore((st) => st.focusedSignalId);
@@ -40,6 +44,8 @@ export function GlobeStage({
   const toggleLayer = useHoloDeckStore((st) => st.toggleLayer);
   const setAutoRotate = useHoloDeckStore((st) => st.setAutoRotate);
   const resetView = useHoloDeckStore((st) => st.resetView);
+  const globeZoom = useHoloDeckStore((st) => st.globeZoom);
+  const zoomGlobe = useHoloDeckStore((st) => st.zoomGlobe);
 
   const [isFull, setIsFull] = useState(false);
   useEffect(() => {
@@ -98,7 +104,7 @@ export function GlobeStage({
   const countdownCritical = remaining !== null && remaining <= 30;
 
   return (
-    <section id="holo-stage" className={s.globeStage} aria-label="零碳智慧园区能源流运营沙盘">
+    <section id="holo-stage" className={s.globeStage} aria-label="零碳智慧园区能源运营全景">
       <span className={`${s.corner} ${s.tl}`} aria-hidden />
       <span className={`${s.corner} ${s.tr}`} aria-hidden />
       <span className={`${s.corner} ${s.bl}`} aria-hidden />
@@ -117,14 +123,19 @@ export function GlobeStage({
           onSelectSignal={selectSignal}
           onSelectNode={selectNode}
           onClearFocus={clearFocus}
+          zoom={globeZoom}
+          onZoom={(delta) => zoomGlobe(delta)}
         />
 
         <div className={s.stageHead}>
-          <h2 className={s.stageTitle}>零碳智慧园区能源流运营沙盘</h2>
+          <h2 className={s.stageTitle}>零碳智慧园区能源运营全景</h2>
           <p className={s.stageSub}>ENERGY FLOW · CARBON PARK</p>
         </div>
+        <div className={s.bidHeaderStageWrap}>
+          <BidStatusHeader snapshot={snapshot} historyRow={historyRow} />
+        </div>
 
-        <div className={s.layerBar} role="group" aria-label="沙盘图层">
+        <div className={s.layerBar} role="group" aria-label="地图图层">
           {LAYER_ORDER.map((key) => (
             <button
               key={key}
@@ -140,6 +151,29 @@ export function GlobeStage({
         </div>
 
         <div className={s.stageTools}>
+          <button
+            type="button"
+            className={s.toolBtn}
+            onClick={() => zoomGlobe(-0.2)}
+            disabled={globeZoom <= 1}
+            title="缩小地图"
+            aria-label="缩小地图"
+          >
+            −
+          </button>
+          <span className={s.zoomValue} title="滚轮或双指缩放地图">
+            {Math.round(globeZoom * 100)}%
+          </span>
+          <button
+            type="button"
+            className={s.toolBtn}
+            onClick={() => zoomGlobe(0.2)}
+            disabled={globeZoom >= 1.8}
+            title="放大地图"
+            aria-label="放大地图"
+          >
+            ＋
+          </button>
           <button
             type="button"
             className={`${s.toolBtn} ${autoRotate ? s.toolBtnActive : ""}`}
@@ -205,14 +239,12 @@ export function GlobeStage({
           <span className={s.kpiSub}>阶段：{phaseText}</span>
         </div>
         <div className={s.kpiCard}>
-          <span className={s.kpiLabel}>情报 → 决策 映射</span>
+          <span className={s.kpiLabel}>市场情报</span>
           <span className={`${s.kpiValue} ${s.kpiIntelHead}`}>
-            {signals.filter((sg) => sg.impact !== "flat").length} 条有效情报 · {affectedSectorsCount} 个板块受影响
+            {signals.filter((sg) => sg.impact !== "flat").length} 条有效情报
           </span>
           <span className={s.kpiIntelLines} title={topIntelLines.join("\n")}>
-            {topIntelLines.length > 0
-              ? `${topIntelLines[0]}${topIntelLines.length > 1 ? ` 等 ${topIntelLines.length} 条映射` : ""}`
-              : "当前无显著情报影响"}
+            涉及 {affectedSectorsCount} 个能源板块
           </span>
         </div>
       </div>

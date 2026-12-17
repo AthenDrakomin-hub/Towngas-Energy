@@ -99,7 +99,7 @@ export function TopBar({
             <span className={s.balanceChip}>
               <i className={s.coinDot} aria-hidden />
               <span className="num">{typeof me.balance === "number" ? fmtInt(me.balance) : "—"}</span>
-              <span className={s.balanceUnit}>积分</span>
+              <span className={s.balanceUnit}>额度</span>
             </span>
             <Link href="/me" className={s.avatar} title={`${me.nickname} · 个人中心`}>
               <BrandAvatar size={28} />

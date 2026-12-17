@@ -792,7 +792,7 @@ export async function placePlay(input: PlayBetInput) {
     await logTerminal(
       "info",
       "研判",
-      `账号 #${user.id} 提交${def.label} · ${def.options.find((o) => o.key === input.playKey)?.label ?? input.playKey} ${amount.toLocaleString("en-US")} 碳积分 | 周期 ${round.code}`,
+      `账号 #${user.id} 提交${def.label} · ${def.options.find((o) => o.key === input.playKey)?.label ?? input.playKey} ${amount.toLocaleString("en-US")} 账户额度 | 周期 ${round.code}`,
     );
   }
 

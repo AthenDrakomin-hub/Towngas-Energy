@@ -93,7 +93,7 @@ export function HoloPageShell({
               <span className={`${holo.balanceChip} ${sub.balanceChip}`}>
                 <i className={holo.coinDot} aria-hidden />
                 <span className="num">{typeof me.balance === "number" ? fmtInt(me.balance) : "—"}</span>
-                <span className={holo.balanceUnit}>积分</span>
+                <span className={holo.balanceUnit}>额度</span>
               </span>
               <Link href="/me" className={`${holo.avatar} ${sub.avatar}`} title={`${me.nickname} · 我的持仓`}>
                 <BrandAvatar size={28} />

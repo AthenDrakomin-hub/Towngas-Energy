@@ -25,7 +25,7 @@ const NUMERIC_FIELDS: {
   { key: "minBet", label: "单笔最小份额", min: 10, max: 100000 },
   { key: "maxBetPerRound", label: "单期上限", min: 10, max: 1000000 },
   { key: "maxDailyStake", label: "每日竞标上限", min: 100, max: 100000000 },
-  { key: "newPlayerGrant", label: "新用户初始积分", min: 0, max: 10000000 },
+  { key: "newPlayerGrant", label: "新用户初始额度（注册不再自动发放）", min: 0, max: 10000000 },
   { key: "smsIntervalSec", label: "短信发送间隔（秒）", min: 5, max: 600 },
   { key: "sessionTtlDays", label: "登录会话有效期（天）", min: 1, max: 365 },
 ];

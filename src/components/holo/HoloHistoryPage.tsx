@@ -87,6 +87,7 @@ function fmtTime(iso: string | null | undefined) {
 
 export function HoloHistoryPage() {
   const [limit, setLimit] = useState("30");
+  const [historyPage, setHistoryPage] = useState(1);
   const query = useQuery<MetricsData>({
     queryKey: ["holo-sector-metrics", limit],
     queryFn: async () => {
@@ -100,6 +101,13 @@ export function HoloHistoryPage() {
   });
   const data = query.data;
   const latestRound = data?.history[0] ?? null;
+  const HISTORY_PAGE_SIZE = 10;
+  const historyPageCount = Math.max(1, Math.ceil((data?.history.length ?? 0) / HISTORY_PAGE_SIZE));
+  const safeHistoryPage = Math.min(historyPage, historyPageCount);
+  const pagedHistory = (data?.history ?? []).slice(
+    (safeHistoryPage - 1) * HISTORY_PAGE_SIZE,
+    safeHistoryPage * HISTORY_PAGE_SIZE,
+  );
 
   const barOption = useMemo<EChartsOption | null>(() => {
     if (!data) return null;
@@ -196,7 +204,10 @@ export function HoloHistoryPage() {
                 type="button"
                 className={`${sub.segmentBtn} ${limit === v ? sub.segmentActive : ""}`}
                 aria-pressed={limit === v}
-                onClick={() => setLimit(v)}
+                onClick={() => {
+                  setLimit(v);
+                  setHistoryPage(1);
+                }}
               >
                 近 {v} 期
               </button>
@@ -277,19 +288,11 @@ export function HoloHistoryPage() {
             </div>
             <div className={sub.statCard}>
               <div className={sub.statLabel}>
-                <AppIcon name="users" size={13} />
-                平均每期参与
-              </div>
-              <div className={`${sub.statValue} num`}>{fmtInt(data.summary.avgParticipants)}</div>
-              <div className={sub.statSub}>参与人数 / 期</div>
-            </div>
-            <div className={sub.statCard}>
-              <div className={sub.statLabel}>
                 <AppIcon name="points" size={13} />
-                平均每期份额
+                平均每期参与额度
               </div>
               <div className={`${sub.statValue} num`}>{fmtInt(data.summary.avgStake)}</div>
-              <div className={sub.statSub}>积分 / 期</div>
+              <div className={sub.statSub}>额度 / 期</div>
             </div>
           </div>
 
@@ -303,9 +306,7 @@ export function HoloHistoryPage() {
                     {latestRound.winners.length ? sectorLabel(latestRound.winners[0]) : "—"}
                   </span>
                 </div>
-                <div className={sub.latestMeta}>
-                  公布时间 {fmtTime(latestRound.settleTime)} · {fmtInt(latestRound.participants)} 人参与
-                </div>
+                <div className={sub.latestMeta}>公布时间 {fmtTime(latestRound.settleTime)}</div>
               </div>
               <Pill tone="cyan">最新结果</Pill>
             </div>
@@ -406,11 +407,10 @@ export function HoloHistoryPage() {
                       <th>期号</th>
                       <th>公布时间</th>
                       <th>中标板块</th>
-                      <th className={sub.r}>参与</th>
                     </tr>
                   </thead>
                   <tbody>
-                    {data.history.map((r) => (
+                    {pagedHistory.map((r) => (
                       <tr key={r.id}>
                         <td className={sub.mono}>{r.code}</td>
                         <td className={`${sub.mono} ${sub.muted}`}>{fmtTime(r.settleTime)}</td>
@@ -419,14 +419,13 @@ export function HoloHistoryPage() {
                             {r.winners.length ? sectorLabel(r.winners[0]) : "—"}
                           </span>
                         </td>
-                        <td className={`${sub.r} ${sub.mono}`}>{fmtInt(r.participants)} 人</td>
                       </tr>
                     ))}
                   </tbody>
                 </table>
               </div>
               <div className={`${sub.mobileOnly} ${sub.mobileCardList}`}>
-                {data.history.map((r) => (
+                {pagedHistory.map((r) => (
                   <div key={r.id} className={sub.mobileCard}>
                     <div className={sub.mobileCardHead}>
                       <span className={sub.mono}>{r.code}</span>
@@ -436,17 +435,37 @@ export function HoloHistoryPage() {
                     </div>
                     <div className={sub.mobileCardMeta}>
                       <span>{fmtTime(r.settleTime)}</span>
-                      <span>{fmtInt(r.participants)} 人参与</span>
                     </div>
                   </div>
                 ))}
               </div>
+              {historyPageCount > 1 ? (
+                <div className={sub.pager} aria-label="历史中标记录分页">
+                  <button
+                    type="button"
+                    className={sub.pagerBtn}
+                    disabled={safeHistoryPage <= 1}
+                    onClick={() => setHistoryPage((p) => Math.max(1, p - 1))}
+                  >
+                    上一页
+                  </button>
+                  <span className={sub.pagerInfo}>
+                    第 {safeHistoryPage} / {historyPageCount} 页
+                  </span>
+                  <button
+                    type="button"
+                    className={sub.pagerBtn}
+                    disabled={safeHistoryPage >= historyPageCount}
+                    onClick={() => setHistoryPage((p) => Math.min(historyPageCount, p + 1))}
+                  >
+                    下一页
+                  </button>
+                </div>
+              ) : null}
             </HoloPanel>
           </div>
 
-          <p className={sub.note}>
-            历史指标仅基于已结算的 5 分钟竞标期次汇总，不代表后续走势，也不参与当期结果判定。
-          </p>
+
         </>
       )}
     </HoloPageShell>

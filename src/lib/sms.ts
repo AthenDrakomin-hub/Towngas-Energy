@@ -5,7 +5,7 @@ import { userPhones, smsCodes, smsSendLogs, smsThrottle, users } from "@/db/sche
 import { checkLoginRateLimit, getClientIp, createSession, hashPassword, recordLoginAttempt } from "./auth";
 import { ensureBootstrap } from "./bootstrap";
 import { getConfig } from "./config";
-import { applyLedger } from "./ledger";
+import { ensureAccount } from "./ledger";
 import { logTerminal } from "./logs";
 
 /**
@@ -249,9 +249,8 @@ export async function verifySmsLogin(
   let isNew = false;
 
   if (!user) {
-    const cfg = await getConfig();
     const username = `u${phone}`;
-    const nickname = `生态节点·${maskPhone(phone)}`;
+    const nickname = `港华用户${phone.slice(-4)}`;
     const created = await db
       .insert(users)
       .values({
@@ -272,14 +271,8 @@ export async function verifySmsLogin(
     };
     isNew = true;
     await db.insert(userPhones).values({ userId: created[0].id, phone });
-    await applyLedger({
-      userId: created[0].id,
-      amount: cfg.newPlayerGrant,
-      type: "grant",
-      refId: "sms-register:grant",
-      remark: "手机号注册初始平台积分",
-    });
-    await logTerminal("info", "节点", `手机号 ${maskPhone(phone)} 完成注册 | 初始积分=${cfg.newPlayerGrant}`).catch(() => {});
+    await ensureAccount(created[0].id);
+    await logTerminal("info", "节点", `手机号 ${maskPhone(phone)} 完成注册 | 账户额度由后台入金调整`).catch(() => {});
   } else if (user.status === "banned") {
     await recordLoginAttempt(ip, phone, false, userAgent);
     return { ok: false, code: "BANNED", message: "账号已被冻结" };

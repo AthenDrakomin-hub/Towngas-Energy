@@ -226,17 +226,10 @@ export const CASES: CasePanel[] = [
 ];
 
 export const CONTACT = {
-  /** 零碳業務查詢（港華能源投資有限公司公開招商郵箱） */
-  email: "tcei.market@towngas.com.cn",
-  address: "香港北角渣華道 363 號 23 樓",
   ctaTitle: "零碳先行，從一座園區開始",
   ctaText:
     "把零碳智慧工業園區的方法複製到你的廠區：先算清用能結構，再談光儲充與多能聯供的投資、建設與運營。",
-  ctaPrimary: "聯絡我們",
-  ctaSecondary: "進入零碳園區平台",
-  ctaMailSubject: "零碳業務查詢 · 來自港華能源官網",
-  ctaMailBody:
-    "我們想了解零碳智慧工業園區的可行路徑，請與我聯絡。%0D%0A%0D%0A園區名稱：%0D%0A所在城市：%0D%0A屋頂 / 場地面積：%0D%0A年用電量：%0D%0A用能需求（電 / 熱 / 冷 / 充換電）：%0D%0A",
+  ctaPrimary: "進入零碳園區平台",
 };
 
 export const LAB = {

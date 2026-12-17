@@ -3,7 +3,7 @@
 import Link from "next/link";
 import s from "./holo.module.css";
 import { type WorldIntelSignal } from "@/lib/world-intel";
-import { sectorShort } from "./scene-data";
+
 import type { HoloNavKey } from "./store";
 import { HOLO_NAV, isDeckView } from "./nav";
 import { AppIcon } from "@/components/AppIcon";
@@ -29,10 +29,7 @@ export function BottomDock({
   updatedLabel: string;
 }) {
   const impactful = signals.filter((sg) => sg.impact !== "flat" && sg.sectorKeys.length > 0).slice(0, 1);
-  const items = impactful.map((sg) => {
-    const sectors = sg.sectorKeys.slice(0, 3).map(sectorShort).join(" / ");
-    return `${sg.region} ${sg.title} → ${sectors}`;
-  });
+  const items = impactful.map((sg) => `${sg.region} ${sg.title}`);
   const tickerText = items.length > 0 ? items[0] : "当前无显著情报影响";
   const prefix = source === "static" ? "【情报参考】" : "";
 
@@ -69,7 +66,7 @@ export function BottomDock({
       </Link>
 
       <p className={s.dockDisclaimer} title="情报仅作背景参考，不构成任何决策建议 · 结算以平台规则为准">
-        情报仅供参考 · 结算以平台规则为准
+        全球能源情报 · 实时更新
         <span className={s.dockTime}>{generatedAt ? `更新 ${updatedLabel}` : "等待同步"}</span>
       </p>
     </footer>

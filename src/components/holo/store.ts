@@ -31,6 +31,7 @@ type HoloDeckState = {
   /** 沙盘图层 + 自转 */
   layers: HoloLayers;
   autoRotate: boolean;
+  globeZoom: number;
   toast: HoloToastItem | null;
   /** 最近一次同步的期号（跨路由保留，用于换期清空残留选择） */
   roundCode: string | null;
@@ -55,6 +56,7 @@ type HoloDeckState = {
   setActiveNav: (nav: HoloNavKey) => void;
   toggleLayer: (key: keyof HoloLayers) => void;
   setAutoRotate: (value: boolean) => void;
+  zoomGlobe: (delta: number) => void;
   resetView: () => void;
 };
 
@@ -70,6 +72,7 @@ export const useHoloDeckStore = create<HoloDeckState>((set, get) => ({
   activeNav: "overview",
   layers: INITIAL_LAYERS,
   autoRotate: true,
+  globeZoom: 1,
   toast: null,
   roundCode: null,
 
@@ -160,11 +163,15 @@ export const useHoloDeckStore = create<HoloDeckState>((set, get) => ({
 
   setAutoRotate: (value) => set({ autoRotate: value }),
 
+  zoomGlobe: (delta) =>
+    set((state) => ({ globeZoom: Math.max(1, Math.min(1.8, Math.round((state.globeZoom + delta) * 100) / 100)) })),
+
   resetView: () =>
     set({
       focusedSignalId: null,
       focusedNodeId: null,
       autoRotate: true,
+      globeZoom: 1,
       layers: INITIAL_LAYERS,
     }),
 }));

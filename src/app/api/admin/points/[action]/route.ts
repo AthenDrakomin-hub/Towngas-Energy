@@ -116,7 +116,7 @@ export async function POST(req: Request, ctx: Ctx) {
           amount,
           type: "adjust",
           refId: `admin:${admin.id}`,
-          remark: body.remark || `积分回收（${admin.nickname}）`,
+          remark: body.remark || `额度回收（${admin.nickname}）`,
         });
       }
       await writeAdminLog(admin, "points-deduct", "points", names.join(","), { amount, count: targets.length });
@@ -131,7 +131,7 @@ export async function POST(req: Request, ctx: Ctx) {
       }
       const next = await setConfig(patch);
       await writeAdminLog(admin, "points-config", "config", "points", patch as Record<string, unknown>);
-      await logTerminal("warn", "控制台", `积分参数已更新 | ${JSON.stringify(patch)}`);
+      await logTerminal("warn", "控制台", `额度参数已更新 | ${JSON.stringify(patch)}`);
       return ok(next);
     }
     return Response.json({ ok: false, message: "未知操作" }, { status: 404 });

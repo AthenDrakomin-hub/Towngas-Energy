@@ -50,7 +50,16 @@ export const users = pgTable(
   ],
 );
 
-/** 积分账户（碳积分 碳积分） */
+/** 实名认证扩展信息：绑定银行卡与投资保密协议电子签 */
+export const kycDetails = pgTable("kyc_details", {
+  userId: integer("user_id").primaryKey(),
+  bankName: text("bank_name"),
+  bankCard: text("bank_card"),
+  agreementSignedAt: timestamp("agreement_signed_at", { withTimezone: true }),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
+/** 额度账户（账户额度 账户额度） */
 export const accounts = pgTable("accounts", {
   userId: integer("user_id").primaryKey(),
   balance: bigint("balance", { mode: "number" }).notNull().default(0),
@@ -60,7 +69,7 @@ export const accounts = pgTable("accounts", {
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
-/** 积分流水 */
+/** 额度流水 */
 export const ledgerEntries = pgTable(
   "ledger_entries",
   {

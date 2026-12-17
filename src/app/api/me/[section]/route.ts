@@ -98,7 +98,7 @@ export async function GET(req: Request, ctx: Ctx) {
           const replaced = row.remark ? replaceSensitiveWords(row.remark, rules) : row.remark;
           let remark = replaced;
           if (remark) {
-            remark = remark.replace(/碳积分/g, "平台积分");
+            remark = remark.replace(/账户额度/g, "平台额度");
             if (/后台|管理端|管理员|平台管理员|测试|模拟|mock|admin/i.test(remark)) remark = "";
           }
           return { ...row, remark };

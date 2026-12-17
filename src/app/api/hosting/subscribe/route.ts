@@ -32,7 +32,7 @@ export async function POST(req: Request) {
         {
           ok: false,
           code: "DAILY_LIMIT",
-          message: `已达每日投资上限 ${budget.limit.toLocaleString("en-US")} 碳积分，今日剩余 ${budget.remaining.toLocaleString("en-US")}`,
+          message: `已达每日投资上限 ${budget.limit.toLocaleString("en-US")} 账户额度，今日剩余 ${budget.remaining.toLocaleString("en-US")}`,
         },
         { status: 400 },
       );

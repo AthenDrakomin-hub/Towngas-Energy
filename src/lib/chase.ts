@@ -73,7 +73,7 @@ export async function createChasePlan(input: CreateChaseInput) {
   if (input.side !== "up" && input.side !== "down") throw new Error("方向只能是 up / down");
   const baseAmount = Math.floor(input.baseAmount);
   if (!Number.isFinite(baseAmount) || baseAmount < periodCfg.minBet) {
-    throw new Error(`单期份额不得低于 ${periodCfg.minBet} 碳积分`);
+    throw new Error(`单期份额不得低于 ${periodCfg.minBet} 账户额度`);
   }
   const totalPeriods = Math.floor(input.totalPeriods);
   if (totalPeriods < CHASE_MIN_PERIODS || totalPeriods > CHASE_MAX_PERIODS) {
@@ -83,7 +83,7 @@ export async function createChasePlan(input: CreateChaseInput) {
   if (!["flat", "martingale", "fibonacci"].includes(policy)) throw new Error("份额策略无效");
 
   const firstStake = chaseStakeAt(policy, baseAmount, 1, periodCfg.maxBetPerRound);
-  if (firstStake > periodCfg.maxBetPerRound) throw new Error(`单期份额不得超过 ${periodCfg.maxBetPerRound} 碳积分`);
+  if (firstStake > periodCfg.maxBetPerRound) throw new Error(`单期份额不得超过 ${periodCfg.maxBetPerRound} 账户额度`);
 
   const inserted = await db
     .insert(chasePlans)
@@ -236,7 +236,7 @@ export async function runChaseScheduler(
       await logTerminal(
         "info",
         "连续研判",
-        `连续研判 #${plan.id} 第 ${seq}/${plan.totalPeriods} 期已落注 ${amount.toLocaleString("en-US")} 碳积分 | 周期 ${round.code}`,
+        `连续研判 #${plan.id} 第 ${seq}/${plan.totalPeriods} 期已落注 ${amount.toLocaleString("en-US")} 账户额度 | 周期 ${round.code}`,
       );
     } catch (err) {
       const reason = err instanceof Error ? err.message : "未知错误";

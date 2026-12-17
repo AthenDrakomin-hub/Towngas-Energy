@@ -63,9 +63,9 @@ export const LEDGER_TYPE_LABEL: Record<string, string> = {
   payout: "竞标激励",
   refund: "份额退回",
   rake: "服务费",
-  deposit: "积分入账",
-  withdraw: "积分转出",
-  grant: "积分发放",
+  deposit: "额度入账",
+  withdraw: "额度转出",
+  grant: "额度发放",
   adjust: "后台调整",
   hosting_subscribe: "托管认购",
   hosting_yield: "托管分红",
@@ -81,7 +81,7 @@ export const ADMIN_SCOPE_LABEL: Record<string, string> = {
   hosting: "节能托管",
   users: "用户与实名",
   finance: "充值通道",
-  points: "积分管理",
+  points: "额度管理",
   content: "内容与短信配置",
   logs: "日志查看",
 };
@@ -101,11 +101,11 @@ export const ADMIN_ACTION_LABEL: Record<string, string> = {
   "user.create": "新建用户",
   "user.update": "编辑用户",
   "user.delete": "删除用户",
-  "adjust-points": "调整积分",
+  "adjust-points": "调整额度",
   "kyc.approve": "通过实名认证",
   "kyc.reject": "驳回实名认证",
-  "batch-grant": "批量发放积分",
-  "points-deduct": "回收积分",
+  "batch-grant": "批量发放额度",
+  "points-deduct": "回收额度",
   ban: "封禁用户",
   unban: "解除封禁",
   "shadow-ban": "影子封禁",
@@ -134,7 +134,7 @@ export function labelMapPreview(): { key: string; label: string; group: string }
   add("托管状态", HOSTING_STATUS_LABEL);
   add("日志级别", LOG_LEVEL_LABEL);
   add("结果来源", RESULT_SOURCE_LABEL);
-  add("积分流水", LEDGER_TYPE_LABEL);
+  add("额度流水", LEDGER_TYPE_LABEL);
   add("后台权限", ADMIN_SCOPE_LABEL);
   add("管理操作", ADMIN_ACTION_LABEL);
   return rows;

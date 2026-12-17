@@ -155,7 +155,7 @@ export default function AdminSystemConfigPage() {
               </div>
             </Card>
 
-            <Card title="敏感词替换" status="live" stamp="应用于日志、错误信息与积分流水备注展示">
+            <Card title="敏感词替换" status="live" stamp="应用于日志、错误信息与额度流水备注展示">
               <div className="space-y-2">
                 <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_44px] gap-2 text-[10px] text-gray-400">
                   <span>敏感词 / 原文</span>

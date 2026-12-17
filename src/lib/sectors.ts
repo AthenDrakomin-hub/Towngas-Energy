@@ -142,8 +142,8 @@ export async function placeSectorTicket(input: {
   if (phase !== "betting") throw new Error("本期已公布结果，请等下一期");
 
   const stake = Math.floor(input.stake);
-  if (!Number.isFinite(stake) || stake < MIN_STAKE) throw new Error(`单份最低 ${MIN_STAKE} 碳积分`);
-  if (stake > MAX_STAKE_PER_SECTOR) throw new Error(`单份上限 ${MAX_STAKE_PER_SECTOR.toLocaleString("en-US")} 碳积分`);
+  if (!Number.isFinite(stake) || stake < MIN_STAKE) throw new Error(`单份最低 ${MIN_STAKE} 账户额度`);
+  if (stake > MAX_STAKE_PER_SECTOR) throw new Error(`单份上限 ${MAX_STAKE_PER_SECTOR.toLocaleString("en-US")} 账户额度`);
 
   const existing = await db
     .select({ id: sectorBets.id })
@@ -163,7 +163,7 @@ export async function placeSectorTicket(input: {
     type: "bet",
     refId: `round:${input.roundId}`,
     idemKey: `sector:ticket:stake:${input.roundId}:${input.userId}`,
-    remark: `周期 ${round.code} 竞标「${labels}」合计 ${totalStake.toLocaleString("en-US")} 碳积分（选 ${keys.length} 个 · 倍数 ×${odds}）`,
+    remark: `周期 ${round.code} 竞标「${labels}」合计 ${totalStake.toLocaleString("en-US")} 账户额度（选 ${keys.length} 个 · 倍数 ×${odds}）`,
   });
   if (!stakePost.applied) throw new Error("本期已提交过竞标，请勿重复提交");
 
@@ -276,7 +276,7 @@ export async function settleSectorRound(roundId: number): Promise<{
         type: "payout",
         refId: `round:${roundId}`,
         idemKey: `sector:ticket:win:${roundId}:${userId}`,
-        remark: `周期 ${round.code} 中标「${label}」竞标激励 ${gross.toLocaleString("en-US")} 碳积分（选 ${count} 个 · 倍数 ×${multiplier}）`,
+        remark: `周期 ${round.code} 中标「${label}」竞标激励 ${gross.toLocaleString("en-US")} 账户额度（选 ${count} 个 · 倍数 ×${multiplier}）`,
       });
 
       let remaining = gross;

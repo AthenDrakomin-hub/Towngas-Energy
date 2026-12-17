@@ -172,6 +172,16 @@ async function migrateSupportAndSmsLogs() {
   await db.execute(
     sql`CREATE INDEX IF NOT EXISTS support_messages_conversation_idx ON support_messages (conversation_id, created_at)`,
   );
+
+  await db.execute(
+    sql`CREATE TABLE IF NOT EXISTS kyc_details (
+      user_id INTEGER PRIMARY KEY,
+      bank_name TEXT,
+      bank_card TEXT,
+      agreement_signed_at TIMESTAMPTZ,
+      updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    )`,
+  );
 }
 
 async function seed() {
@@ -181,7 +191,7 @@ async function seed() {
   // ── 节点创建 ─────────────────────────────────────────────
   const adminId = await createUser("admin", "Admin@2026", "超级管理员", "super", ["管理端", "全权限"]);
   const observerId = await createUser("ops", "Ops@2026", "运营管理员", "ops", ["轮次", "用户", "内容"]);
-  const financeId = await createUser("finance", "Fin@2026", "财务管理员", "finance", ["积分", "看板"]);
+  const financeId = await createUser("finance", "Fin@2026", "财务管理员", "finance", ["额度", "看板"]);
   const demoId = await createUser("demo", "Demo@2026", "生态节点·演示账户", "user", ["演示账户", "内部体验"]);
   const botIds: number[] = [];
   for (let i = 0; i < BOT_NAMES.length; i += 1) {
@@ -194,7 +204,7 @@ async function seed() {
       amount: id === demoId ? 500000 : 100000,
       type: "grant",
       refId: "bootstrap:grant",
-      remark: "碳积分初始发放（平台内积分，用于记录节能贡献）",
+      remark: "账户额度初始发放（平台内额度，用于记录节能贡献）",
     });
   }
 
@@ -284,22 +294,22 @@ async function seed() {
     {
       title: "港华能源·零碳智慧园区能源运营平台上线",
       content:
-        "港华能源·零碳智慧园区能源运营平台已上线，提供能源板块竞标、节能托管、历史指标、全球情报与在线客服服务。平台积分仅用于记录园区节能贡献、参与能源板块竞标与兑换能效权益，不可提现、不可转让、不具货币属性。",
+        "港华能源·零碳智慧园区能源运营平台已上线，提供能源板块竞标、节能托管、历史指标、全球情报与在线客服服务。平台账户额度用于能源板块竞标与节能托管认购，入金与额度调整由后台审核后统一办理，详询在线客服。",
       type: "info",
       status: "published",
     },
     {
-      title: "平台参与规则提醒",
+      title: "能源板块竞标规则提醒",
       content:
-        "能源板块竞标每 5 分钟一期，前 4 分钟可提交，最后 30 秒截止；每期公布 1 个中标板块，所选板块未包含中标板块时参与份额不予返还。节能托管按项目规则参与，年效益参考不构成收益承诺。",
+        "能源板块竞标每 5 分钟一期，前 4 分钟可提交，最后 30 秒截止；每期公布 1 个中标板块，1 手 = 1,000 额度，每期可选择 1–5 个板块。未命中中标板块时参与额度不予返还，请合理安排参与规模。",
       type: "warning",
       status: "published",
     },
     {
-      title: "理性参与与风险提示",
+      title: "实名认证与账户入金说明",
       content:
-        "请根据自身情况合理安排参与份额，避免过度参与；历史指标仅基于已结算期次统计，不代表后续走势。如遇账户或参与问题，可通过客户端在线客服或帮助中心获取支持。",
-      type: "warning",
+        "完成实名认证后方可办理账户入金与参与竞标：需提交真实姓名、身份证号、绑定本人银行卡，并签署《港华能源投资保密协议》电子签。入金转账后请向在线客服提交付款凭证，后台核对后入账。",
+      type: "info",
       status: "published",
     },
   ]);
@@ -309,8 +319,8 @@ async function seed() {
     { code: "ten_rounds", name: "周期熟手", description: "累计参与 10 个研判周期", icon: "◇", condition: { metric: "rounds", op: ">=", value: 10 }, reward: 1500 },
     { code: "half_century", name: "长期观察者", description: "累计参与 50 个研判周期", icon: "◉", condition: { metric: "rounds", op: ">=", value: 50 }, reward: 5000 },
     { code: "sharp_eye", name: "规律洞察", description: "研判准确率 ≥ 55% 且完成结算 ≥ 20 次", icon: "◆", condition: { metric: "winRate", op: ">=", value: 0.55 }, reward: 3000 },
-    { code: "profit_10k", name: "节能贡献者", description: "累计获得激励 10,000 碳积分", icon: "★", condition: { metric: "profit", op: ">=", value: 10000 }, reward: 2500 },
-    { code: "volume_100k", name: "参与支柱", description: "累计参与份额 100,000 碳积分", icon: "▣", condition: { metric: "volume", op: ">=", value: 100000 }, reward: 4000 },
+    { code: "profit_10k", name: "节能贡献者", description: "累计获得激励 10,000 账户额度", icon: "★", condition: { metric: "profit", op: ">=", value: 10000 }, reward: 2500 },
+    { code: "volume_100k", name: "参与支柱", description: "累计参与份额 100,000 账户额度", icon: "▣", condition: { metric: "volume", op: ">=", value: 100000 }, reward: 4000 },
   ]);
 
   const [{ count: carCount }] = await db.select({ count: sql<number>`count(*)::int` }).from(carResults);

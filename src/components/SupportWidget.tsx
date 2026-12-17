@@ -44,7 +44,7 @@ const SEEN_KEY = "tse.support.seen";
 
 const QUICK_QUESTIONS = [
   { label: "登录 / 验证码", text: "我想咨询登录和验证码问题" },
-  { label: "平台积分", text: "我想了解平台积分的使用规则" },
+  { label: "平台额度", text: "我想了解平台额度的使用规则" },
   { label: "竞标规则", text: "请介绍能源板块竞标的规则" },
   { label: "实名认证", text: "我想咨询实名认证流程" },
 ];
