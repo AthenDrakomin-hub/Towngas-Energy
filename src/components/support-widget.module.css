@@ -360,3 +360,15 @@
   clip: rect(0 0 0 0);
   white-space: nowrap;
 }
+
+@media (min-width: 900px) {
+  .fabRaised {
+    bottom: 5px;
+    right: 14px;
+  }
+  .fabRaised .fab {
+    width: 34px;
+    height: 34px;
+    min-height: 34px;
+  }
+}

@@ -167,35 +167,15 @@ function drawScene(p: SceneParams): HitTarget[] {
   const R = Math.min(w * 0.4, h * 0.36, 360) * zoom;
   const project = makeProjector(yaw, pitch, cx, cy, R);
 
-  // ── 1. 背景光晕 ──
-  const halo = ctx.createRadialGradient(cx, cy, R * 0.55, cx, cy, R * 1.62);
-  halo.addColorStop(0, "rgba(56, 189, 248, 0.16)");
-  halo.addColorStop(0.45, "rgba(56, 189, 248, 0.06)");
+  // ── 1. 背景光晕（保持柔和，不绘制外圈轨道，避免形成大椭圆遮罩） ──
+  const halo = ctx.createRadialGradient(cx, cy, R * 0.6, cx, cy, R * 1.35);
+  halo.addColorStop(0, "rgba(56, 189, 248, 0.1)");
+  halo.addColorStop(0.55, "rgba(56, 189, 248, 0.035)");
   halo.addColorStop(1, "rgba(56, 189, 248, 0)");
   ctx.fillStyle = halo;
   ctx.fillRect(0, 0, w, h);
 
-  // ── 2. 轨道环 ──
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(reduced ? 0 : time * 0.000012);
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.20)";
-  ctx.lineWidth = 1;
-  ctx.setLineDash([2, 8]);
-  ctx.beginPath();
-  ctx.arc(0, 0, R * 1.13, 0, TAU);
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.strokeStyle = "rgba(56, 189, 248, 0.16)";
-  ctx.beginPath();
-  ctx.arc(0, 0, R * 1.24, 0.35 + (reduced ? 0 : time * 0.00004), 1.3 + (reduced ? 0 : time * 0.00004));
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0, 0, R * 1.24, Math.PI + 0.35 + (reduced ? 0 : time * 0.00004), Math.PI + 1.3 + (reduced ? 0 : time * 0.00004));
-  ctx.stroke();
-  ctx.restore();
-
-  // ── 3. 球体 ──
+  // ── 2. 球体 ──
   ctx.save();
   ctx.beginPath();
   ctx.arc(cx, cy, R, 0, TAU);

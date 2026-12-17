@@ -5365,3 +5365,81 @@
 .portfolioGuest .portfolioLogin .loginBtnOutline {
   width: 100%;
 }
+
+/* ── 流式桌面（1200–1599）与舞台统一：三栏齐平、地图内状态条、单行空持仓 ── */
+.embeddedGuest {
+  flex: 0 0 auto;
+  margin-top: auto;
+}
+.embeddedPortfolio {
+  border-top-color: rgba(86, 196, 240, 0.3) !important;
+  border-top-width: 1px;
+}
+.guestHintRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 2px 2px;
+  font-size: 12px;
+  color: var(--text3);
+}
+.guestHintTag {
+  flex: none;
+  padding: 2px 8px;
+  border: 1px solid rgba(108, 142, 176, 0.35);
+  border-radius: 999px;
+  background: rgba(108, 142, 176, 0.1);
+  color: var(--text2);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+/* 桌面流式：隐藏独立页头（移入地图内状态条），三栏拉伸齐平 */
+@media (min-width: 1200px) {
+  .rootFlow .bidHeaderFlow {
+    display: none !important;
+  }
+  .rootFlow .kpiStrip {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+  .rootFlow .mainFlow {
+    align-items: stretch;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .rootFlow .mainFlow .colCenterFlow {
+    display: flex;
+    flex-direction: column;
+  }
+  .rootFlow .mainFlow .globeStage {
+    flex: 1;
+    height: auto !important;
+    min-height: 640px;
+  }
+  .rootFlow .mainFlow .colLeftFlow :global(.panelIntel) {
+    flex: 0 0 204px !important;
+  }
+  .rootFlow .mainFlow .colLeftFlow :global(.panelIndex) {
+    flex: 1 1 auto !important;
+  }
+  .rootFlow .mainFlow .colRightFlow :global(.panelTrade) {
+    flex: 1 1 auto !important;
+  }
+  .rootFlow .mainFlow .colLeftFlow,
+  .rootFlow .mainFlow .colCenterFlow,
+  .rootFlow .mainFlow .colRightFlow {
+    height: auto;
+  }
+  .bottomDock {
+    padding-right: 64px !important;
+  }
+}
+
+/* 桌面端客服图标贴底栏右下固定位（移动端仍由 media 规则抬到操作条上方） */
+@media (min-width: 900px) {
+  .fabRaised {
+    bottom: 4px !important;
+    right: 14px !important;
+  }
+}

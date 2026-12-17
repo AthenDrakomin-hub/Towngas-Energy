@@ -43,26 +43,9 @@ export function PortfolioPanel({
     <SkeletonRows rows={2} />
   ) : !loggedIn ? (
     embedded ? (
-      <div className={s.portfolioGuest}>
-        <div className={s.portfolioGrid}>
-          {["可用额度", "今日已用", "待公布竞标单", "持有托管"].map((label) => (
-            <div key={label} className={s.portfolioTile}>
-              <span>{label}</span>
-              <b className="num">—</b>
-            </div>
-          ))}
-        </div>
-        <div className={s.portfolioLogin}>
-          <div>
-            <p className={s.portfolioLoginTitle}>
-              {sessionExpired ? "登录状态已失效，请重新登录" : "登录后查看额度、持仓与竞标记录"}
-            </p>
-            <p className={s.portfolioLoginSub}>公开行情无需登录</p>
-          </div>
-          <Link href="/login?next=%2Fsignal" className={`${s.loginBtnOutline} ${s.primaryBtnWide}`}>
-            登录 / 注册
-          </Link>
-        </div>
+      <div className={s.guestHintRow}>
+        <span>{sessionExpired ? "登录状态已失效，请重新登录" : "登录后查看额度、持仓与竞标记录"}</span>
+        <span className={s.guestHintTag}>未登录</span>
       </div>
     ) : (
       <div className={s.portfolioLogin}>
@@ -124,10 +107,14 @@ export function PortfolioPanel({
 
   if (embedded) {
     return (
-      <section id="holo-portfolio" className={s.embeddedPortfolio} aria-label="我的持仓概览">
+      <section
+        id="holo-portfolio"
+        className={`${s.embeddedPortfolio} ${loggedIn ? "" : s.embeddedGuest}`}
+        aria-label="我的持仓概览"
+      >
         <div className={s.embeddedHead}>
           <span className={s.embeddedTitle}>竞标与持仓</span>
-          <span className={s.embeddedSub}>账户额度与持仓摘要</span>
+          <span className={s.embeddedSub}>{loggedIn ? "账户额度与持仓摘要" : "登录后同步账户数据"}</span>
         </div>
         {content}
       </section>
