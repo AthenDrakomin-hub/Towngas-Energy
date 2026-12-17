@@ -1,0 +1,178 @@
+[
+  {
+    "file": "countdown_tick_v1.wav",
+    "type": "countdown",
+    "action": "tick",
+    "durationMs": 90,
+    "targetLufs": -16.5,
+    "measuredLufs": -17.2,
+    "peakDb": -4.8,
+    "dcOffset": 0.000365,
+    "loop": false
+  },
+  {
+    "file": "countdown_tick_last_v1.wav",
+    "type": "countdown",
+    "action": "last_seconds",
+    "durationMs": 120,
+    "targetLufs": -15.8,
+    "measuredLufs": -16.3,
+    "peakDb": -4.3,
+    "dcOffset": 0.000229,
+    "loop": false
+  },
+  {
+    "file": "lock_close_v1.wav",
+    "type": "lock",
+    "action": "close",
+    "durationMs": 260,
+    "targetLufs": -15.3,
+    "measuredLufs": -15.3,
+    "peakDb": -4.2,
+    "dcOffset": 5.1e-05,
+    "loop": false
+  },
+  {
+    "file": "result_reveal_v1.wav",
+    "type": "result",
+    "action": "reveal",
+    "durationMs": 320,
+    "targetLufs": -15.8,
+    "measuredLufs": -15.8,
+    "peakDb": -5.8,
+    "dcOffset": 2.3e-05,
+    "loop": false
+  },
+  {
+    "file": "result_win_v1.wav",
+    "type": "result",
+    "action": "win",
+    "durationMs": 390,
+    "targetLufs": -14.5,
+    "measuredLufs": -14.5,
+    "peakDb": -5.0,
+    "dcOffset": 2.9e-05,
+    "loop": false
+  },
+  {
+    "file": "result_miss_v1.wav",
+    "type": "result",
+    "action": "miss",
+    "durationMs": 280,
+    "targetLufs": -16.0,
+    "measuredLufs": -16.0,
+    "peakDb": -5.0,
+    "dcOffset": 7.8e-05,
+    "loop": false
+  },
+  {
+    "file": "click_soft_v1.wav",
+    "type": "click",
+    "action": "primary",
+    "durationMs": 95,
+    "targetLufs": -17.0,
+    "measuredLufs": -17.5,
+    "peakDb": -5.7,
+    "dcOffset": 0.000111,
+    "loop": false
+  },
+  {
+    "file": "click_soft_v2.wav",
+    "type": "click",
+    "action": "secondary",
+    "durationMs": 110,
+    "targetLufs": -17.5,
+    "measuredLufs": -17.9,
+    "peakDb": -5.8,
+    "dcOffset": 0.000137,
+    "loop": false
+  },
+  {
+    "file": "success_submit_v1.wav",
+    "type": "success",
+    "action": "submit",
+    "durationMs": 360,
+    "targetLufs": -15.5,
+    "measuredLufs": -15.5,
+    "peakDb": -5.4,
+    "dcOffset": 2.1e-05,
+    "loop": false
+  },
+  {
+    "file": "error_input_v1.wav",
+    "type": "error",
+    "action": "input_error",
+    "durationMs": 210,
+    "targetLufs": -15.0,
+    "measuredLufs": -15.0,
+    "peakDb": -4.6,
+    "dcOffset": 0.0001,
+    "loop": false
+  },
+  {
+    "file": "warning_input_v1.wav",
+    "type": "warning",
+    "action": "warning",
+    "durationMs": 250,
+    "targetLufs": -15.5,
+    "measuredLufs": -15.6,
+    "peakDb": -5.1,
+    "dcOffset": 0.000147,
+    "loop": false
+  },
+  {
+    "file": "loading_process_v1.wav",
+    "type": "loading",
+    "action": "process_loop",
+    "durationMs": 400,
+    "targetLufs": -17.5,
+    "measuredLufs": -17.5,
+    "peakDb": -4.6,
+    "dcOffset": -4e-06,
+    "loop": true
+  },
+  {
+    "file": "modal_open_v1.wav",
+    "type": "modal",
+    "action": "open",
+    "durationMs": 220,
+    "targetLufs": -16.0,
+    "measuredLufs": -16.0,
+    "peakDb": -6.2,
+    "dcOffset": 4.4e-05,
+    "loop": false
+  },
+  {
+    "file": "switch_slide_v1.wav",
+    "type": "switch",
+    "action": "slide",
+    "durationMs": 120,
+    "targetLufs": -17.5,
+    "measuredLufs": -17.8,
+    "peakDb": -8.6,
+    "dcOffset": 1.1e-05,
+    "loop": false
+  },
+  {
+    "file": "notify_ping_v1.wav",
+    "type": "notify",
+    "action": "ping",
+    "durationMs": 300,
+    "targetLufs": -16.0,
+    "measuredLufs": -16.0,
+    "peakDb": -7.0,
+    "dcOffset": 1.2e-05,
+    "loop": false
+  },
+  {
+    "file": "notify_message_v1.wav",
+    "type": "notify",
+    "action": "message",
+    "durationMs": 260,
+    "targetLufs": -16.5,
+    "measuredLufs": -16.5,
+    "peakDb": -7.2,
+    "dcOffset": 1.8e-05,
+    "loop": false
+  }
+]
