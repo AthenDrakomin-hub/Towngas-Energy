@@ -5443,3 +5443,17 @@
     right: 14px !important;
   }
 }
+
+/* 修复：流式模式继承 top 与 bottom 导致图层胶囊被拉成椭圆 */
+.rootFlow .layerBar {
+  top: auto !important;
+  bottom: 88px !important;
+  left: 14px !important;
+  right: auto !important;
+  height: 32px;
+}
+@media (max-width: 1199px) {
+  .rootFlow .layerBar {
+    bottom: 14px !important;
+  }
+}
