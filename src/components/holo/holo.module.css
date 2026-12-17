@@ -4755,3 +4755,44 @@
 .dockDisclaimer {
   font-size: 11px;
 }
+
+/* UX 二次收敛：去掉情报次行、避免指数面板裁切、统一小控件字号 */
+:global(.panelIntel) {
+  flex: 0 0 204px;
+}
+
+.intelRow {
+  padding: 5px 8px 5px 9px;
+}
+
+.intelTitle {
+  font-size: 12px;
+}
+
+.pill {
+  font-size: 10.5px;
+}
+
+.indexDeltaLabel {
+  font-size: 11px;
+}
+
+.stageSub {
+  font-size: 10px;
+}
+
+.toolBtn {
+  font-size: 11px;
+}
+
+.quickBtn {
+  font-size: 11px;
+}
+
+.stageHintText {
+  font-size: 10.5px;
+}
+
+.dockTime {
+  font-size: 10px;
+}

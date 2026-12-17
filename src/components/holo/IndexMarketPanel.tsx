@@ -78,7 +78,7 @@ export function IndexMarketPanel({
       ) : (
         <div className={s.indexChartWrap}>
           {index && index.series.length > 0 ? (
-            <Sparkline values={index.series} height={92} className={s.indexSpark} />
+            <Sparkline values={index.series} height={72} className={s.indexSpark} />
           ) : (
             <div className={s.chartEmpty}>
               {error ? (

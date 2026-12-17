@@ -6,7 +6,6 @@ import s from "./holo.module.css";
 import { HoloPanel, Pill, StrengthDots, formatClock } from "./ui";
 import { useIntel } from "@/components/invest/world-intel-context";
 import { CATEGORY_LABEL } from "@/lib/world-intel";
-import { sectorShort } from "./scene-data";
 import { useHoloDeckStore } from "./store";
 
 export function IntelFeedPanel() {
@@ -50,7 +49,7 @@ export function IntelFeedPanel() {
               }}
               className={`${s.intelRow} ${focused ? s.intelRowActive : ""} ${s[`intel_${sg.impact}`] ?? ""}`}
               aria-pressed={focused}
-              title={sg.title}
+              title={`${sg.region} · ${sg.title}${sg.impact === "flat" ? " · 暂无显著影响" : ""}`}
             >
               <span className={s.intelRowTop}>
                 <span className={`${s.catChip} ${s[`cat_${sg.category}`] ?? s.cat_energy}`}>
@@ -58,16 +57,6 @@ export function IntelFeedPanel() {
                 </span>
                 <span className={s.intelTitle}>{sg.title}</span>
                 <StrengthDots strength={sg.strength} impact={sg.impact} />
-              </span>
-              <span className={s.intelRowMeta}>
-                <span className={s.intelRegion}>{sg.region}</span>
-                {sg.impact === "flat" ? (
-                  <span>暂无显著影响</span>
-                ) : (
-                  <span className={s.intelSectors}>
-                    关联 {sg.sectorKeys.slice(0, 3).map(sectorShort).join(" / ") || "—"}
-                  </span>
-                )}
               </span>
             </button>
           );
